@@ -5,7 +5,7 @@
 비트 y`를 지키는 0/1 라벨링을 뿌리 비트가 한 번 뒤집히는 그레이 경로로 늘어놓는
 일을 다른 쪽에서 푼다.
 
-- 문서: [spiders.w](spiders.w)
+- 문서: [spiders.gw](spiders.gw)
 - 바탕: 커누스의 CWEB 프로그램
 - 그림: MetaPost 그림 넷
 

@@ -6,7 +6,7 @@
 
 답은 83,576개다(열다섯 낱말이 모두 달라야 하면 75,130개).
 
-- 문서: [wordcube.w](wordcube.w), 한글 문학적 에세이
+- 문서: [wordcube.gw](wordcube.gw), 한글 문학적 에세이
 - 자료: [sgb-words.txt](sgb-words.txt)(명령줄 인자로 다른 낱말 파일을 줄 수
   있다)
 - 그림: MetaPost 그림

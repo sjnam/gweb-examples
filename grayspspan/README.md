@@ -3,7 +3,7 @@
 그래프의 신장 나무를 모두 만들되, 이웃한 두 나무가 변 하나만 다르게 늘어놓는다.
 변이 m개, 꼭짓점이 n개, 나무가 t개일 때 O(m+n+t) 시간이 든다.
 
-- 문서: [grayspspan.w](grayspspan.w)
+- 문서: [grayspspan.gw](grayspspan.gw)
 - 바탕: 맬컴 스미스의 석사 논문(1997)을 바탕으로 커누스가 `grayspan`과 `spspan`을
   합친 CWEB 프로그램(2004)
 - 먼저 읽을 것: [grayspan](../grayspan), [spspan](../spspan)

@@ -1,9 +1,9 @@
 % back-20q-backmod9,15-indet.ch
-% back-20q.w 에 대한 GWEB 변경 파일. 커누스가 원본에 딸려 내놓은
+% back-20q.gw 에 대한 GWEB 변경 파일. 커누스가 원본에 딸려 내놓은
 % 같은 이름의 CWEB 변경 파일을 옮긴 것이다.
 %
-%   gtangle back-20q.w back-20q-backmod9,15-indet.ch
-%   gweave  back-20q.w back-20q-backmod9,15-indet.ch
+%   gtangle back-20q.gw back-20q-backmod9,15-indet.ch
+%   gweave  back-20q.gw back-20q-backmod9,15-indet.ch
 %
 % 위의 두 가지에 더해, 20번의 (D)("정해지지 않는다")를 거짓이 아니라
 % 참이라고 놓는다.

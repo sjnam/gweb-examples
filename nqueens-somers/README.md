@@ -3,7 +3,7 @@
 N 여왕 문제의 해를 세는 **제프 소머즈의 기법**(2002)을 옮기면서 하나하나 풀어
 설명한다.
 
-- 문서: [nqueens-somers.w](nqueens-somers.w)
+- 문서: [nqueens-somers.gw](nqueens-somers.gw)
 - 바탕: 소머즈의 C 프로그램 `nq.c`
 - 그림: MetaPost 그림 셋
 

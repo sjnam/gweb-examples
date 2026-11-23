@@ -2,7 +2,7 @@
 
 Project Euler 152번 문제를 푼다.
 
-- 문서: [prjeuler152.w](prjeuler152.w)
+- 문서: [prjeuler152.gw](prjeuler152.gw)
 
 ## 어려운 점
 

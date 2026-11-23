@@ -3,7 +3,7 @@
 나이트 투어를 찾는 *바른스도르프 규칙*(늘 덮이지 않은 이웃이 가장 적은 이웃으로
 간다)을 따라 걸을 수 있는 길을, 동률의 갈림까지 모두 훑는다.
 
-- 문서: [back-warnsdorf.w](back-warnsdorf.w)
+- 문서: [back-warnsdorf.gw](back-warnsdorf.gw)
 - 바탕: 커누스의 CWEB 프로그램
 - 필요한 것: [go-sgb](https://github.com/sjnam/go-sgb)(그래프를 `gbsave`로
   읽는다)

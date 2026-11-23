@@ -4,7 +4,7 @@
 꼭짓점 몇 개를 *뒤집어*, 인접 행렬의 대각선과 그 위를 네 비트 부호로 늘어놓은
 열이 사전식으로 가장 크게 되게 한다.
 
-- 문서: [canonize-bidigraph.w](canonize-bidigraph.w)
+- 문서: [canonize-bidigraph.gw](canonize-bidigraph.gw)
 - 바탕: 커누스의 CWEB 프로그램(2026년 10월 31일 판)
 - 필요한 것: [go-sgb](https://github.com/sjnam/go-sgb)(그래프를 `gbsave`로 읽고
   쓴다)

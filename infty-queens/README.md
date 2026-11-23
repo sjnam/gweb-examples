@@ -3,7 +3,7 @@
 끝없는 체스판의 가로줄마다, 앞의 여왕들에게 잡히지 않는 가장 왼쪽 칸에 여왕을
 놓아 가는 탐욕 수열(OEIS A065188)을 계산한다.
 
-- 문서: [infty-queens.w](infty-queens.w)
+- 문서: [infty-queens.gw](infty-queens.gw)
 - 바탕: 커누스의 2017년 CWEB 프로그램
 - 그림: MetaPost 그림 하나
 

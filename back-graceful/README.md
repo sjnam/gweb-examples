@@ -3,7 +3,7 @@
 스탠퍼드 그래프베이스 파일에서 읽은 그래프의 *우아한 이름표*를 모두 찾는다.
 꼭짓점 이름표는 0..m에서 서로 다르고, 변의 차이가 정확히 1..m이어야 한다.
 
-- 문서: [back-graceful.w](back-graceful.w)
+- 문서: [back-graceful.gw](back-graceful.gw)
 - 바탕: 커누스의 CWEB 프로그램
 - 필요한 것: [go-sgb](https://github.com/sjnam/go-sgb)(그래프를 `gbsave`로
   읽는다)

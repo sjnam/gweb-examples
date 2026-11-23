@@ -3,7 +3,7 @@
 `----ps-sp--sp` 같은 직병렬 식을 Stanford GraphBase 그래프 파일로 바꾼다. 커누스가
 `spspan`을 `grayspan`과 견주려고 짠 짧은 프로그램이다.
 
-- 문서: [spgraph.w](spgraph.w)
+- 문서: [spgraph.gw](spgraph.gw)
 - 바탕: 커누스의 CWEB 프로그램 `spgraph.w`(2017)
 - 함께 볼 것: [spspan](../spspan), [grayspan](../grayspan), [grayspspan](../grayspspan)
 - 그림: [../spspan/spspan.mp](../spspan/spspan.mp)의 첫 그림을 `spspan`과 나눠 쓴다.

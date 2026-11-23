@@ -2,7 +2,7 @@
 
 15 퍼즐의 최소 수 풀이를 코르프의 반복 깊이 증가로 찾는다.
 
-- 문서: [15puzzle-korf1.w](15puzzle-korf1.w)
+- 문서: [15puzzle-korf1.gw](15puzzle-korf1.gw)
 - 바탕: 커누스의 CWEB 프로그램
 
 ## 방법

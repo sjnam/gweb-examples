@@ -3,7 +3,7 @@
 게으른 거듭제곱 급수를 요구에 따라 움직이는 채널 그물로 본다. 매킬로이의
 *Squinting at Power Series*를 따른다.
 
-- 문서: [squint.w](squint.w)
+- 문서: [squint.gw](squint.gw)
 - 패키지: 라이브러리 `squint`(`main`이 없다). 시험 파일 `squint_test.go`를 함께
   짜 `go test`로 돌린다.
 

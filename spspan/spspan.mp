@@ -1,5 +1,5 @@
 % spspan.mp -- 커누스의 spspan.mp(2003년 8월 28일)를 고쳐 쓴 그림 꾸러미.
-% spspan.w 와 spgraph.w 가 `\everymplib{input ...spspan;}' 으로 읽어들인 뒤
+% spspan.gw 와 spgraph.gw 가 `\everymplib{input ...spspan;}' 으로 읽어들인 뒤
 % 이름으로 불러 쓴다.
 %   fig_graph -- 식 ----ps-sp--sp 가 나타내는 직병렬 그래프 (원본의 그림 1)
 %   fig_tree  -- 같은 그래프를 나타내는 나무 (원본의 그림 2)

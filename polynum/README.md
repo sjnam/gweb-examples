@@ -3,7 +3,7 @@
 고정 다항체(폴리오미노)를 세는 Jensen의 전이 행렬 방법을 커누스가 구현한
 것(2017)이다.
 
-- 문서: [polynum.w](polynum.w)
+- 문서: [polynum.gw](polynum.gw)
 - 바탕: 커누스의 CWEB 프로그램
 - 그림: MetaPost 그림 하나(커누스의 `polyomino.mp`)
 

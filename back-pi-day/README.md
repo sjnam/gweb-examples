@@ -2,7 +2,7 @@
 
 요한 더라위터르가 2018년 파이 데이에 낸 퍼즐을 푼다.
 
-- 문서: [back-pi-day.w](back-pi-day.w)
+- 문서: [back-pi-day.gw](back-pi-day.gw)
 - 바탕: 커누스의 CWEB 프로그램
 - 그림: MetaPost 그림 하나(주어진 이름표와 이끌어 낸 이름표를 함께 보인다)
 

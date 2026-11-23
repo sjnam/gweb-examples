@@ -2,7 +2,7 @@
 것이다. 나무 둘을 받아 한 번 푸는 대신, 마디가 $m$개인 자유 나무와 마디가 $n$개인
 자유 나무의 {\it 모든 짝\/}을 낱낱이 푼다. 적용:
 
-    gtangle matula.w matula-exhaustive.ch   (-> 모든 짝을 훑는 matula.go)
+    gtangle matula.gw matula-exhaustive.ch   (-> 모든 짝을 훑는 matula.go)
 
 자유 나무를 하나도 빠뜨리지 않고 한 번씩만 만들어 내는 일이 이 판의 알맹이다.
 TAOCP 연습문제 7.2.1.6--90의 이론을 따라 방향 숲의 정규 층 수열로 트라이를 짓고,

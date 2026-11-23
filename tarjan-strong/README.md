@@ -3,7 +3,7 @@
 **타잔의 강한 성분**. 깊이 우선 한 번으로 강한 성분을 모두 찾고, 증서도 함께
 내놓는다.
 
-- 문서: [tarjan-strong.w](tarjan-strong.w)
+- 문서: [tarjan-strong.gw](tarjan-strong.gw)
 - 바탕: 커누스의 CWEB `tarjan-strong.w`(곧 나올 프리패시클 12a의 알고리즘
   7.4.1.2T)
 - 필요한 것: [go-sgb](https://github.com/sjnam/go-sgb)

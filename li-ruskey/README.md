@@ -5,7 +5,7 @@
 비트 x ≤ 비트 y`를 지키는 0/1 라벨링을 모두, 뿌리 비트가 딱 한 번 뒤집히는
 그레이 경로로 늘어놓는 것이다.
 
-- 문서: [li-ruskey.w](li-ruskey.w)
+- 문서: [li-ruskey.gw](li-ruskey.gw)
 - 바탕: 커누스의 CWEB 프로그램
 - 그림: MetaPost 그림 넷
 - 다음 읽을거리: [spiders](../spiders/)

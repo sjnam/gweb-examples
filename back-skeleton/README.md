@@ -2,7 +2,7 @@
 
 타케 준야가 고안한 곱셈 뼈대 퍼즐을 *짓는다*.
 
-- 문서: [back-skeleton.w](back-skeleton.w)
+- 문서: [back-skeleton.gw](back-skeleton.gw)
 - 바탕: 커누스의 CWEB 프로그램(2026년 10월 31일 판)
 
 ## 문제

@@ -2,7 +2,7 @@
 
 알고리즘 7.4.1.2T를 다시 다루되, 이번에는 **알고리즘 7.4.1.2W**를 나란히 싣는다.
 
-- 문서: [tarjan-strong-and-weak.w](tarjan-strong-and-weak.w)
+- 문서: [tarjan-strong-and-weak.gw](tarjan-strong-and-weak.gw)
 - 바탕: 커누스의 CWEB 프로그램
 - 필요한 것: [go-sgb](https://github.com/sjnam/go-sgb)
 - 그림: MetaPost 그림 둘. [tarjan-strong](../tarjan-strong/)의 도우미

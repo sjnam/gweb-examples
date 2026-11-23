@@ -4,7 +4,7 @@
 선분을 하나나 둘 두어 고리를 짜면, 프로그램이 커누스의 전용 글꼴
 CELTICA/CELTICB로 조판할 TeX 파일을 내놓는다.
 
-- 문서: [celtic-paths.w](celtic-paths.w)
+- 문서: [celtic-paths.gw](celtic-paths.gw)
 - 바탕: 커누스의 CWEB 프로그램(2026년 10월 29일 판)
 - 그림: MetaPost 그림 하나
 

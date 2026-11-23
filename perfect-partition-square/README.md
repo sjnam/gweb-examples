@@ -3,7 +3,7 @@
 마이클 켈러의 퍼즐을 다룬다. 7을 일곱 개, …, 1을 일곱 개를 7×7 정사각형에 놓아,
 그 14개 행과 열이 7을 둘 이상으로 나눈 분할 14가지를 모두 보이게 하라.
 
-- 문서: [perfect-partition-square.w](perfect-partition-square.w)
+- 문서: [perfect-partition-square.gw](perfect-partition-square.gw)
 - 바탕: 커누스의 CWEB 프로그램(2026년 10월 28일 판)
 
 ## 원본의 결함과 고침

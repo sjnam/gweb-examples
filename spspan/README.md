@@ -3,7 +3,7 @@
 직병렬 그래프의 신장 나무를 모두 만들되, 이웃한 두 나무가 변 하나만 다르게
 늘어놓는다.
 
-- 문서: [spspan.w](spspan.w)
+- 문서: [spspan.gw](spspan.gw)
 - 바탕: 커누스의 CWEB 프로그램 `spspan.w`(2017)와 그 그림 `spspan.mp`(2003)
 - 그림: [spspan.mp](spspan.mp) — 커누스의 그림 파일을 고쳐 쓴 것. 첫 그림은 [spgraph](../spgraph)도 쓴다.
 

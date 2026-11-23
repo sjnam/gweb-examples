@@ -2,7 +2,7 @@
 
 조르주 페렉의 *인생 사용법*을 그 두 제약에서 다시 짓는다.
 
-- 문서: [perec.w](perec.w)
+- 문서: [perec.gw](perec.gw)
 - 필요한 것: [go-sgb](https://github.com/sjnam/go-sgb)
 - 그림: 그 자리에서 luamplib이 그리는 MetaPost 그림 셋
 

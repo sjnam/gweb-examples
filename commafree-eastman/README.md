@@ -4,7 +4,7 @@
 가운데 어느 것과도 같지 않은 수열이 주어지면, 고른 이동들이 쉼표 없는 부호를
 이루도록 이동 하나를 고른다. 골롬과 고든과 웰치의 추측을 매듭지은 구성이다.
 
-- 문서: [commafree-eastman.w](commafree-eastman.w)
+- 문서: [commafree-eastman.gw](commafree-eastman.gw)
 - 바탕: 커누스의 CWEB 프로그램
 - 그림: MetaPost 그림 하나
 

@@ -4,14 +4,14 @@
 일반적으로 NP-완전이지만(클릭과 해밀턴 경로가 특수한 경우다), 나무에 대해서는
 데이비드 마툴라의 1978년 알고리즘이 O(mn·sqrt(최대 내부 차수))에 매듭짓는다.
 
-- 문서: [matula.w](matula.w)
+- 문서: [matula.gw](matula.gw)
 - 바탕: 커누스의 CWEB 프로그램과 변경 파일 셋
 - 그림: MetaPost 그림 셋
 - 먼저 읽을거리: [hopcroft-karp](../hopcroft-karp/)
 
 ## 방법
 
-이것을 [hopcroft-karp.w](../hopcroft-karp/hopcroft-karp.w) 바로 다음에 읽을
+이것을 [hopcroft-karp.gw](../hopcroft-karp/hopcroft-karp.gw) 바로 다음에 읽을
 까닭은, 안쪽 반복문이 곧 이분 매칭이기 때문이다. 커누스는 매칭 코드를
 HOPCROFT-KARP에서 훔쳐 왔다고 적었는데, 우리는 그것을 막 옮긴 참이었다.
 

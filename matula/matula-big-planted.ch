@@ -4,7 +4,7 @@
 반드시 $T$의 부분나무이고, 알고리즘이 그것을 얼마나 빨리 찾아내는지를 재게 된다.
 적용:
 
-    gtangle matula.w matula-big-planted.ch     (-> 심어 놓고 찾는 matula.go)
+    gtangle matula.gw matula-big-planted.ch     (-> 심어 놓고 찾는 matula.go)
 
 난수는 SGB의 것을 쓴다(\.{go get github.com/sjnam/go-sgb}). 씨앗이 같으면
 커누스의 \CEE/ 판과 똑같은 잎을 지우므로, 답도 mem 수도 그대로 견줄 수 있다.

@@ -3,7 +3,7 @@
 마이클 심킨이 n×n 격자를 다이아몬드로 자르고 45° 돌린 2N×2N 격자로 보내는 묘한
 사상을 다룬다. 2021년에 그가 n-퀸 개수의 점근을 얻을 때 쓴 칸 나누기다.
 
-- 문서: [queenon-partition.w](queenon-partition.w)
+- 문서: [queenon-partition.gw](queenon-partition.gw)
 - 바탕: 커누스의 CWEB 프로그램
 - 그림: 글 안에 담긴 luamplib 그림 둘
 

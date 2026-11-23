@@ -2,7 +2,7 @@
 
 m×n 판에서 p명이 두는 일반화한 오델로(리버시)를 대화형으로 진행한다.
 
-- 문서: [othello.w](othello.w)
+- 문서: [othello.gw](othello.gw)
 - 바탕: 커누스의 2024년 CWEB 프로그램
 - 그림: MetaPost 그림 하나
 

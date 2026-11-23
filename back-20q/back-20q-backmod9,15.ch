@@ -1,9 +1,9 @@
 % back-20q-backmod9,15.ch
-% back-20q.w 에 대한 GWEB 변경 파일. 커누스가 원본에 딸려 내놓은
+% back-20q.gw 에 대한 GWEB 변경 파일. 커누스가 원본에 딸려 내놓은
 % 같은 이름의 CWEB 변경 파일을 옮긴 것이다.
 %
-%   gtangle back-20q.w back-20q-backmod9,15.ch
-%   gweave  back-20q.w back-20q-backmod9,15.ch
+%   gtangle back-20q.gw back-20q-backmod9,15.ch
+%   gweave  back-20q.gw back-20q-backmod9,15.ch
 %
 % 9번의 (E)를 [44..53]에서 [39..43]으로, 15번의 (C)를
 % "{11}이 아니다"에서 "{11}"로 바꾼다.

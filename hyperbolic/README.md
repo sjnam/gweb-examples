@@ -2,7 +2,7 @@
 
 36°-45°-90° 삼각형으로 쌍곡 평면을 덮는 유일한 타일링을 셈한다.
 
-- 문서: [hyperbolic.w](hyperbolic.w)
+- 문서: [hyperbolic.gw](hyperbolic.gw)
 - 바탕: 커누스의 CWEB 프로그램
 - 그림: MetaPost 그림 넷. [hyperbolic-arcs.mp](hyperbolic-arcs.mp)는 프로그램이
   뽑아내는 호의 좌표다.

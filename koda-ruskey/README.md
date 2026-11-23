@@ -4,7 +4,7 @@
 비트열 모두를, 한 걸음에 비트 하나만 바뀌는 일반화된 반사 그레이 부호로
 늘어놓는다.
 
-- 문서: [koda-ruskey.w](koda-ruskey.w)
+- 문서: [koda-ruskey.gw](koda-ruskey.gw)
 - 바탕: 커누스의 CWEB 프로그램
 - 그림: MetaPost 그림 셋
 - 다음 읽을거리: [li-ruskey](../li-ruskey/), [spiders](../spiders/)

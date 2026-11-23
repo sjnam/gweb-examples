@@ -4,7 +4,7 @@
 글자도 바꾸지 않는다. 일꾼 안에 같은 이름의 지역 변수를 두고 그 절을 그대로 끼운다.
 판 찍기(-p)는 뺐다. 적용:
 
-    gtangle nqueens-somers.w nqueens-somers-par.ch   (-> 병렬 nqueens-somers.go)
+    gtangle nqueens-somers.gw nqueens-somers-par.ch   (-> 병렬 nqueens-somers.go)
     ./nqueens-somers 18 [workers]                   (workers를 빼면 코어 수)
 
 이 기계(코어 10개: 성능 8, 효율 2)에서 N=18이 186초에서 27초로, 7배쯤 준다.

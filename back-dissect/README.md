@@ -3,7 +3,7 @@
 정사각형을 칸 단위로 d개의 조각으로 잘라, 돌리고 밀어서 주어진 다른 모양을
 채우는 방법을 모두 찾는다.
 
-- 문서: [back-dissect.w](back-dissect.w)
+- 문서: [back-dissect.gw](back-dissect.gw)
 - 바탕: 커누스의 CWEB 프로그램
 - 그림: MetaPost 그림 둘
 

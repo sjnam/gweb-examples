@@ -5,7 +5,7 @@ TAOCP 7.2.2.8에 나오는 125글자짜리 에니그마 암호문을 깬다. 암
 플러그판, 그리고 평문을 되찾는다. 평문은 영어가 맞고, 1653년의 연금술 책에서
 왔다.
 
-- 문서: [enigmatic-puzzle.w](enigmatic-puzzle.w)
+- 문서: [enigmatic-puzzle.gw](enigmatic-puzzle.gw)
 - 바탕: 커누스의 C 프로그램 다섯 개
 - 자료: [VOL1TEXT.txt](VOL1TEXT.txt)(5-그램 계수에 쓰는 커누스의 원문)
 - 그림: MetaPost 그림 둘

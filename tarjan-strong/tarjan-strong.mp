@@ -1,4 +1,4 @@
-% tarjan-strong.mp -- tarjan-strong.w 의 그림 꾸러미.
+% tarjan-strong.mp -- tarjan-strong.gw 의 그림 꾸러미.
 % luamplib이 문서 안에서 `input tarjan-strong;` 으로 읽어들인 뒤 이름으로 불러 쓴다.
 %   fig_digraph -- 보기 유향그래프와 그 세 강한 성분
 %   fig_low     -- 같은 그래프의 깊이 우선 나무, p 와 LOW

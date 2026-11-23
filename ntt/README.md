@@ -4,7 +4,7 @@
 글이 향해 가는 프로그램은 Library Checker의 *Convolution (mod 998244353)*, 곧
 O(n log n)의 다항식 곱셈을 푼다.
 
-- 문서: [ntt.w](ntt.w)
+- 문서: [ntt.gw](ntt.gw)
 - 그림: MetaPost 그림 셋
 
 ## 다루는 것

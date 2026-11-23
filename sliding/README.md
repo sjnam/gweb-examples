@@ -2,7 +2,7 @@
 
 미닫이 블록 퍼즐을 두루 푸는 엔진이다.
 
-- 문서: [sliding.w](sliding.w)
+- 문서: [sliding.gw](sliding.gw)
 - 바탕: 커누스의 CWEB 프로그램
 - 필요한 것: [go-sgb](https://github.com/sjnam/go-sgb)
 

@@ -3,7 +3,7 @@
 {\it rectree\/} 형식의 파일 둘을 읽는다. 마디 이름이 글자 하나가 아니게 되니
 마디 수의 한계가 $62$에서 $2000$으로 오른다. 적용:
 
-    gtangle matula.w matula-big.ch     (-> 큰 나무를 다루는 matula.go)
+    gtangle matula.gw matula-big.ch     (-> 큰 나무를 다루는 matula.go)
 
 그 대가로 뒤치다꺼리가 하나 딸려 온다. rectree 형식에는 ``$S$의 뿌리는 잎이어야
 한다''는 약속이 없으므로, $S$를 읽은 뒤 뿌리를 잎으로 옮기고 마디 번호를 속으로

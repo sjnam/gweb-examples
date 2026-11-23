@@ -5,7 +5,7 @@
 부하가 크게 다르므로(흔한 첫 글자일수록 무거움) 정적 분할보다 동적 큐가 균형이 좋다.
 개수(83576 / 75130)와 노드 수는 순차 판과 한 치도 다르지 않다. 적용:
 
-    gtangle wordcube.w wordcube-par.ch     (-> 병렬 wordcube.go)
+    gtangle wordcube.gw wordcube-par.ch     (-> 병렬 wordcube.go)
 
 바꾸는 것은 딱 셋이다: import에 동시성 패키지를 더하고, 명령줄에서 워커 수를 읽고,
 차례로 훑던 구동부를 고루틴 풀로 갈아 끼운다. 나머지 절---탐색, 세기, 보고---은

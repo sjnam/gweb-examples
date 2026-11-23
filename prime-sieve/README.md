@@ -3,7 +3,7 @@
 에라토스테네스의 체를 구간마다 홀수만 비트로 담아 돌리며, 256 이상인 소수 간격의
 기록을 찾는다.
 
-- 문서: [prime-sieve.w](prime-sieve.w)
+- 문서: [prime-sieve.gw](prime-sieve.gw)
 - 바탕: 커누스의 2017년 CWEB 프로그램
 - 그림: MetaPost 그림 하나
 

@@ -2,7 +2,7 @@
 
 그래프의 신장 나무를 모두 만들되, 이웃한 두 나무가 변 하나만 다르게 늘어놓는다.
 
-- 문서: [grayspan.w](grayspan.w)
+- 문서: [grayspan.gw](grayspan.gw)
 - 바탕: 맬컴 스미스의 석사 논문(1997)을 바탕으로 커누스가 "조금 서둘러" 짠 CWEB
   프로그램
 - 필요한 것: [go-sgb](https://github.com/sjnam/go-sgb)

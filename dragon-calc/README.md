@@ -3,7 +3,7 @@
 데킹의 일반화된 용 곡선과, 그의 *다이아몬드와 용* 노트에 나오는 타일 계산을 위한
 대화형 계산기다.
 
-- 문서: [dragon-calc.w](dragon-calc.w)
+- 문서: [dragon-calc.gw](dragon-calc.gw)
 - 바탕: 커누스의 2010년 CWEB 프로그램
 - 그림: MetaPost 그림 둘
 

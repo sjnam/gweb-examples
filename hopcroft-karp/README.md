@@ -3,7 +3,7 @@
 이분 그래프의 최대 매칭을 O((t+n)·sqrt(m))에 찾는다. 회마다 경로를 하나씩 늘리는
 대신, 꼭짓점이 겹치지 않는 *최단* 증가 경로의 극대 집합을 한꺼번에 찾는다.
 
-- 문서: [hopcroft-karp.w](hopcroft-karp.w)
+- 문서: [hopcroft-karp.gw](hopcroft-karp.gw)
 - 바탕: 커누스의 CWEB 프로그램
 - 그림: MetaPost 그림 셋
 - 다음 읽을거리: [matula](../matula/)(안쪽 반복문이 곧 이분 매칭이다)
