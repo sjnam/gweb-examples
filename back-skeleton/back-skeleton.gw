@@ -164,6 +164,10 @@ vbose = len(os.Args) - 3
 @ 패턴의 행 수 $n$이 정해지면, 곱하는 수에는 0 아닌 자릿수가 적어도 $n-1$개
 있어야 한다. 부분곱 $n-1$개와 최종 곱 하나가 패턴의 $n$행을 맡기 때문이다.
 
+커누스의 |fgets|는 파일 끝에서나 읽기 오류에서나 똑같이 |NULL|을 돌려주므로 둘을
+가리지 않는다. 스캐너 |in|의 |Scan|도 마찬가지로 |false|만 돌려주니, 나는 루프가
+끝난 뒤 |in.Err()|를 보아 읽다 만 패턴을 온전한 것으로 여기지 않게 했다.
+
 @<패턴을 읽는다@>=
 in := bufio.NewScanner(os.Stdin)
 for n, k = 0, 0; in.Scan(); n++ {
@@ -173,6 +177,10 @@ for n, k = 0, 0; in.Scan(); n++ {
 		os.Exit(-3)
 	}
 	@<패턴의 |n|번째 행을 읽는다@>
+}
+if err := in.Err(); err != nil {
+	fmt.Fprintf(os.Stderr, "패턴을 읽다가 탈이 났다: %v\n", err)
+	os.Exit(-4)
 }
 fmt.Fprintf(os.Stderr, "좋다, 행이 %d개이고 별표가 %d개인 패턴을 받았다.\n",
 	n, k)
