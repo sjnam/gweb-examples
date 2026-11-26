@@ -165,6 +165,7 @@ func main() {
 	reset()
 	stdin := bufio.NewScanner(os.Stdin)
 	var incl *bufio.Scanner
+	status := 0 // 종료 부호
 commands:
 	for {
 		var line string
@@ -174,6 +175,7 @@ commands:
 		@<줄 끝에 남은 것을 나무란다@>@;
 	}
 	@<{\logo METAPOST} 파일을 닫는다@>@;
+	os.Exit(status)
 }
 
 @* 명령 알아듣기.
@@ -181,9 +183,18 @@ commands:
 |incl|을 비워 다시 사람에게 묻는다. 표준 입력이 동나는 것(\.{Ctrl-D})은 \.q와 같이
 친다---원본은 이 경우를 살피지 않아 빈 명령을 끝없이 되풀이한다.
 
+스캐너의 |Scan|은 읽다가 탈이 났을 때도 동났을 때처럼 |false|만 돌려주므로, 둘은
+|Err()|로 가린다. 포함한 파일은 통째로 메모리에 읽어 두었으니, 날 수 있는 탈은
+64KB가 넘는 줄뿐이다. 그때는 그 사실을 알리고 사람에게 돌아간다. 표준 입력에서
+탈이 나면 더 읽을 길이 없다. 그때까지 뱉은 그림 파일은 닫아 주되, 종료 부호~$1$로
+끝내 \.q로 그만둔 것과 가린다.
+
 @<명령 한 줄을 받는다@>=
 if incl != nil {
 	if !incl.Scan() {
+		if err := incl.Err(); err != nil {
+			fmt.Printf("파일을 끝까지 읽지 못했다: %v\n", err)
+		}
 		incl = nil
 		continue
 	}
@@ -194,6 +205,10 @@ if incl != nil {
 } else {
 	fmt.Print("> ")
 	if !stdin.Scan() {
+		if err := stdin.Err(); err != nil {
+			fmt.Fprintf(os.Stderr, "\n명령을 읽다가 탈이 났다: %v\n", err)
+			status = 1
+		}
 		break commands
 	}
 	line = stdin.Text()
