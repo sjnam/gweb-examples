@@ -45,6 +45,7 @@ package main
 import (
 	"bufio"
 	"fmt"
+	"io"
 	"os"
 )
 
@@ -108,12 +109,18 @@ func place(i, j int) int { return i*maxn + j }
 
 @ 모양을 한 줄씩 읽는다. 원본은 크기 $37$바이트의 버퍼에 |fgets|로 읽는데, 그러면
 긴 줄이 여러 토막으로 끊긴다. 이 판은 줄을 통째로 읽는다. 그 까닭은 맨 뒤에
-적었다.
+적었다. 또 |fgets|는 읽다가 탈이 나도 입력이 끝났을 때처럼 |NULL|을 돌려주지만,
+\GO/의 |ReadString|은 입력 끝이면 |io.EOF|를 돌려준다. 그래서 나는 다른 오류를
+입력 끝으로 여기지 않고 알린 뒤 멈춘다.
 
 @<모양을 읽는다@>=
 for i, nn = 0, 0; ; i++ {
 	buf, err := in.ReadString('\n')
-	if buf == "" && err != nil {
+	if err != nil && err != io.EOF {
+		fmt.Fprintf(os.Stderr, "Trouble reading the input: %v\n", err)
+		os.Exit(-6)
+	}
+	if buf == "" {
 		break
 	}
 	if i >= maxn {

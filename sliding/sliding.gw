@@ -109,6 +109,7 @@ package main
 import (
 	"bufio"
 	"fmt"
+	"io"
 	"os"
 	"strconv"
 
@@ -402,12 +403,18 @@ default:
 @ 이런 함수들을 갖추었으니 입력 파일 전체를 읽을 수 있다. 줄을 읽는 일은 여러
 곳에서 하므로 함수로 둔다. 원본의 |fgets|처럼 줄 끝의 줄바꿈을 남겨 둔다. 마지막
 줄에 줄바꿈이 없으면 하나 붙인다. 파일이 끝났으면 |buf|를 건드리지 않고 거짓을
-돌려준다.
+돌려준다. 원본의 |fgets|는 파일 끝에서나 읽기 오류에서나 똑같이 |NULL|을 돌려주지만,
+\GO/의 |ReadString|은 파일 끝이면 |io.EOF|를 돌려주므로 둘을 가릴 수 있다. 나는
+읽다가 탈이 났으면 파일이 끝난 것으로 여기지 않고 알린 뒤 멈춘다.
 
 @<함수들@>=
 func readLine() bool {
 	s, err := stdin.ReadString('\n')
-	if s == "" && err != nil {
+	if err != nil && err != io.EOF {
+		fmt.Fprintf(os.Stderr, "입력을 읽다가 탈이 났다: %v\n", err)
+		exit(-14)
+	}
+	if s == "" {
 		return false
 	}
 	if s[len(s)-1] != '\n' {

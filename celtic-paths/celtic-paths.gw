@@ -146,6 +146,7 @@ package main
 import (
 	"bufio"
 	"fmt"
+	"io"
 	"os"
 )
 
@@ -283,14 +284,19 @@ fmt.Fprintf(os.Stderr, "OK, I've successfully read %d rows and %d columns.\n", m
 읽되 줄바꿈을 만나면 그것까지 읽고 멈추며, 끝에 영 바이트를 둔다. 줄이 그보다
 길면 나머지는 다음 줄이 된다. 이 판도 꼭 그렇게 읽는다. 그래야 짧은 줄이나 줄바꿈
 없는 마지막 줄을 만났을 때 원본과 같은 말을 한다. 아무것도 읽지 못하면 입력이
-끝난 것이다.
+끝난 것이다. 다만 |fgets|는 읽다가 탈이 나도 입력이 끝났을 때처럼 |NULL|을
+돌려주는데, \GO/의 |ReadByte|는 입력 끝이면 |io.EOF|를, 탈이 나면 다른 오류를
+돌려준다. 나는 뒤의 것을 입력 끝으로 여기지 않고 알린 뒤 멈춘다.
 
 @<한 줄을 |buf|에 읽고, 입력이 끝났으면 |break|@>=
 k = 0
 for k < bufsize-1 {
 	c, err := in.ReadByte()
-	if err != nil {
+	if err == io.EOF {
 		break
+	} else if err != nil {
+		fmt.Fprintf(os.Stderr, "Trouble reading the input: %v\n", err)
+		os.Exit(-6)
 	}
 	buf[k] = c
 	k++

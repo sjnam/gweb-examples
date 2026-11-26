@@ -103,6 +103,7 @@ package main
 import (
 	"bufio"
 	"fmt"
+	"io"
 	"os"
 )
 
@@ -213,14 +214,20 @@ if !islegal(i, j, player) {
 }
 
 @ 입력이 끝나 멈출 때는 표준 출력의 버퍼를 먼저 비운다. \CEE/의 |exit|는 그렇게
-해 주지만 \GO/의 |os.Exit|는 해 주지 않는다.
+해 주지만 \GO/의 |os.Exit|는 해 주지 않는다. 원본의 |fgets|는 읽다가 탈이 나도
+입력이 끝났을 때처럼 |NULL|을 돌려준다. 그러나 \GO/의 |ReadByte|는 입력 끝이면
+|io.EOF|를 돌려주므로, 나는 다른 오류를 입력 끝으로 여기지 않고 따로 알린다.
 
 @<|buffer|에 한 줄을 읽는다; 입력이 끝났으면 멈춘다@>=
 k = 0
 for k < len(buffer)-1 {
 	c, err := in.ReadByte()
-	if err != nil {
+	if err == io.EOF {
 		break
+	} else if err != nil {
+		out.Flush()
+		fmt.Fprintf(os.Stderr, "Trouble reading the input: %v\n", err)
+		os.Exit(-2)
 	}
 	buffer[k] = c
 	k++
