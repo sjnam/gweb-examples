@@ -52,6 +52,7 @@ make clean        # 생성물 삭제
 * [back-warnsdorf](back-warnsdorf) — 바른스도르프 규칙을 따르는 나이트 투어를 동률의 갈림까지 모두 훑는다.
 * [canonize-bidigraph](canonize-bidigraph) — 양방향 그래프의 정규형을 구한다.
 * [celtic-paths](celtic-paths) — 켈트 매듭을 커누스의 CELTICA/CELTICB 글꼴로 찍는다.
+* [co-debruijn](co-debruijn) — 드 브루인 순환을 코루틴으로 엮어 만든다. 커누스의 흉내 낸 코루틴과 `iter.Pull` 판을 나란히 둔다.
 * [commafree-eastman](commafree-eastman) — 쉼표 없는 부호를 짓는 이스트먼의 1965년 알고리즘.
 * [dragon-calc](dragon-calc) — 데킹의 일반화된 용 곡선과 타일 계산을 위한 대화형 계산기.
 * [enigmatic-puzzle](enigmatic-puzzle) — TAOCP 7.2.2.8의 125글자짜리 에니그마 암호문을 깬다.
