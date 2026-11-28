@@ -9,9 +9,6 @@
 % 수식의 \it는 글자마다 이탤릭 보정이 붙어 벌어지고, 첨자 글꼴도 없어 죽는다.
 \font\sevenit=cmti7
 
-% 타자체 안의 세로 막대. TeX 파트에 막대를 그대로 적으면 \.{GWEB}이 코드 구간으로 읽는다.
-\def\OR{\char'174}
-
 % 그림 설명. \centerline과 달리 길면 여러 줄로 접힌다.
 \def\figcap#1{\smallskip{\narrower\noindent #1\par}\medskip}
 
@@ -253,16 +250,16 @@ endfig;
 비트가 비트~$8$로 밀려났다. 그런 비트는 |mask|와 {\mc AND}하면 떨어진다. 오른쪽으로
 미는 |negd|는 비트~$0$ 아래로 밀려난 것이 저절로 사라지니 따로 할 일이 없다. 그래서
 지금 줄에서 여왕을 놓아도 되는 칸은 이렇다.
-$$\hbox{\.{mask \&\^ (cols[r] \OR{} negd[r] \OR{} posd[r])}}$$
-연산자 \.{\&\^}는 \GO/의 ``{\mc AND NOT}''이다. 이 문서의 코드에서는 |&^|로 찍힌다.
+$$\hbox{|mask &^ (cols[r] \| negd[r] \| posd[r])|}$$
+위 식의 |&^|는 \GO/의 연산자 \.{\&\^}, 곧 ``{\mc AND NOT}''이다.
 \CEE/라면 \.{mask \& \~(...)}라고 적을 것이다. 어떤 칸이든 셋 가운데 하나라도 막으면 놓을 수 없다.
 
 @ 줄을 내려갈 때 세 비트열을 새로 만드는 일도 한 줄씩이다. 방금 놓은 여왕의
 비트 |lsb|를 보태고, 대각선 둘은 한 칸씩 민다.
-$$\vbox{\halign{\.{#}\hfil\cr
-cols[r+1] = cols[r] \OR{} lsb\cr
-negd[r+1] = (negd[r] \OR{} lsb) >> 1\cr
-posd[r+1] = (posd[r] \OR{} lsb) << 1\cr}}$$
+$$\vbox{\halign{#\hfil\cr
+|cols[r+1] = cols[r] \| lsb|\cr
+|negd[r+1] = (negd[r] \| lsb) >> 1|\cr
+|posd[r+1] = (posd[r] \| lsb) << 1|\cr}}$$
 원본은 줄마다 이 셋을 배열에 따로 간수한다. 되짚어 올라갈 때 되돌리는 셈이 전혀
 필요 없게 하려는 것이다. 위쪽 줄의 값이 배열에 그대로 남아 있으니 그리로 돌아가기만
 하면 된다.
