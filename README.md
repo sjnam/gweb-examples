@@ -44,6 +44,7 @@ make clean        # 생성물 삭제
 
 * [15puzzle-korf1](15puzzle-korf1) — 15 퍼즐의 최소 수 풀이를 코르프의 반복 깊이 증가로 찾는다.
 * [back-20q](back-20q) — 돈 우즈의 자기 지시 퍼즐 *스무 문제*를 푼다.
+* [back-commafree4](back-commafree4) — 길이 4인 콤마 없는 부호 가운데 가장 큰 것을 되짚어 찾기로 찾는다.
 * [back-dissect](back-dissect) — 정사각형을 조각으로 잘라 다른 모양을 채우는 방법을 모두 찾는다.
 * [back-graceful](back-graceful) — 그래프의 *우아한 이름표*를 모두 찾는다.
 * [back-pdi](back-pdi) — 차수 m의 *완전 자릿수 불변수*를 모두 찾는다.
