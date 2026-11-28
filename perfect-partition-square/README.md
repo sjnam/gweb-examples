@@ -39,6 +39,7 @@
 저장소 루트에서 부른다. 규칙은 [../Makefile](../Makefile)에 있다.
 
 ```sh
-make perfect-partition-square  # perfect-partition-square/perfect-partition-square.go + perfect-partition-square/perfect-partition-square.pdf
-make clean                     # 모든 예제의 생성물 삭제
+# perfect-partition-square/perfect-partition-square.go + .pdf
+make perfect-partition-square
+make clean  # 모든 예제의 생성물 삭제
 ```
