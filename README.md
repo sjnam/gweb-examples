@@ -1,5 +1,7 @@
 # GWEB 예제
 
+한국어 | [English](README.en.md)
+
 [GWEB](https://github.com/sjnam/gweb)은 Go를 위한 문학적 프로그래밍 시스템이다.
 커누스와 레비의 **CWEB**을 가까이 본떴다. 확장자 `.gw` 파일 하나에 TeX 산문과 Go
 코드를 엮어 두면, 도구 `gtangle`은 기계가 읽을 `.go`를 뽑아내고, `gweave`는
