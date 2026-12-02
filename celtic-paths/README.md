@@ -41,14 +41,23 @@ CELTICA/CELTICB로 조판할 TeX 파일을 내놓는다.
   고리 둘로, 책이 낸 퍼즐의 답과 같다.
 - [adoremus-kings.txt](adoremus-kings.txt): 세 왕. 50×48 타일, 1269칸. 가닥
   일곱 개로, 642쪽의 답과 같다.
+- [adoremus.txt](adoremus.txt): 글자 ADOREMUS의 바탕 격자. 11×51 타일. 둥근
+  머리가 한 칸씩 엇갈려 붙어 끈이 한 가닥이고, 642쪽의 답과 같다.
+- [adoremus-letters.txt](adoremus-letters.txt): ADOREMUS의 흰 칸 지도. 안쪽
+  모퉁이 8×48을 한 줄에 하나씩 적고, `#`이 흰 칸이다.
 
 ```sh
 go run celtic-paths.go < adoremus-star.txt > star.tex
 ```
 
-내놓은 `star.tex`를 plain TeX 문서에서 `\input`하면 그림이 찍힌다. 두 그림
-모두 선의 경로와 엇갈림의 위아래를 스캔과 견주어 맞췄다. 판독한 방법과 두 그림은
-문서의 "크리스마스 카드" 절에 실었다.
+내놓은 `star.tex`를 plain TeX 문서에서 `\input`하면 그림이 찍힌다. 세 그림
+모두 선의 경로와 엇갈림의 위아래를 스캔과 견주어 맞췄다.
+
+글자 ADOREMUS는 이 프로그램만으로는 나오지 않는다. 이 프로그램은 둘러싸인 칸을
+늘 검게 칠하기 때문이다. 글꼴에는 타일 `1537`의 배경 열여섯 가지(글자 0~15)가
+모두 있으므로, `adoremus.txt`의 출력에서 `1537`의 글자 번호에 흰 귀퉁이의
+비트(오른쪽 위 1, 왼쪽 위 2, 왼쪽 아래 4, 오른쪽 아래 8)를 더하면 된다. 판독한
+방법과 세 그림은 문서의 "크리스마스 카드" 절에 실었다.
 
 ## 검증
 
