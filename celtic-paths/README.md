@@ -32,6 +32,24 @@ CELTICA/CELTICB로 조판할 TeX 파일을 내놓는다.
 이 문서를 조판하려면 커누스 누리집의 `celtica.mf`, `celticb.mf`, `celtica13.mf`,
 `celticb13.mf`를 TeX이 찾는 곳에 두어야 한다.
 
+## 예제 입력
+
+커누스의 1985년 크리스마스 카드 "Adoremus"(*Selected Papers on Fun and Games*
+46장, 640~641쪽)의 그림을 스캔에서 판독해 옮겼다.
+
+- [adoremus-star.txt](adoremus-star.txt): 별. 16×16 타일. 짧은 고리 여덟과 긴
+  고리 둘로, 책이 낸 퍼즐의 답과 같다.
+- [adoremus-kings.txt](adoremus-kings.txt): 세 왕. 50×48 타일, 1269칸. 가닥
+  일곱 개로, 642쪽의 답과 같다.
+
+```sh
+go run celtic-paths.go < adoremus-star.txt > star.tex
+```
+
+내놓은 `star.tex`를 plain TeX 문서에서 `\input`하면 그림이 찍힌다. 두 그림
+모두 선의 경로와 엇갈림의 위아래를 스캔과 견주어 맞췄다. 판독한 방법과 두 그림은
+문서의 "크리스마스 카드" 절에 실었다.
+
 ## 검증
 
 - 원본과 입력 4525개에서 표준 출력, 표준 오류, 종료 부호가 바이트까지 같다.
