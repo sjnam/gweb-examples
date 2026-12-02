@@ -1,0 +1,1408 @@
+\input kotexgweb
+@i ../types.gw
+@s http.ResponseWriter int
+@s http.Request int
+@s embed.FS int
+@s exec.Cmd int
+@s Scanner int
+@s Flusher int
+@s Encoder int
+@s Regexp int
+\datethis
+
+\def\title{미닫이 블록 퍼즐의 얼굴}
+
+@* 들어가며.
+커누스는 미닫이 블록 퍼즐을 두루 푸는 프로그램 \.{sliding}을 쓰면서, 멋진 사용자
+인터페이스를 마련하지 못한 것을 사과했다. 그 엔진에 퍼즐을 주려면 조각마다 0과~1의
+무늬를 적고, 처음 배치와 마지막 배치를 ``아직 정하지 않은 칸 가운데 가장 위, 가장
+왼쪽'' 규칙으로 줄여 적어야 한다. 답도 글자로 찍은 판 수십 장으로 온다. 엔진으로는
+더할 나위 없지만, 사람이 퍼즐을 가지고 놀기에는 좀 딱딱하다.
+
+그래서 나는 그 엔진에 얼굴을 달아 주기로 했다. 이 프로그램은 작은 웹 서버다.
+브라우저에서 판과 조각을 마우스로 그리고, 엔진에게 풀게 하고, 최단 풀이를 움직그림으로
+보고, 손수 블록을 밀어 보다가 막히면 엔진에게 남은 최단 수순을 물을 수 있다. 엔진
+\.{sliding.gw}에는 손대지 않았다. 그 프로그램은 고친 C와 바이트 하나까지 맞춰 본
+것이라, 그 검증을 그대로 지키고 싶었다. 서버는 엔진을 하위 프로세스로 띄워 표준
+입력으로 명세를 넣고, 표준 출력에 찍힌 판들을 읽어 들인다. 커누스의 엔진을 사람이
+쓰던 방식 그대로 쓰는 셈이다.
+
+@ 하는 일은 넷이다.
+\smallskip
+\item{1.} {\bf 예제 퍼즐 모음.} 본문의 이상한 $5\times5$ 퍼즐, 여덟 퍼즐, 화용도(華容道),
+그리고 초조각 없이는 한 수도 둘 수 없는 퍼즐 하나를 골라 불러온다.
+\item{2.} {\bf 퍼즐 편집기.} 판의 크기와 막힌 칸, 조각의 무늬, 처음과 마지막
+배치를 그린다. 그린 것은 엔진의 입력 형식으로 보여 주고, 그 형식으로 적은 글을
+읽어 들이기도 한다.
+\item{3.} {\bf 풀이 재생.} 여섯 방식 가운데 하나로 엔진에게 풀게 하고, 최단 풀이를
+한 수씩 또는 이어서 움직그림으로 본다. 거리마다 배치가 몇 개였는지도 그린다.
+\item{4.} {\bf 손으로 두기.} 블록을 끌거나 방향키로 밀어 본다. 수는 고른 방식의
+규칙대로 센다. 막히면 지금 배치에서 마지막 배치까지의 최단 수순을 엔진에게 묻는다.
+\smallskip\noindent
+쓰는 법은 간단하다. 저장소 뿌리에서 \.{make sliding sliding-ui}로 엔진과 이
+프로그램을 짜 낸 뒤 \.{go run ./sliding-ui}를 부르고, 찍혀 나온 주소를 브라우저로
+연다.
+
+@ 이 문서는 서버 쪽만 담는다. 브라우저 쪽의 \.{HTML}, \.{CSS}, 자바스크립트는
+\.{web} 디렉터리에 보통 파일로 두고, 서버가 |embed| 패키지로 제 실행 파일 안에
+싣는다. 나도 처음에는 그것들을 \.{@@(index.html@@>=}처럼 이 문서의 부수 출력으로 짜
+보았다. 그런데 \.{gtangle}은 어느 출력 파일에나 \.{//line} 지시를 끼우고 \.{gofmt}를
+들이댄다. 자바스크립트에서 \.{//line}은 그냥 주석이라 괜찮지만, \.{HTML}에서는 글자로
+드러나고 \.{CSS}에서는 다음 규칙을 망가뜨린다. \.{gweave}도 그것들을 \GO/ 문법으로
+읽으니 \.{=>}가 `$=>$'로 갈라지고 색인이 \.{div}며 \.{addEventListener}로 넘친다.
+그래서 나누었다. 흥미로운 셈---명세를 읽고 쓰는 일, 엔진의 출력을 읽는 일, 판 두
+장 사이의 수를 되살리는 일---은 모두 여기 \GO/에 있고, 브라우저 쪽은 그 결과를
+그리고 마우스를 받는 얇은 껍질이다. 그 껍질의 짜임은 뒤의 `브라우저 쪽' 장에서 말한다.
+
+@ 이제 프로그램의 얼개다. 명령줄을 읽고, 엔진을 마련하고, 예제를 읽어 두고, 처리기를
+달고, 서버를 띄운다.
+
+@c
+package main
+
+import (
+	"bufio"
+	"bytes"
+	"cmp"
+	"context"
+	"embed"
+	"encoding/json"
+	"flag"
+	"fmt"
+	"io/fs"
+	"log"
+	"mime"
+	"net"
+	"net/http"
+	"os"
+	"os/exec"
+	"os/signal"
+	"path/filepath"
+	"regexp"
+	"slices"
+	"strconv"
+	"strings"
+	"syscall"
+	"time"
+)
+
+@<상수@>
+@<형@>
+@<전역 변수@>
+@<함수들@>
+
+func main() {
+	@<명령줄을 읽는다@>
+	@<엔진을 마련한다@>
+	@<예제 퍼즐들을 읽어 둔다@>
+	@<처리기들을 단다@>
+	@<서버를 띄우고, 멈추라는 신호가 오면 거둔다@>
+}
+
+@ 서버는 기본으로 \.{localhost}에서만 듣는다. 밖으로 열 까닭이 없고, 열면 아무나 내
+기계에서 엔진을 돌릴 수 있다. 엔진 하나는 배치 표 |pos|만으로 128메가바이트를 잡고
+퍼즐에 따라 몇 분씩 돌기도 하므로, 동시에 도는 엔진의 수와 한 번에 쓰는 시간을
+묶어 둔다.
+
+@<전역 변수@>=
+var (
+	addr    = flag.String("addr", "localhost:8080", "서버가 들을 주소")
+	engine  = flag.String("engine", "", "엔진 sliding의 실행 파일(비우면 지어 쓴다)")
+	timeout = flag.Duration("timeout", 10*time.Minute, "풀이 한 번에 허락하는 시간")
+	maxJobs = flag.Int("jobs", 2, "동시에 돌릴 수 있는 엔진의 수")
+	jobs    chan struct{} // 도는 엔진마다 한 자리를 차지하는 세마포어
+)
+
+@ @<명령줄을 읽는다@>=
+flag.Parse()
+jobs = make(chan struct{}, max(*maxJobs, 1))
+
+@ 엔진의 실행 파일을 따로 주지 않으면 임시 디렉터리에 지어 쓴다. 이 프로그램은 엔진과
+같은 모듈에 있으므로, 저장소 안 어디서 부르든 \.{go build}가 엔진의 패키지 경로를
+찾는다. 임시 디렉터리는 서버가 끝날 때 지운다.
+
+@<엔진을 마련한다@>=
+if *engine == "" {
+	dir, err := os.MkdirTemp("", "sliding-ui")
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer os.RemoveAll(dir)
+	*engine = filepath.Join(dir, "sliding")
+	log.Printf("엔진을 짓는다: go build %s", enginePkg)
+	cmd := exec.Command("go", "build", "-o", *engine, enginePkg)
+	cmd.Stdout, cmd.Stderr = os.Stderr, os.Stderr
+	if err := cmd.Run(); err != nil {
+		os.RemoveAll(dir)
+		log.Fatalf("엔진을 짓지 못했다(%v). -engine으로 실행 파일을 알려 달라.", err)
+	}
+}
+
+@ @<상수@>=
+const enginePkg = "github.com/sjnam/gweb-examples/sliding"
+
+@* 퍼즐 모형.
+브라우저와 서버는 퍼즐을 \.{JSON}으로 주고받는다. 엔진의 입력 형식은 사람이 손으로
+적기에는 짧아서 좋지만, 마우스로 고치기에는 나쁘다. 블록 하나를 옮기면 그 뒤의 글자가
+모두 달라질 수 있기 때문이다. 그래서 모형에서는 블록마다 조각 이름과 {\it 기준 칸\/}의
+자리를 따로 든다. 기준 칸은 커누스의 것과 같다. 조각의 무늬에서 처음 나오는 1, 곧
+조각이 차지하는 칸 가운데 가장 위 줄의 가장 왼쪽 칸이다.
+
+조각 |Piece|는 이름과 무늬, 그리고 무늬에서 셈한 칸들의 목록을 든다. 칸은 기준 칸에서 잰
+(행, 열) 변위이고, 첫 칸은 언제나 $(0,0)$이다. 엔진은 변위를 판의 너비에 맞춘 정수
+하나로 들었지만, 나는 판의 크기가 자꾸 바뀌는 편집기를 생각해 행과 열을 따로 든다.
+
+@<형@>=
+type Piece struct {
+	Name    string   `json:"name"`    // 조각 이름, \.1부터 \.f까지 한 글자
+	Pattern string   `json:"pattern"` // 0과 1의 무늬, 이를테면 \.{111/01}
+	Cells   [][2]int `json:"cells"`   // 기준 칸에서 잰 칸들
+}
+
+@ 블록은 판에 놓인 조각 하나다. 같은 조각의 블록이 여럿일 수 있고, 엔진처럼 나도 그것들을
+가리지 않는다.
+
+@<형@>=
+type Block struct {
+	T string `json:"t"` // 조각 이름
+	R int    `json:"r"` // 기준 칸의 행
+	C int    `json:"c"` // 기준 칸의 열
+}
+
+@ 퍼즐 하나는 판의 크기, 제목, 조각들, 막힌 칸들, 그리고 두 배치다. 엔진은 처음
+배치와 마지막 배치에 따로 \.x를 적게 하고 둘이 같은지 살폈다. 모형에서는 막힌 칸을
+한 벌만 든다. 처음부터 다를 수가 없게 하는 편이 낫다.
+
+@<형@>=
+type Puzzle struct {
+	Title  string   `json:"title"`
+	Rows   int      `json:"rows"`
+	Cols   int      `json:"cols"`
+	Pieces []Piece  `json:"pieces"`
+	Obst   [][2]int `json:"obst"` // 막힌 칸들의 (행, 열)
+	Start  []Block  `json:"start"`
+	Goal   []Block  `json:"goal"`
+}
+
+@ 조각 이름에서 칸 목록을 찾는 표를 자주 쓴다.
+
+@<형@>=
+type shapes map[string][][2]int
+
+@ 칸이 판 안에 있는지는 여러 곳에서 묻는다.
+
+@<함수들@>=
+func (p *Puzzle) inside(r, c int) bool {
+	return r >= 0 && r < p.Rows && c >= 0 && c < p.Cols
+}
+
+@ 배치 둘을 견줄 때는 블록들을 {\it 표준 차례\/}로 늘어놓는다. 기준 칸이 판을 읽는
+차례로 앞선 것이 먼저다. 배치 하나에서 두 블록의 기준 칸이 같을 수는 없으므로 이
+차례는 하나로 정해진다. 엔진이 판을 묶을 때 조각 이름을 적는 차례와도 같다.
+브라우저 쪽도 같은 차례를 쓴다. 서버가 ``앞 배치의 몇째 블록이 움직였다''고 알려
+줄 때 그 번호가 이 차례를 따르기 때문이다.
+
+@<함수들@>=
+func canonical(bs []Block) []Block {
+	cs := slices.Clone(bs)
+	slices.SortFunc(cs, func(x, y Block) int {
+		return cmp.Or(cmp.Compare(x.R, y.R), cmp.Compare(x.C, y.C))
+	})
+	return cs
+}
+
+@* 명세 쓰기.
+모형을 엔진의 입력 형식으로 옮기는 함수 |formatSpec|부터 쓴다. 풀이를 맡길 때도,
+편집기에 명세를 보여 줄 때도 이 함수를 지나므로, 모형이 옳은지 살피는 일도 모두
+여기서 한다. 엔진도 입력을 살피지만, 엔진의 꾸지람은 ``이런, 칸 하나를 두 번
+채웠다!''처럼 어느 칸인지 말해 주지 않는다. 편집기에서는 어디가 틀렸는지 알려 주는
+편이 친절하다.
+
+돌려주는 것은 명세 글과, 조각 이름에서 칸 목록을 찾는 표다. 그 표는 |formatSpec|이
+조각들의 무늬를 읽으며 만들고, 엔진의 답을 읽을 때 다시 쓴다.
+
+@<함수들@>=
+func formatSpec(p *Puzzle) (string, shapes, error) {
+	@<판의 크기가 엔진의 한도 안인지 본다@>
+	sh, err := shapeMap(p)
+	if err != nil {
+		return "", nil, err
+	}
+	var b strings.Builder
+	fmt.Fprintf(&b, "%d x %d %s\n", p.Rows, p.Cols, strings.Join(strings.Fields(p.Title), " "))
+	for _, q := range p.Pieces {
+		fmt.Fprintf(&b, "%s = %s\n", q.Name, q.Pattern)
+	}
+	balance := map[string][2]int{}
+	for i, bs := range [][]Block{p.Start, p.Goal} {
+		own, err := paint(p, sh, bs)
+		if err != nil {
+			return "", nil, fmt.Errorf("%s: %v", [2]string{"처음 배치", "마지막 배치"}[i], err)
+		}
+		@<배치 |bs|를 줄여 적어 |b|에 덧붙인다@>
+		@<조각마다 블록 수를 |balance|에 셈한다@>
+	}
+	@<두 배치의 블록 수가 맞는지 본다@>
+	return b.String(), sh, nil
+}
+
+@ 엔진은 $r\times c$가 |maxsize|, 곧 256을 넘는 판을 받지 않는다. 블록이 하나도 없는
+퍼즐도 받지 않는다.
+
+@<판의 크기가 엔진의 한도 안인지 본다@>=
+if p.Rows <= 0 || p.Cols <= 0 || p.Rows*p.Cols > maxCells {
+	return "", nil, fmt.Errorf("판의 크기가 옳지 않다(%d x %d, 칸은 1개부터 %d개까지)",
+		p.Rows, p.Cols, maxCells)
+}
+if len(p.Start) == 0 {
+	return "", nil, fmt.Errorf("처음 배치에 블록이 하나도 없다")
+}
+
+@ @<상수@>=
+const maxCells = 256 // 엔진의 |maxsize|
+
+@ 함수 |shapeMap|은 조각들의 이름을 살피고, 무늬마다 칸 목록을 셈해 |Cells|에 채운다.
+브라우저가 보내는 조각에는 무늬만 있고 칸 목록은 없을 수도 있다. 명세를 읽는 함수도
+이 함수를 부른다.
+
+@<함수들@>=
+func shapeMap(p *Puzzle) (shapes, error) {
+	sh := shapes{}
+	for i := range p.Pieces {
+		q := &p.Pieces[i]
+		if len(q.Name) != 1 || !strings.Contains(pieceNames, q.Name) {
+			return nil, fmt.Errorf("조각 이름은 1부터 f까지의 한 글자여야 한다(%q)", q.Name)
+		}
+		if sh[q.Name] != nil {
+			return nil, fmt.Errorf("같은 조각을 두 번 정의했다(조각 %s)", q.Name)
+		}
+		var cells [][2]int
+		@<무늬 |q.Pattern|의 칸들을 |cells|에 셈한다@>
+		q.Cells, sh[q.Name] = cells, cells
+	}
+	return sh, nil
+}
+
+@ @<상수@>=
+const pieceNames = "123456789abcdef"
+
+@ 무늬 읽기는 엔진의 ``조각의 변위를 셈한다'' 절과 같되, 정수 하나 대신 (행, 열)
+쌍을 적는다. 첫 1이 기준 칸이다.
+
+@<무늬 |q.Pattern|의 칸들을 |cells|에 셈한다@>=
+var base [2]int
+r, c := 0, 0
+for _, ch := range q.Pattern {
+	switch ch {
+	case '1':
+		if cells == nil {
+			base = [2]int{r, c}
+		}
+		cells = append(cells, [2]int{r - base[0], c - base[1]})
+		c++
+	case '0':
+		c++
+	case '/':
+		r, c = r+1, 0
+	default:
+		return nil, fmt.Errorf("무늬에 잘못된 글자가 있다(조각 %s, %q)", q.Name, ch)
+	}
+}
+if cells == nil {
+	return nil, fmt.Errorf("무늬가 비었다(조각 %s)", q.Name)
+}
+
+@ 함수 |paint|는 배치 하나를 판에 칠해 본다. 돌려주는 표 |own|의 칸마다, 비었으면
+|empty|를, 막혔으면 |blocked|를, 블록이 차지했으면 그 블록의 번호를 적는다. 블록이 판
+밖으로 나가거나, 막힌 칸이나 다른 블록과 겹치면 어느 칸인지 말하며 거절한다.
+
+엔진과 조금 다른 데가 하나 있다. 엔진은 변위를 판의 너비에 맞춘 정수로 들기 때문에,
+판보다 넓은 무늬는 다음 줄로 감겨 들어가 괴상한 모양이 될 수 있다. 나는 그런 블록을
+판 밖으로 나간 것으로 본다. 판 안에 온전히 들어가는 블록에서는 둘이 언제나 같다.
+
+@<함수들@>=
+func paint(p *Puzzle, sh shapes, bs []Block) ([][]int, error) {
+	own := make([][]int, p.Rows)
+	for r := range own {
+		own[r] = slices.Repeat([]int{empty}, p.Cols)
+	}
+	for _, o := range p.Obst {
+		if !p.inside(o[0], o[1]) {
+			return nil, fmt.Errorf("막힌 칸이 판 밖에 있다(%d, %d)", o[0], o[1])
+		}
+		own[o[0]][o[1]] = blocked
+	}
+	for k, b := range bs {
+		@<블록 |b|를 |own|에 칠하되, 못 칠하면 거절한다@>
+	}
+	return own, nil
+}
+
+@ @<상수@>=
+const (
+	empty   = -1 // 빈칸
+	blocked = -2 // 영영 막힌 칸
+)
+
+@ @<블록 |b|를 |own|에 칠하되...@>=
+cells := sh[b.T]
+if cells == nil {
+	return nil, fmt.Errorf("정의하지 않은 조각이 있다(%q)", b.T)
+}
+for _, e := range cells {
+	r, c := b.R+e[0], b.C+e[1]
+	switch {
+	case !p.inside(r, c):
+		return nil, fmt.Errorf("블록이 판 밖으로 나간다(조각 %s, 기준 칸 %d행 %d열)", b.T, b.R, b.C)
+	case own[r][c] == blocked:
+		return nil, fmt.Errorf("블록이 막힌 칸에 놓였다(조각 %s, %d행 %d열)", b.T, r, c)
+	case own[r][c] != empty:
+		return nil, fmt.Errorf("두 블록이 겹친다(%d행 %d열)", r, c)
+	}
+	own[r][c] = k
+}
+
+@ 이제 줄여 적기다. 판을 읽는 차례로 칸을 훑되, 앞선 블록이 이미 차지한 칸은
+건너뛴다. 그 밖의 칸에는 비었으면 \.0, 막혔으면 \.x, 블록의 기준 칸이면 그 조각의
+이름을 적는다. 블록이 차지한 칸 가운데 기준 칸이 아닌 것은 모두 기준 칸보다 뒤에
+오므로, 그런 칸을 만날 때는 그 블록을 이미 적었다. 끝의 0들은 뺀다.
+
+@<배치 |bs|를 줄여 적어 |b|에 덧붙인다@>=
+line := make([]byte, 0, p.Rows*p.Cols)
+for r := range p.Rows {
+	for c := range p.Cols {
+		switch k := own[r][c]; {
+		case k == empty:
+			line = append(line, '0')
+		case k == blocked:
+			line = append(line, 'x')
+		case bs[k].R == r && bs[k].C == c:
+			line = append(line, bs[k].T[0])
+		}
+	}
+}
+b.Write(bytes.TrimRight(line, "0"))
+b.WriteByte('\n')
+
+@ 엔진은 두 배치에서 조각마다 블록 수가 같지 않으면 ``마지막 배치의 조각 수가
+틀렸다!''며 멈춘다. 나는 어느 조각이 몇 개씩인지 말해 준다. 표 |balance|는 조각
+이름마다 두 배치의 블록 수를 든다.
+
+@<조각마다 블록 수를 |balance|에 셈한다@>=
+for _, x := range bs {
+	n := balance[x.T]
+	n[i]++
+	balance[x.T] = n
+}
+
+@ @<두 배치의 블록 수가 맞는지 본다@>=
+for _, q := range p.Pieces {
+	if n := balance[q.Name]; n[0] != n[1] {
+		return "", nil, fmt.Errorf("블록 수가 다르다(조각 %s, 처음 배치 %d개, 마지막 배치 %d개)",
+			q.Name, n[0], n[1])
+	}
+}
+
+@* 명세 읽기.
+거꾸로, 엔진의 입력 형식으로 적은 글을 모형으로 읽는 함수 |parseSpec|도 있어야 한다.
+남이 적어 둔 퍼즐 파일을 편집기로 불러올 때 쓰고, 이 프로그램에 실은 예제들도 그 형식으로
+적어 두고 이 함수로 읽는다. 읽기 규칙은 엔진의 것을 따른다. 첫 줄은 `$r$ \.x $c$'와
+제목, 이어서 `\\{piecename} \.= \\{pattern}' 꼴의 줄들, 그 뒤의 첫 줄이 처음 배치, 그
+다음 줄이 마지막 배치다. 엔진처럼 조각 정의 사이의 빈 줄은 건너뛰고, 같은 조각을 다시
+정의하면 뒤의 것을 무시하고, 마지막 배치가 없으면 처음 배치를 다시 쓴다.
+
+다 읽고 나면 |formatSpec|으로 한 번 적어 본다. 그러면 모형을 살피는 일을 두 번 짤
+필요가 없다.
+
+@<함수들@>=
+func parseSpec(text string) (*Puzzle, error) {
+	lines := strings.Split(strings.TrimSuffix(strings.ReplaceAll(text, "\r\n", "\n"), "\n"), "\n")
+	p := new(Puzzle)
+	@<첫 줄에서 판의 크기와 제목을 읽는다@>
+	n := 1 // 다음에 읽을 줄
+	@<조각 정의들을 읽는다@>
+	sh, err := shapeMap(p)
+	if err != nil {
+		return nil, err
+	}
+	var xs [2][][2]int // 두 배치의 막힌 칸들
+	for i, bs := range []*[]Block{&p.Start, &p.Goal} {
+		line := ""
+		@<배치를 적은 줄 |line|을 고른다@>
+		@<줄 |line|의 배치를 |*bs|와 |xs[i]|에 읽는다@>
+	}
+	@<두 배치의 막힌 칸이 같은지 본다@>
+	if _, _, err := formatSpec(p); err != nil {
+		return nil, err
+	}
+	return p, nil
+}
+
+@ 엔진은 첫 줄을 |"%d x %d"|로 읽었다. 그 뒤에 붙은 글은 무엇이든 제목으로 삼는다.
+
+@<첫 줄에서 판의 크기와 제목을 읽는다@>=
+m := sizeLine.FindStringSubmatch(lines[0])
+if m == nil {
+	return nil, fmt.Errorf("첫 줄은 `rows x cols'로 시작해야 한다")
+}
+p.Rows, _ = strconv.Atoi(m[1])
+p.Cols, _ = strconv.Atoi(m[2])
+p.Title = strings.TrimSpace(m[3])
+
+@ @<전역 변수@>=
+var sizeLine = regexp.MustCompile(`^\s*(\d+)\s*x\s*(\d+)(.*)$`)
+
+@ 엔진의 판별법을 그대로 쓴다. 둘째 글자가 빈칸, 셋째가 \.=, 넷째가 빈칸이면 조각
+정의다. 그 줄의 맨 앞 글자가 조각 이름이 아니면 엔진은 멈추었고, 나도 거절한다.
+
+@<조각 정의들을 읽는다@>=
+for ; n < len(lines); n++ {
+	l := lines[n]
+	if l == "" {
+		continue
+	}
+	if len(l) < 4 || l[1] != ' ' || l[2] != '=' || l[3] != ' ' {
+		break
+	}
+	name := l[:1]
+	if !strings.Contains(pieceNames, name) {
+		return nil, fmt.Errorf("조각 이름이 잘못되었다(%s)", name)
+	}
+	if !slices.ContainsFunc(p.Pieces, func(q Piece) bool { return q.Name == name }) {
+		p.Pieces = append(p.Pieces, Piece{Name: name, Pattern: strings.TrimSpace(l[4:])})
+	}
+}
+
+@ 처음 배치는 조각 정의가 아닌 첫 줄이다. 마지막 배치는 그다음 줄인데, 글이 거기서
+끝났으면 엔진처럼 처음 배치를 다시 쓴다.
+
+@<배치를 적은 줄 |line|을 고른다@>=
+if n+i < len(lines) {
+	line = strings.TrimSpace(lines[n+i])
+} else if i == 1 && n < len(lines) {
+	line = strings.TrimSpace(lines[n])
+}
+
+@ 엔진의 |fillBoard|처럼 칸마다 `아직 모름'에서 시작해, 글자 하나마다 아직 정하지
+않은 다음 칸을 찾아 채운다.
+
+@<줄 |line|의 배치를 |*bs|와 |xs[i]|에 읽는다@>=
+own := make([]int, p.Rows*p.Cols)
+for j := range own {
+	own[j] = unknown
+}
+j := 0
+for _, ch := range []byte(line) {
+	for j < len(own) && own[j] != unknown {
+		j++
+	}
+	if j == len(own) {
+		return nil, fmt.Errorf("배치 %q에 칸을 너무 많이 적었다", line)
+	}
+	r, c := j/p.Cols, j%p.Cols
+	@<글자 |ch|가 말하는 것을 칸 $(r,c)$에 놓는다@>
+}
+
+@ @<상수@>=
+const unknown = -3 // 아직 정하지 않은 칸
+
+@ @<글자 |ch|가 말하는 것을 칸...@>=
+switch name := string(ch); {
+case ch == '0':
+	own[j] = empty
+case ch == 'x':
+	own[j] = blocked
+	xs[i] = append(xs[i], [2]int{r, c})
+case sh[name] != nil:
+	k := len(*bs)
+	*bs = append(*bs, Block{T: name, R: r, C: c})
+	for _, e := range sh[name] {
+		rr, cc := r+e[0], c+e[1]
+		if !p.inside(rr, cc) || own[rr*p.Cols+cc] != unknown {
+			return nil, fmt.Errorf("배치 %q에서 블록이 넘친다(조각 %s, 기준 칸 %d행 %d열)", line, name, r, c)
+		}
+		own[rr*p.Cols+cc] = k
+	}
+case strings.Contains(pieceNames, name):
+	return nil, fmt.Errorf("배치 %q에 정의하지 않은 조각이 있다(%s)", line, name)
+default:
+	return nil, fmt.Errorf("배치 %q에 잘못된 글자가 있다(%q)", line, ch)
+}
+
+@ 두 줄의 \.x는 판을 읽는 차례로 모였으므로 그대로 견주면 된다.
+
+@<두 배치의 막힌 칸이 같은지 본다@>=
+if !slices.Equal(xs[0], xs[1]) {
+	return nil, fmt.Errorf("막힌 칸(x)들의 자리가 두 배치에서 다르다")
+}
+p.Obst = xs[0]
+
+@* 엔진 부르기.
+드디어 엔진을 부른다. 처리기 |serveSolve|는 퍼즐과 방식을 받아 엔진을 띄우고, 엔진의
+출력을 읽으며 일어난 일을 브라우저에 한 줄짜리 \.{JSON}으로 하나씩 흘려보낸다
+(\.{NDJSON}이라고들 부른다). 풀이가 길어지면 브라우저가 기다리는 동안 무언가 보여
+줄 것이 있어야 하기 때문이다.
+
+다만 바라는 만큼 실시간은 아니다. 엔진은 표준 출력을 |bufio.Writer|에 모았다가 4096바이트가
+찰 때마다 내보낸다. 거리 한 층의 알림이 서른 바이트쯤이니, 거리 알림은 백여 층씩 몰려
+온다. 엔진을 고치면 쉽게 풀리지만 엔진에는 손대지 않기로 했다. 브라우저는 그동안 흐른
+시간을 보여 준다.
+
+손님이 기다리다 떠나면(브라우저에서 `멈추기'를 누르면) 요청의 문맥이 취소되고,
+|exec.CommandContext|가 엔진을 죽인다. 시간이 다 되어도 마찬가지다.
+
+@<함수들@>=
+func serveSolve(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		Puzzle Puzzle `json:"puzzle"`
+		Style  int    `json:"style"`
+	}
+	if !readJSON(w, r, &req) {
+		return
+	}
+	p := &req.Puzzle
+	spec, sh, err := formatSpec(p)
+	if err == nil && (req.Style < 0 || req.Style > 5) {
+		err = fmt.Errorf("방식은 0부터 5까지다(%d)", req.Style)
+	}
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, errorReply{err.Error()})
+		return
+	}
+	@<알림을 흘려보낼 함수 |send|를 마련한다@>
+	@<엔진 자리를 얻을 때까지 기다린다@>
+	@<엔진을 띄운다@>
+	@<엔진의 출력을 읽으며 알린다@>
+	@<엔진이 끝나기를 기다려 결과를 알린다@>
+}
+
+@ 알림 |event|는 종류 |Kind|와 거리 |D|, 그리고 종류에 따라 쓰는 몇 칸이다. 종류는
+이렇다. \.{wait}(엔진 자리를 기다린다), \.{start}(엔진이 돌기 시작했다), \.{level}(거리
+|D|를 찾기 시작했다), \.{count}(거리 |D|의 배치가 |Count|개다), \.{restart}(기억이 모자라
+거리 |D|에 이르는 길을 다시 찾는다), \.{solved}(|D|수 만에 풀었다), \.{unsolvable}(답이
+없다. 닿는 배치는 거리 |D|까지다), \.{giveup}(거리의 한도에 닿았다), \.{error}(|Text|가
+까닭이다).
+
+@<형@>=
+type event struct {
+	Kind      string    `json:"kind"`
+	D         int       `json:"d"`
+	Count     int64     `json:"count,omitempty"`
+	Text      string    `json:"text,omitempty"`
+	Positions [][]Block `json:"positions,omitempty"` // 풀이의 배치들
+	Steps     []Move    `json:"steps,omitempty"`     // 배치 사이의 수들
+}
+
+@ 알림마다 바로 내보내야 브라우저가 받는다.
+
+@<알림을 흘려보낼 함수 |send|를 마련한다@>=
+w.Header().Set("Content-Type", "application/x-ndjson; charset=utf-8")
+w.Header().Set("X-Content-Type-Options", "nosniff")
+enc := json.NewEncoder(w)
+flusher, _ := w.(http.Flusher)
+send := func(e event) {
+	enc.Encode(e)
+	if flusher != nil {
+		flusher.Flush()
+	}
+}
+
+@ 세마포어 |jobs|가 차 있으면 자리가 날 때까지 기다린다. 기다리다 손님이 떠나면 그만둔다.
+
+@<엔진 자리를 얻을 때까지 기다린다@>=
+select {
+case jobs <- struct{}{}:
+default:
+	send(event{Kind: "wait"})
+	select {
+	case jobs <- struct{}{}:
+	case <-r.Context().Done():
+		return
+	}
+}
+defer func() { <-jobs }()
+
+@ 엔진의 표준 오류는 짧은 꾸지람 한 줄뿐이므로 다 모아 둔다.
+
+@<엔진을 띄운다@>=
+ctx, cancel := context.WithTimeout(r.Context(), *timeout)
+defer cancel()
+cmd := exec.CommandContext(ctx, *engine, strconv.Itoa(req.Style))
+cmd.Stdin = strings.NewReader(spec)
+var stderr bytes.Buffer
+cmd.Stderr = &stderr
+out, err := cmd.StdoutPipe()
+if err == nil {
+	err = cmd.Start()
+}
+if err != nil {
+	send(event{Kind: "error", Text: "엔진을 띄우지 못했다: " + err.Error()})
+	return
+}
+send(event{Kind: "start"})
+
+@ 엔진의 출력을 다시 보자. 방식 2로 이상한 예를 풀면 이렇게 찍는다(판 그림은 줄였다).
+$$\vbox{\halign{\tt#\hfil\cr
+처음 배치:\cr
+\quad\rm(판 그림)\cr
+마지막 배치:\cr
+\quad\rm(판 그림)\cr
+(방식 2의 이동을 쓴다)\cr
+*** 거리 0:\cr
+1200000000033.\cr
+*** 거리 1:\cr
+12000000000303 외 28개.\cr
+\quad$\vdots$\cr
+*** 거리 4:\cr
+13000200000003... 풀었다!\cr
+\cr
+3:\cr
+\quad\rm(판 그림)\cr
+2:\cr
+\quad\rm(판 그림)\cr
+1:\cr
+\quad\rm(판 그림)\cr}}$$
+거리마다 처음 찾은 배치를 묶은 16진수와 나머지 배치의 수를 찍고, 답을 찾으면 풀이의
+가운데 배치들을 뒤에서부터 찍는다. 처음과 마지막 배치는 내가 이미 아니까 찍지 않아도
+된다. 판 그림은 행마다 두 줄인데, 윗줄은 위 칸과 이어졌는지를 보이는 세로 막대이고
+아랫줄의 $2k+1$번 글자가 $k$열의 칸이다. 그 글자가 빈칸이면 막힌 칸이다.
+
+나는 이것을 줄 단위로 읽는다. 앞의 두 판 그림은 저절로 건너뛴다. 판 그림의 줄은 모두
+빈칸으로 시작하므로 아래의 어느 꼴과도 맞지 않기 때문이다.
+
+@<엔진의 출력을 읽으며 알린다@>=
+sc := bufio.NewScanner(out)
+boards := map[int][][]byte{} // 풀이의 가운데 배치들의 그림
+level, solved, gaveUp := 0, -1, false
+for sc.Scan() {
+	line := sc.Text()
+	switch {
+	@<거리를 알리는 줄이면 알린다@>
+	@<배치 수를 알리는 줄이면 알린다@>
+	@<다 풀었다는 줄이면 거리를 적어 둔다@>
+	@<판 그림의 머리줄이면 그 판을 |boards|에 읽는다@>
+	@<다시 찾는다는 줄이면 알린다@>
+	case strings.HasPrefix(line, "아직 답을 못 찾았다"):
+		gaveUp = true
+	}
+}
+
+@ 기억이 모자라 앞쪽 수순을 잊으면 엔진은 더 가까운 목표로 처음부터 다시 찾는다.
+그때도 거리는 0부터 다시 센다. 그런 알림은 \.{restart} 뒤에 오므로 브라우저가 가릴 수
+있다.
+
+@<거리를 알리는 줄이면 알린다@>=
+case strings.HasPrefix(line, "*** 거리 "):
+	level, _ = strconv.Atoi(strings.TrimSuffix(strings.TrimPrefix(line, "*** 거리 "), ":"))
+	send(event{Kind: "level", D: level})
+
+@ 거리 0의 배치는 하나뿐이라 `\.{1200000000033.}'처럼 점만 찍는다.
+
+@<배치 수를 알리는 줄이면 알린다@>=
+case countLine.MatchString(line):
+	n, _ := strconv.ParseInt(countLine.FindStringSubmatch(line)[1], 10, 64)
+	send(event{Kind: "count", D: level, Count: n + 1})
+case firstLine.MatchString(line):
+	send(event{Kind: "count", D: level, Count: 1})
+
+@ @<전역 변수@>=
+var (
+	countLine = regexp.MustCompile(`^[0-9a-f]+ 외 (\d+)개\.$`)
+	firstLine = regexp.MustCompile(`^[0-9a-f]+\.$`)
+)
+
+@ 다시 찾고 나서도 `풀었다'는 줄이 또 오지만, 그것은 잘라 낸 작은 문제의 거리다.
+참된 거리는 처음 것이다. 처음 배치가 곧 마지막 배치이면 엔진은 농담이냐고 묻는다.
+
+@<다 풀었다는 줄이면 거리를...@>=
+case strings.HasSuffix(line, "... 풀었다!"):
+	if solved < 0 {
+		solved = level
+	}
+case strings.HasPrefix(line, "농담이겠지"):
+	solved = 0
+
+@ 판 그림의 머리줄은 `\.{3:}'처럼 수와 쌍점뿐이다. 그 뒤로 $2r$줄을 읽어 칸 글자들을
+모은다. 막힌 칸은 \.x로 적는다.
+
+@<판 그림의 머리줄이면 그 판을...@>=
+case boardLine.MatchString(line):
+	k, _ := strconv.Atoi(strings.TrimSuffix(line, ":"))
+	g := make([][]byte, p.Rows)
+	for i := range g {
+		sc.Scan() // 이어짐을 보이는 줄
+		sc.Scan()
+		t := sc.Text()
+		g[i] = bytes.Repeat([]byte{'x'}, p.Cols)
+		for c := range g[i] {
+			if 2*c+1 < len(t) && t[2*c+1] != ' ' {
+				g[i][c] = t[2*c+1]
+			}
+		}
+	}
+	boards[k] = g
+
+@ @<전역 변수@>=
+var boardLine = regexp.MustCompile(`^\d+:$`)
+
+@ @<다시 찾는다는 줄이면 알린다@>=
+case strings.HasPrefix(line, "(안타깝게도 수준 "):
+	send(event{Kind: "restart", D: level})
+
+@ 엔진이 끝나면 왜 끝났는지 가린다. 시간이 다 되었는지, 손님이 떠났는지, 엔진이
+꾸짖으며 멈추었는지, 풀었는지, 거리의 한도에 닿았는지, 답이 없는지다. 엔진은 답이 없을
+때 새 배치가 하나도 없는 거리를 알리고 멈추므로, 닿는 배치는 그 앞 거리까지다.
+
+@<엔진이 끝나기를 기다려 결과를 알린다@>=
+err = cmd.Wait()
+switch {
+case ctx.Err() == context.DeadlineExceeded:
+	send(event{Kind: "error", Text: fmt.Sprintf("시간(%v)이 다 되어 엔진을 멈추었다", *timeout)})
+case r.Context().Err() != nil:
+	// 손님이 떠났으니 알릴 데가 없다
+case err != nil:
+	msg := strings.TrimSpace(stderr.String())
+	if msg == "" {
+		msg = err.Error()
+	}
+	send(event{Kind: "error", Text: "엔진이 멈추었다: " + msg})
+case solved >= 0:
+	@<풀이의 배치들과 수들을 되살려 알린다@>
+case gaveUp:
+	send(event{Kind: "giveup", D: level})
+default:
+	send(event{Kind: "unsolvable", D: level - 1})
+}
+
+@ 풀이의 처음과 끝은 퍼즐 자신이고, 가운데는 엔진이 찍은 판들이다. 판 그림은 조각
+이름만 보여 줄 뿐 어느 칸들이 한 블록인지는 말하지 않는다. 그림에는 이어진 칸을 잇는
+가로줄과 세로 막대가 있지만, 커누스가 일러 주었듯 블록 하나가 떨어진 여러 부분으로
+되어 있어도 되므로 그것에 기댈 수 없다. 다행히 그럴 필요가 없다.
+
+@<풀이의 배치들과 수들을 되살려 알린다@>=
+pos := make([][]Block, solved+1)
+pos[0], pos[solved] = canonical(p.Start), canonical(p.Goal)
+for k := 1; k < solved; k++ {
+	g := boards[k]
+	if g == nil {
+		send(event{Kind: "error", Text: fmt.Sprintf("엔진이 %d번째 배치를 찍지 않았다", k)})
+		return
+	}
+	@<판 그림 |g|를 블록들로 나누어 |pos[k]|에 둔다@>
+}
+steps := make([]Move, solved)
+for k := range steps {
+	steps[k] = recoverMove(p, sh, pos[k], pos[k+1], req.Style)
+}
+send(event{Kind: "solved", D: solved, Positions: pos, Steps: steps})
+
+@ 판을 읽는 차례로 칸을 훑다가 아직 아무 블록에도 들지 않은 칸을 만나면, 그 칸은 반드시
+어느 블록의 기준 칸이다. 기준 칸은 블록에서 판을 읽는 차례로 가장 앞선 칸이고, 앞선
+기준 칸들의 블록은 이미 제 칸을 모두 가져갔기 때문이다. 그러니 그 칸에 적힌 조각의
+모양대로 칸들을 가져가면 된다. 엔진의 |unpack|이 하는 일과 같고, 나오는 블록들은
+저절로 표준 차례다.
+
+@<판 그림 |g|를 블록들로 나누어...@>=
+taken := make([][]bool, p.Rows)
+for r := range taken {
+	taken[r] = make([]bool, p.Cols)
+}
+for r := range p.Rows {
+	for c := range p.Cols {
+		if ch := g[r][c]; ch != '0' && ch != 'x' && !taken[r][c] {
+			for _, e := range sh[string(ch)] {
+				rr, cc := r+e[0], c+e[1]
+				if !p.inside(rr, cc) || taken[rr][cc] || g[rr][cc] != ch {
+					send(event{Kind: "error", Text: fmt.Sprintf("엔진이 찍은 %d번째 배치를 읽지 못했다", k)})
+					return
+				}
+				taken[rr][cc] = true
+			}
+			pos[k] = append(pos[k], Block{T: string(ch), R: r, C: c})
+		}
+	}
+}
+
+@* 수 되살리기.
+엔진은 배치들만 찍고, 배치 사이에 무엇이 어떻게 움직였는지는 말하지 않는다. 그러나
+움직그림을 그리려면 그것을 알아야 한다. 앞 배치 $\alpha$와 뒤 배치 $\beta$가
+주어졌을 때, 어떤 블록들의 집합 $S$가 어떤 변위 $\delta$만큼, 어떤 길을 따라 움직여
+$\alpha$를 $\beta$로 바꾸었는지 되살리는 것이 이 장의 일이다.
+
+얼핏 쉬워 보인다. $\alpha$에만 있는 블록들이 움직인 것이고, $\beta$에만 있는 블록들이
+간 곳이다. 그러나 같은 조각의 블록이 여럿이면 그렇게 간단하지 않다. 한 칸짜리 블록
+둘이 \.{110}으로 놓였다가 \.{011}이 되었다고 하자. 두 배치에 공통인 블록은 가운데
+것이니, 왼쪽 블록이 두 칸 뛰어 오른쪽 끝으로 간 것처럼 보인다. 방식 3에서는 그런 수가
+없다. 실제로는 두 블록이 초조각을 이루어 함께 오른쪽으로 한 칸 간 것이다. 가운데 칸의
+블록은 {\it 바뀌지 않은 것처럼 보일\/} 뿐이다.
+
+그래서 이렇게 한다. $\alpha$에만 있는 블록을 하나 고르자. 그것은 반드시 움직였고,
+$\beta$의 같은 조각 블록 가운데 하나로 갔다. 그러니 변위 $\delta$의 후보는 그 블록에서
+$\beta$의 같은 조각 블록들로 가는 변위들뿐이다. 후보 $\delta$마다 움직인 집합 $S$를
+{\it 닫는다}. $\alpha$에만 있는 블록들을 모두 $S$에 넣고, $S$의 블록을 $\delta$만큼 옮긴
+칸이 $S$ 밖의 블록과 겹치면 그 블록도 $S$에 넣는다. 더 넣을 것이 없을 때까지 되풀이한다.
+이것은 커누스가 초조각을 만들 때 쓴 ``부딪힌다'' 방향 그래프의 이상(ideal)과 같은
+것이다. 다만 $S$가 함께 겹쳐 가는 칸만 보면 되므로 그래프를 따로 짓지 않는다.
+
+닫은 $S$를 $\delta$만큼 옮기면 $\beta$가 되는지 본다. 되면, 그 방식에서 그런 수를 둘 수
+있는 길이 있는지 찾는다. 길이 있으면 그것이 답이다. 후보는 짧은 것부터 본다.
+
+돌려주는 |Move|는 움직인 블록들의 번호(앞 배치의 표준 차례로 센 것)와, 한 칸씩 가는
+걸음들의 목록이다. 끝내 찾지 못하면 빈 |Move|를 돌려주고, 브라우저는 그 수를 움직그림
+없이 건너뛴다. 엔진이 옳은 한 그럴 일은 없어야 하고, 시험해 본 퍼즐에서는 실제로 없었다.
+
+@<형@>=
+type Move struct {
+	Blocks []int    `json:"blocks"` // 움직인 블록들
+	Path   [][2]int `json:"path"`   // 한 칸씩의 걸음들
+}
+
+@ 이 함수를 부르는 곳은 한 곳뿐이다. 그래도 함수로 둔다. 제 장을 이룰 만큼 크고,
+후보를 시험하다 일찍 빠져나가는 곳이 반복문 깊숙이 박혀 있어서, 부르는 쪽에 끼워
+넣으면 그 빠져나감을 모두 다시 짜야 하기 때문이다.
+
+@<함수들@>=
+func recoverMove(p *Puzzle, sh shapes, a, b []Block, style int) Move {
+	own, err := paint(p, sh, a)
+	if err != nil {
+		return Move{}
+	}
+	@<|a|에만 있는 블록들을 |lone|에 모은다@>
+	@<후보 변위들을 |cand|에 짧은 것부터 늘어놓는다@>
+next:
+	for _, d := range cand {
+		@<변위 |d|로 움직인 집합 |s|를 닫되, 판을 벗어나면 다음 후보로 간다@>
+		@<|s|를 |d|만큼 옮겨 |b|가 되지 않으면 다음 후보로 간다@>
+		@<방식에 맞는 길 |path|를 찾아, 있으면 돌려준다@>
+	}
+	return Move{}
+}
+
+@ 여럿집합의 차를 셈한다. 같은 블록 $(t,r,c)$가 한 배치에 둘일 수는 없지만, 셈을 그렇게
+해 두면 마음이 편하다.
+
+@<|a|에만 있는 블록들을 |lone|에 모은다@>=
+inB := map[Block]int{}
+for _, x := range b {
+	inB[x]++
+}
+var lone []int
+for i, x := range a {
+	if inB[x] > 0 {
+		inB[x]--
+	} else {
+		lone = append(lone, i)
+	}
+}
+if len(lone) == 0 {
+	return Move{} // 두 배치가 같다
+}
+
+@ @<후보 변위들을 |cand|에...@>=
+var cand [][2]int
+x := a[lone[0]]
+for _, y := range b {
+	if d := [2]int{y.R - x.R, y.C - x.C}; y.T == x.T && d != ([2]int{}) && !slices.Contains(cand, d) {
+		cand = append(cand, d)
+	}
+}
+slices.SortFunc(cand, func(u, v [2]int) int {
+	return cmp.Or(cmp.Compare(abs(u[0])+abs(u[1]), abs(v[0])+abs(v[1])),
+		cmp.Compare(u[0], v[0]), cmp.Compare(u[1], v[1]))
+})
+
+@ @<함수들@>=
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+
+@ 집합 |s|는 목록이면서 일감 줄이다. 앞에서부터 꺼내 살피고, 새로 넣을 블록은 뒤에
+붙인다. 칸이 판 밖이나 막힌 칸으로 가면 이 후보는 틀렸다.
+
+@<변위 |d|로 움직인 집합 |s|를 닫되...@>=
+in := make([]bool, len(a))
+var s []int
+for _, i := range lone {
+	in[i], s = true, append(s, i)
+}
+for q := 0; q < len(s); q++ {
+	x := a[s[q]]
+	for _, e := range sh[x.T] {
+		r, c := x.R+e[0]+d[0], x.C+e[1]+d[1]
+		if !p.inside(r, c) || own[r][c] == blocked {
+			continue next
+		}
+		if k := own[r][c]; k >= 0 && !in[k] {
+			in[k], s = true, append(s, k)
+		}
+	}
+}
+
+@ 방식 0, 1, 2에서는 블록 하나만 움직일 수 있다.
+
+@<|s|를 |d|만큼 옮겨 |b|가 되지 않으면...@>=
+if style < 3 && len(s) != 1 {
+	continue
+}
+moved := slices.Clone(a)
+for _, i := range s {
+	moved[i].R += d[0]
+	moved[i].C += d[1]
+}
+if !slices.Equal(canonical(moved), b) {
+	continue
+}
+
+@ 여섯 방식을 다시 보면, |style%3|이 움직임의 꼴을 정하고 |style>=3|이 초조각을 허락하는지를
+정한다. 꼴이 0이면 한 칸, 1이면 한 방향으로 곧게, 2이면 아무 길로나 간다. 그래서 길 찾기는
+하나로 짤 수 있다. 집합 |s|를 굳은 한 덩이로 보고, 나머지 블록과 막힌 칸은 그대로 둔 채
+변위의 평면에서 너비 우선 탐색을 한다. 꼴이 1이면 걸음의 방향을 하나로 묶고, 꼴이
+0이면 $\delta$가 한 칸짜리여야 한다. 너비 우선 탐색이니 찾은 길은 가장 짧고, 움직그림도
+군더더기 없이 간다.
+
+@<방식에 맞는 길 |path|를 찾아...@>=
+dirs := [][2]int{{0, 1}, {0, -1}, {1, 0}, {-1, 0}}
+switch style % 3 {
+case 0:
+	if abs(d[0])+abs(d[1]) != 1 {
+		continue
+	}
+case 1:
+	if d[0] != 0 && d[1] != 0 {
+		continue
+	}
+	dirs = [][2]int{{cmp.Compare(d[0], 0), cmp.Compare(d[1], 0)}}
+}
+@<|(0,0)|에서 |d|까지 |s|가 지나갈 길을 너비 우선으로 찾는다@>
+if _, ok := prev[d]; ok {
+	@<|prev|를 거슬러 길을 짜서 돌려준다@>
+}
+
+@ 변위는 판을 벗어날 수 없으므로 탐색은 반드시 끝난다.
+
+@<|(0,0)|에서 |d|까지 |s|가 지나갈 길을...@>=
+prev := map[[2]int][2]int{{0, 0}: {0, 0}}
+queue := [][2]int{{0, 0}}
+for len(queue) > 0 {
+	u := queue[0]
+	queue = queue[1:]
+step:
+	for _, e := range dirs {
+		v := [2]int{u[0] + e[0], u[1] + e[1]}
+		if _, seen := prev[v]; seen {
+			continue
+		}
+		@<변위 |v|에 |s|가 들어가지 않으면 다음 방향으로 간다@>
+		prev[v] = u
+		queue = append(queue, v)
+	}
+}
+
+@ 덩이 |s|가 비운 칸으로는 들어가도 된다. 엔진의 |move|도 조각을 먼저 들어내고 새
+자리를 본다.
+
+@<변위 |v|에 |s|가 들어가지...@>=
+for _, i := range s {
+	x := a[i]
+	for _, e := range sh[x.T] {
+		r, c := x.R+e[0]+v[0], x.C+e[1]+v[1]
+		if !p.inside(r, c) {
+			continue step
+		}
+		if k := own[r][c]; k == blocked || k >= 0 && !in[k] {
+			continue step
+		}
+	}
+}
+
+@ @<|prev|를 거슬러 길을 짜서...@>=
+var path [][2]int
+for v := d; v != ([2]int{}); v = prev[v] {
+	u := prev[v]
+	path = append(path, [2]int{v[0] - u[0], v[1] - u[1]})
+}
+slices.Reverse(path)
+slices.Sort(s)
+return Move{Blocks: s, Path: path}
+
+@* 예제 퍼즐.
+편집기를 처음 여는 사람이 빈 판만 보면 막막하다. 그래서 예제를 몇 개 싣는다. 모두
+엔진의 입력 형식으로 적어 두고, 서버가 뜰 때 |parseSpec|으로 읽는다. 잘못 적었으면
+서버가 뜨지 않으니, 예제가 틀릴 일은 없다.
+
+@<형@>=
+type example struct {
+	Name   string  `json:"name"`
+	Style  int     `json:"style"` // 권하는 방식
+	Note   string  `json:"note"`
+	Puzzle *Puzzle `json:"puzzle"`
+	spec   string
+}
+
+@ @<예제 퍼즐들을 읽어 둔다@>=
+for i := range examples {
+	p, err := parseSpec(examples[i].spec)
+	if err != nil {
+		log.Fatalf("예제를 읽지 못했다(%s): %v", examples[i].Name, err)
+	}
+	examples[i].Puzzle = p
+}
+
+@ 첫째는 커누스가 본문에 든 이상한 퍼즐이다. 방식 (0, 1, 2, 3, 4, 5)로 저마다 (20,
+10, 4, 10, 4, 2)수 만에 풀린다.
+
+@<전역 변수@>=
+var examples = []example{
+	{Name: "이상한 예", Style: 2,
+		Note: "커누스가 본문에 든 퍼즐. 방식 0부터 5까지 20, 10, 4, 10, 4, 2수에 풀린다.",
+		spec: "5 x 5 (a silly example)\n" +
+			"1 = 111/01\n2 = 101/111\n3 = 1\n" +
+			"1xx200000000033\n000xx00033001002\n"},
+	@<예제들@>
+}
+
+@ 여덟 퍼즐은 15 퍼즐의 작은 판이다. 조각마다 이름이 달라야 하므로 한 칸짜리 조각을
+여덟 종류 둔다. 처음 배치 \.{867254301}은 여덟 퍼즐에서 가장 먼 배치 둘 가운데
+하나로, 방식 0으로 31수가 걸린다.
+
+@<예제들@>=
+{Name: "여덟 퍼즐", Style: 0,
+	Note: "한 칸짜리 조각 여덟 종류. 가장 어려운 처음 배치로, 방식 0에서 31수가 걸린다.",
+	spec: "3 x 3 eight puzzle\n" +
+		"1 = 1\n2 = 1\n3 = 1\n4 = 1\n5 = 1\n6 = 1\n7 = 1\n8 = 1\n" +
+		"867254301\n12345678\n"},
+
+@ 화용도는 $5\times4$ 판에서 $2\times2$ 조각을 아래 가운데 출구로 빼내는 옛 퍼즐이다.
+이 처음 배치는 `횡도입마(橫刀立馬)'라는 것으로, 조각 하나를 아무 길로나 옮기는 것을 한
+수로 치면(방식 2) 81수가 걸린다고 알려져 있다. 엔진은 마지막 배치를 하나로 정해 주어야
+하므로, 큰 조각이 출구에 닿는 배치 가운데 가장 가까운 것을 따로 찾아 적었다. 엔진도
+81수라고 답한다.
+
+@<예제들@>=
+{Name: "화용도(華容道)", Style: 2,
+	Note: "큰 조각을 아래 가운데 출구로 빼낸다. 방식 2로 81수.",
+	spec: "5 x 4 Huarong Dao\n" +
+		"1 = 11/11\n2 = 1/1\n3 = 11\n4 = 1\n" +
+		"212232444004\n22223444104\n"},
+
+@ 마지막은 초조각이 사치가 아님을 보이려고 내가 만든 것이다. 가운데가 빈 $3\times3$ 고리
+안에 구슬이 들어 있다. 구슬은 고리 밖으로 못 나가고, 고리는 구슬에 걸려 못 움직인다.
+그러니 방식 0, 1, 2로는 한 수도 둘 수 없고, 엔진은 답이 없다고 한다. 방식 3이면 2수, 4나
+5면 1수다.
+
+@<예제들@>=
+{Name: "고리와 구슬", Style: 4,
+	Note: "고리와 구슬이 서로 걸려 따로는 못 움직인다. 방식 0~2로는 답이 없고, 초조각 방식이면 풀린다.",
+	spec: "3 x 5 ring and bead\n" +
+		"1 = 111/101/111\n2 = 1\n" +
+		"1002\n001002\n"},
+
+@* 서버.
+처리기들을 단다. 정적 파일은 |embed|로 실은 \.{web} 디렉터리에서 내준다. 지시
+\.{//go:embed}는 바로 아래의 변수 선언에 붙어야 하는데, \.{gtangle}이 끼우는
+\.{//line} 주석은 사이에 와도 괜찮다. \GO/는 그 사이에 빈 줄과 \.{//} 주석만 허락한다.
+
+@<전역 변수@>=
+//go:embed web
+var webFiles embed.FS
+
+@ 이 서버는 내 기계에서만 듣지만, 내가 브라우저로 여는 {\it 다른\/} 웹사이트가 내
+브라우저를 시켜 이 서버에 요청을 보낼 수는 있다. 그런 남의 요청으로 엔진이 돌지 않도록
+|http.CrossOriginProtection|으로 감싼다. 그것은 다른 출처에서 온 |POST|를 거절한다.
+
+@<처리기들을 단다@>=
+web, err := fs.Sub(webFiles, "web")
+if err != nil {
+	log.Fatal(err)
+}
+mux := http.NewServeMux()
+mux.Handle("GET /", http.FileServerFS(web))
+mux.HandleFunc("GET /api/examples", serveExamples)
+mux.HandleFunc("POST /api/parse", serveParse)
+mux.HandleFunc("POST /api/format", serveFormat)
+mux.HandleFunc("POST /api/solve", serveSolve)
+handler := http.NewCrossOriginProtection().Handler(mux)
+
+@ 멈추라는 신호(\.{Ctrl-C})가 오면 서버를 거둔다. 서버의 바탕 문맥을 신호의 문맥으로
+두었으므로, 그 문맥이 취소되면 도는 요청들의 문맥도 모두 취소되고 엔진들도 죽는다.
+그렇게 하지 않으면 서버가 끝난 뒤에도 엔진이 고아로 남아 돌 수 있다. 엔진들이 정리될
+때까지 기다린 뒤에 |main|에서 돌아가야 임시 디렉터리를 지우는 |defer|도 돈다.
+
+@<서버를 띄우고...@>=
+ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+defer stop()
+srv := &http.Server{Addr: *addr, Handler: handler,
+	BaseContext: func(net.Listener) context.Context { return ctx }}
+done := make(chan struct{})
+go func() {
+	<-ctx.Done()
+	sctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	srv.Shutdown(sctx)
+	close(done)
+}()
+log.Printf("브라우저로 http://%s/ 를 열어 달라.", *addr)
+if err := srv.ListenAndServe(); err != http.ErrServerClosed {
+	log.Print(err)
+	return
+}
+<-done
+
+@ 나머지 처리기들은 짧다. 예제 목록은 그대로 내준다.
+
+@<함수들@>=
+func serveExamples(w http.ResponseWriter, r *http.Request) {
+	writeJSON(w, http.StatusOK, examples)
+}
+
+@ 명세 글을 모형으로 읽어 준다. 편집기의 `읽어 들이기' 단추가 부른다.
+
+@<함수들@>=
+func serveParse(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		Spec string `json:"spec"`
+	}
+	if !readJSON(w, r, &req) {
+		return
+	}
+	p, err := parseSpec(req.Spec)
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, errorReply{err.Error()})
+		return
+	}
+	writeJSON(w, http.StatusOK, p)
+}
+
+@ 모형을 명세 글로 적어 준다. 편집기는 무언가 고칠 때마다 이것을 불러, 명세 칸을
+새로 채우고 모형이 옳은지 알린다.
+
+@<함수들@>=
+func serveFormat(w http.ResponseWriter, r *http.Request) {
+	var p Puzzle
+	if !readJSON(w, r, &p) {
+		return
+	}
+	spec, _, err := formatSpec(&p)
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, errorReply{err.Error()})
+		return
+	}
+	writeJSON(w, http.StatusOK, struct {
+		Spec string `json:"spec"`
+	}{spec})
+}
+
+@ 잘못을 알리는 답은 모두 이 꼴이다.
+
+@<형@>=
+type errorReply struct {
+	Error string `json:"error"`
+}
+
+@ 요청의 본문은 \.{JSON}이어야 하고 1메가바이트를 넘지 않아야 한다. 판이 256칸을 넘지
+못하니 그만하면 넉넉하다. 내용 형식을 따지는 것은 덤으로 막는 문이기도 하다. 남의
+웹사이트가 미리 묻지 않고 보낼 수 있는 요청은 \.{text/plain} 따위뿐이다.
+
+@<함수들@>=
+func readJSON(w http.ResponseWriter, r *http.Request, v any) bool {
+	if t, _, _ := mime.ParseMediaType(r.Header.Get("Content-Type")); t != "application/json" {
+		writeJSON(w, http.StatusUnsupportedMediaType, errorReply{"본문은 JSON이어야 한다"})
+		return false
+	}
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20)).Decode(v); err != nil {
+		writeJSON(w, http.StatusBadRequest, errorReply{"요청을 읽지 못했다: " + err.Error()})
+		return false
+	}
+	return true
+}
+
+@ @<함수들@>=
+func writeJSON(w http.ResponseWriter, code int, v any) {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(code)
+	json.NewEncoder(w).Encode(v)
+}
+
+@* 브라우저 쪽.
+\.{web} 디렉터리에는 파일이 셋 있다. \.{index.html}은 뼈대, \.{style.css}는 꾸밈, \.{app.js}는
+움직임이다. 여기서는 \.{app.js}의 짜임만 말한다.
+
+판 그림은 칸마다 \.{div}를 하나씩 두는 대신, 블록마다 \.{div}를 하나 두고 그 안에 칸들을
+그린다. 블록을 옮기는 일은 그 \.{div}의 \.{transform}을 바꾸는 것뿐이고, \.{CSS}의
+\.{transition}이 그 사이를 매끄럽게 메운다. 블록에는 저마다 번호를 붙여 두고, 화면을 새로
+그릴 때 번호가 같은 \.{div}는 다시 쓴다. 그래야 움직임이 이어진다. 같은 조각의 블록은
+같은 색이다. 엔진처럼 나도 그것들을 가리지 않기 때문이다. 블록 안의 칸들은 이웃한 같은
+블록 칸 쪽으로 틈 없이 붙여 그려, 떨어진 부분이 있는 블록도 모양이 드러나게 했다.
+
+풀이를 재생할 때 브라우저는 지금 배치의 블록들을 표준 차례로 들고 있다. 앞으로 한 수
+가면 서버가 준 |Move|의 블록 번호들로 움직일 블록을 찾고, 걸음마다 그 블록들의
+\.{transform}을 한 칸씩 바꾼다. 다 가고 나면 다시 표준 차례로 늘어놓는다. 뒤로 한 수 갈
+때는 같은 걸음을 거꾸로 밟는다. 막대를 끌어 멀리 뛸 때는 서버가 준 배치를 그대로 그린다.
+
+@ 손으로 둘 때는 블록을 누르면 고르고, 방식 3, 4, 5에서는 \.{Shift}를 누른 채 여러 블록을
+골라 초조각을 만든다. 고른 것을 방향키로 밀거나 마우스로 끌면 한 칸씩 간다. 끌 때는 남은
+거리가 큰 축부터 한 칸씩 가 보고, 막히면 다른 축을 시도한다.
+
+한 칸 걸음이 몇 수인지는 방식이 정한다. 앞 걸음과 같은 블록 집합을 움직이고, 움직임의
+꼴(|style%3|)이 1이면 방향까지 같을 때, 2이면 방향과 상관없이, 앞 걸음과 같은 수로 친다.
+꼴이 0이면 걸음마다 한 수다. 다른 블록을 고르면 새 수가 시작된다. 이 규칙은 엔진의
+정의를 그대로 따른다. 이를테면 방식 1의 한 수는 같은 조각을 같은 방향으로 옮기는 방식 0의
+이동 여럿이다.
+
+`남은 최단 수' 단추는 지금 배치를 처음 배치로 삼은 퍼즐을 |serveSolve|에 보낸다. 답이
+오면 몇 수 남았는지 알리고, 원하면 그 수순을 재생 쪽으로 넘겨 이어서 보여 준다.
+
+@* 시험.
+시험 프로그램을 함께 둔다. 저장소 뿌리에서 \.{go test ./sliding-ui}로 돌린다. 엔진을
+임시 디렉터리에 지어, 예제 넷을 여섯 방식으로 모두 풀어 본다. 답이 있으면, 되살린 수를
+앞 배치에 차례로 적용해 다음 배치가 나오는지, 그리고 모든 수의 길을 찾았는지 본다.
+
+@(sliding-ui_test.go@>=
+package main
+
+import (
+	"bufio"
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"os/exec"
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+)
+
+@<시험들@>
+
+@ 명세를 읽어 다시 적으면 처음 글과 같아야 한다. 예제들은 모두 엔진이 줄여 적는
+방식대로 적어 두었으므로, 제목의 빈칸까지 그대로 돌아온다.
+
+@<시험들@>=
+func TestSpecRoundTrip(t *testing.T) {
+	for _, ex := range examples {
+		p, err := parseSpec(ex.spec)
+		if err != nil {
+			t.Fatalf("%s: %v", ex.Name, err)
+		}
+		spec, _, err := formatSpec(p)
+		if err != nil {
+			t.Fatalf("%s: %v", ex.Name, err)
+		}
+		if spec != ex.spec {
+			t.Errorf("%s: 다시 적은 명세가 다르다\n%s\n%s", ex.Name, spec, ex.spec)
+		}
+	}
+}
+
+@ 잘못된 명세는 거절해야 한다.
+
+@<시험들@>=
+func TestSpecErrors(t *testing.T) {
+	for _, spec := range []string{
+		"2 x 2\n1 = 11\n1\n0\n",        // 블록 수가 다르다
+		"2 x 2\n1 = 111\n1\n1\n",       // 판 밖으로 나간다
+		"2 x 2\n1 = 1\n12\n21\n",       // 정의하지 않은 조각
+		"2 x 2\n1 = 1\nx1\n1x\n",       // 막힌 칸이 다르다
+		"20 x 20\n1 = 1\n1\n1\n",       // 판이 너무 크다
+		"2 x 2\n1 = 01/11\n1\n1\n",     // 판 밖으로 나간다
+		"2 x 2\n1 = 1\n11111\n11111\n", // 칸을 너무 많이 적었다
+	} {
+		if _, err := parseSpec(spec); err == nil {
+			t.Errorf("이 명세를 받아들였다: %q", spec)
+		}
+	}
+}
+
+@ 이제 엔진을 불러 본다. 처리기 |serveSolve|를 |httptest|로 직접 부르고, 흘러나온 알림의
+마지막 줄을 읽는다.
+
+@<시험들@>=
+func TestSolveAndReplay(t *testing.T) {
+	@<엔진을 시험용으로 짓는다@>
+	want := map[string][6]int{ // 방식마다의 최단 거리
+		"이상한 예":     {20, 10, 4, 10, 4, 2},
+		"여덟 퍼즐":     {31, 31, 31, anyD, anyD, anyD},
+		"화용도(華容道)": {anyD, anyD, 81, anyD, anyD, anyD},
+		"고리와 구슬":    {none, none, none, 2, 1, 1},
+	}
+	for _, ex := range examples {
+		for style := range 6 {
+			@<예제 |ex|를 방식 |style|로 풀어 마지막 알림 |last|를 얻는다@>
+			@<알림 |last|가 바라는 것인지 본다@>
+		}
+	}
+}
+
+@ 표의 |none|은 답이 없어야 한다는 뜻이고, |anyD|는 거리를 따지지 않고 되살린 수만
+살핀다는 뜻이다. 여덟 퍼즐은 빈칸이 하나뿐이라 조각 하나가 한 칸밖에 못 가므로 방식 0,
+1, 2가 모두 31수다. 그러나 초조각 방식에서는 한 줄의 조각 둘을 함께 빈칸 쪽으로 밀 수
+있어 더 짧아진다. 그 거리는 내가 따로 아는 값이 없어 엔진에 맡긴다.
+
+@<시험들@>=
+const (
+	none = -1 // 답이 없다
+	anyD = -2 // 거리를 따지지 않는다
+)
+
+@ @<엔진을 시험용으로 짓는다@>=
+jobs = make(chan struct{}, 1)
+*engine = filepath.Join(t.TempDir(), "sliding")
+if out, err := exec.Command("go", "build", "-o", *engine, enginePkg).CombinedOutput(); err != nil {
+	t.Skipf("엔진을 짓지 못했다: %v\n%s", err, out)
+}
+
+@ 예제는 |main|이 읽어 두므로 시험에서는 손수 읽는다.
+
+@<예제 |ex|를 방식 |style|로...@>=
+p, err := parseSpec(ex.spec)
+if err != nil {
+	t.Fatal(err)
+}
+body, _ := json.Marshal(map[string]any{"puzzle": p, "style": style})
+req := httptest.NewRequest(http.MethodPost, "/api/solve", strings.NewReader(string(body)))
+req.Header.Set("Content-Type", "application/json")
+rec := httptest.NewRecorder()
+serveSolve(rec, req)
+var last event
+sc := bufio.NewScanner(rec.Body)
+sc.Buffer(nil, 1<<24)
+for sc.Scan() {
+	last = event{}
+	if err := json.Unmarshal(sc.Bytes(), &last); err != nil {
+		t.Fatal(err)
+	}
+}
+
+@ @<알림 |last|가 바라는 것인지...@>=
+w := want[ex.Name][style]
+switch {
+case w == none && last.Kind != "unsolvable":
+	t.Errorf("%s 방식 %d: 답이 없어야 하는데 %s %d", ex.Name, style, last.Kind, last.D)
+case w != none && (last.Kind != "solved" || w != anyD && last.D != w):
+	t.Errorf("%s 방식 %d: %d수여야 하는데 %s %d %s", ex.Name, style, w, last.Kind, last.D, last.Text)
+case w != none:
+	@<수들을 차례로 적용해 배치들이 이어지는지 본다@>
+}
+
+@ @<수들을 차례로 적용해...@>=
+for k, m := range last.Steps {
+	if m.Path == nil {
+		t.Errorf("%s 방식 %d: %d번째 수의 길을 찾지 못했다", ex.Name, style, k)
+		continue
+	}
+	next := slices.Clone(last.Positions[k])
+	for _, i := range m.Blocks {
+		for _, e := range m.Path {
+			next[i].R += e[0]
+			next[i].C += e[1]
+		}
+	}
+	if !slices.Equal(canonical(next), last.Positions[k+1]) {
+		t.Errorf("%s 방식 %d: %d번째 수가 다음 배치로 이어지지 않는다", ex.Name, style, k)
+	}
+}
+
+@* 색인.

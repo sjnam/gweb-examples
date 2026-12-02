@@ -33,8 +33,8 @@ make clean        # 생성물 삭제
 ```
 
 저장소 전체가 Go 모듈 하나(`go.mod`)이고, 디렉터리마다 패키지 하나가 된다.
-대부분 `package main`이고, 라이브러리인 `perm`, `squint`, `ziptree`는 시험 파일을
-함께 짠다. 몇몇 예제가 쓰는 [go-sgb](https://github.com/sjnam/go-sgb)도 여기서 받아
+대부분 `package main`이다. 라이브러리인 `perm`, `squint`, `ziptree`와 웹 서버
+`sliding-ui`는 시험 파일을 함께 짠다. 몇몇 예제가 쓰는 [go-sgb](https://github.com/sjnam/go-sgb)도 여기서 받아
 온다. 그래서 짜 낸 뒤에는 `go run ./floyd`, `go test ./ziptree`, `go vet ./...`이
 그대로 된다.
 변경 파일 판을 짜는 하위 디렉터리는 이름의 쉼표를 `_`로 바꾼다
@@ -87,6 +87,7 @@ make clean        # 생성물 삭제
 * [prjeuler152](prjeuler152) — Project Euler 152번 문제를 정확한 유리수 연산으로 푼다.
 * [queenon-partition](queenon-partition) — 심킨이 n-퀸 개수의 점근에 쓴 칸 나누기를 그린다.
 * [sliding](sliding) — 미닫이 블록 퍼즐을 두루 푸는 엔진.
+* [sliding-ui](sliding-ui) — `sliding` 엔진에 브라우저 얼굴을 단다. 퍼즐을 그리고, 풀이를 움직그림으로 보고, 손으로 둔다.
 * [spiders](spiders) — `koda-ruskey`와 `li-ruskey`의 문제를 다른 쪽에서 풀어 삼부작을 닫는다.
 * [spgraph](spgraph) — `spspan`의 직병렬 식을 SGB 그래프 파일로 바꾸어 `grayspan`과 견줄 수 있게 한다.
 * [spspan](spspan) — 직병렬 그래프의 신장 나무를 이웃끼리 변 하나만 다르게 모두 늘어놓는다.

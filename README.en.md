@@ -39,7 +39,7 @@ make clean        # remove generated files
 
 The whole repository is one Go module (`go.mod`), and each directory becomes
 one package. Most are `package main`; the libraries `perm`, `squint`, and
-`ziptree` also produce test files. The module also pulls in
+`ziptree` and the web server `sliding-ui` also produce test files. The module also pulls in
 [go-sgb](https://github.com/sjnam/go-sgb), which a few examples use. So once
 the sources are tangled, `go run ./floyd`, `go test ./ziptree`, and
 `go vet ./...` work as is.
@@ -123,6 +123,8 @@ tracked, running `go mod tidy` before building will remove go-sgb from
 * [queenon-partition](queenon-partition) — Draws the partition of cells that
   Simkin used for the asymptotics of the number of n-queens solutions.
 * [sliding](sliding) — A general-purpose engine for sliding block puzzles.
+* [sliding-ui](sliding-ui) — Gives the `sliding` engine a browser front end:
+  draw puzzles, watch animated solutions, and play by hand.
 * [spiders](spiders) — Solves the problem of `koda-ruskey` and `li-ruskey`
   from the other side, closing the trilogy.
 * [spgraph](spgraph) — Turns `spspan`'s series-parallel expressions into SGB
