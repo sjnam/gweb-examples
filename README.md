@@ -1,7 +1,5 @@
 # GWEB Examples
 
-English | [한국어](README.ko.md)
-
 [GWEB](https://github.com/sjnam/gweb) is a literate programming system for Go,
 modeled on Knuth and Levy's **CWEB**. This repository collects programs written
 in GWEB, most of them ports of Knuth's CWEB programs. All the documents are in
