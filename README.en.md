@@ -3,32 +3,14 @@
 [한국어](README.md) | English
 
 [GWEB](https://github.com/sjnam/gweb) is a literate programming system for Go,
-closely modeled on Knuth and Levy's **CWEB**. You weave TeX prose and Go code
-together in a single `.gw` file; the tool `gtangle` then extracts the `.go`
-source for the machine, and `gweave` typesets a cross-referenced document for
-human readers.
-
-This repository collects programs written that way. Most of them are ports of
-Knuth's CWEB programs; the rest are expositions of algorithms worth knowing
-(zip trees, the FFT and number-theoretic transforms, Li Chao trees, Floyd's
-random sampling). All the documents are written in Korean. We recommend
-starting with the PDF that each `.gw` file produces: that is the side meant
-for human eyes.
-
-## Layout
-
-Each example lives in a directory of its own name. The directory holds the
-`.gw` source and its README, together with any change files (`.ch`), MetaPost
-files (`.mp`), and data files that go with it. The `types.gw` at the root is
-not an example but a shared include file that several documents read in with
-`@i ../types.gw`.
+modeled on Knuth and Levy's **CWEB**. This repository collects programs written
+in GWEB, most of them ports of Knuth's CWEB programs. All the documents are in
+Korean and are best read as typeset PDFs.
 
 ## Building
 
-You need `gtangle`, `gweave`, and luatex (with luamplib). A single
-[Makefile](Makefile) at the root builds every example, so run `make` from the
-repository root. It finds the examples and change files by scanning `*/*.gw`
-and `*/*.ch`.
+You need `gtangle`, `gweave`, and luatex (with luamplib). Run `make` from the
+repository root.
 
 ```sh
 make ziptree      # ziptree/ziptree.go + ziptree/ziptree_test.go + ziptree/ziptree.pdf
@@ -37,16 +19,9 @@ make all          # every example (except the change-file variants)
 make clean        # remove generated files
 ```
 
-The whole repository is one Go module (`go.mod`), and each directory becomes
-one package. Most are `package main`; the libraries `perm`, `squint`, and
-`ziptree` and the web server `sliding-ui` also produce test files. The module also pulls in
-[go-sgb](https://github.com/sjnam/go-sgb), which a few examples use. So once
-the sources are tangled, `go run ./floyd`, `go test ./ziptree`, and
-`go vet ./...` work as is.
-The subdirectory that holds a change-file variant replaces commas in its name
-with `_` (`back-20q-backmod9,15.ch` → `back-20q-backmod9_15/`), because Go
-import paths cannot contain commas. Since the tangled `.go` files are not
-tracked, running `go mod tidy` before building will remove go-sgb from
+Once built, examples run directly, as in `go run ./floyd` or
+`go test ./ziptree`. Don't run `go mod tidy` before building: it would remove
+[go-sgb](https://github.com/sjnam/go-sgb), which a few examples use, from
 `go.mod`.
 
 ## Examples

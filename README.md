@@ -2,28 +2,15 @@
 
 한국어 | [English](README.en.md)
 
-[GWEB](https://github.com/sjnam/gweb)은 Go를 위한 문학적 프로그래밍 시스템이다.
-커누스와 레비의 **CWEB**을 가까이 본떴다. 확장자 `.gw` 파일 하나에 TeX 산문과 Go
-코드를 엮어 두면, 도구 `gtangle`은 기계가 읽을 `.go`를 뽑아내고, `gweave`는
-사람이 읽을 상호 참조 문서를 조판한다.
-
-이 저장소는 그렇게 쓴 프로그램을 모은 것이다. 커누스의 CWEB 프로그램을 옮긴 것이
-가장 많고, 알아 둘 만한 알고리즘의 해설(짚트리, FFT와 수론 변환, 리차오 트리,
-플로이드의 무작위 뽑기)이 있다. 문서는 모두 한글로 썼다. 파일 `.gw`가 짜 내는
-PDF부터 보기를 권한다. 그쪽이 사람의 눈을 위한 면이다.
-
-## 구성
-
-예제는 저마다 제 이름의 디렉터리에 있다. 디렉터리에는 `.gw` 원본과 그 README가
-있고, 딸린 변경 파일(`.ch`), MetaPost 파일(`.mp`), 자료 파일도 함께 둔다. 루트의
-`types.gw`는 예제가 아니라 여러 문서가 `@i ../types.gw`로 읽어들이는 공용 포함
-파일이다.
+[GWEB](https://github.com/sjnam/gweb)은 커누스와 레비의 **CWEB**을 본뜬, Go를 위한
+문학적 프로그래밍 시스템이다. 이 저장소는 GWEB으로 쓴 프로그램을 모은 것으로, 커누스의
+CWEB 프로그램을 옮긴 것이 가장 많다. 문서는 모두 한글로 썼고, 조판한 PDF로 읽기를
+권한다.
 
 ## 빌드
 
-`gtangle`, `gweave`, 그리고 luatex(luamplib 포함)이 있어야 한다. 루트의
-[Makefile](Makefile) 하나가 모든 예제를 빌드하므로, `make`는 저장소 루트에서
-부른다. 예제와 변경 파일은 `*/*.gw`와 `*/*.ch`를 훑어 찾는다.
+빌드하려면 `gtangle`, `gweave`, 그리고 luatex(luamplib 포함)이 있어야 한다. 명령
+`make`는 저장소 루트에서 부른다.
 
 ```sh
 make ziptree      # ziptree/ziptree.go + ziptree/ziptree_test.go + ziptree/ziptree.pdf
@@ -32,15 +19,9 @@ make all          # 모든 예제 (변경 파일 판은 빼고)
 make clean        # 생성물 삭제
 ```
 
-저장소 전체가 Go 모듈 하나(`go.mod`)이고, 디렉터리마다 패키지 하나가 된다.
-대부분 `package main`이다. 라이브러리인 `perm`, `squint`, `ziptree`와 웹 서버
-`sliding-ui`는 시험 파일을 함께 짠다. 몇몇 예제가 쓰는 [go-sgb](https://github.com/sjnam/go-sgb)도 여기서 받아
-온다. 그래서 짜 낸 뒤에는 `go run ./floyd`, `go test ./ziptree`, `go vet ./...`이
-그대로 된다.
-변경 파일 판을 짜는 하위 디렉터리는 이름의 쉼표를 `_`로 바꾼다
-(`back-20q-backmod9,15.ch` → `back-20q-backmod9_15/`). Go의 import 경로에는 쉼표가
-들 수 없기 때문이다. 짜 낸 `.go`는 추적하지 않으므로, 빌드하기 전에 `go mod tidy`를
-부르면 go-sgb가 `go.mod`에서 지워진다.
+짜 낸 뒤에는 `go run ./floyd`나 `go test ./ziptree`처럼 바로 돌릴 수 있다. 빌드하기
+전에는 `go mod tidy`를 부르지 않는다. 몇몇 예제가 쓰는
+[go-sgb](https://github.com/sjnam/go-sgb)가 `go.mod`에서 지워지기 때문이다.
 
 ## 예제
 
