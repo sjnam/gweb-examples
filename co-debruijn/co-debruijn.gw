@@ -79,10 +79,10 @@ if nn < 2 || nn > 62 {
 책을 따른다.
 
 \smallskip
-\item{S} (simple, 단순) $r=2$이면 \.{0}, \.{0}, \.{1}, \.{1}을 끝없이 되풀이한다.
-\item{R} (recursive, 재귀) $r$가 $3$ 이상의 홀수이면 차수 $r-1$의 코루틴 하나를
+\itemitem{S} (simple, 단순) $r=2$이면 \.{0}, \.{0}, \.{1}, \.{1}을 끝없이 되풀이한다.
+\itemitem{R} (recursive, 재귀) $r$가 $3$ 이상의 홀수이면 차수 $r-1$의 코루틴 하나를
 불러 그 순환의 길이를 두 배로 늘린다.
-\item{D} (doubly recursive, 이중 재귀) $r=2r'$가 $4$ 이상의 짝수이면 차수 $r'$의
+\itemitem{D} (doubly recursive, 이중 재귀) $r=2r'$가 $4$ 이상의 짝수이면 차수 $r'$의
 코루틴 둘을 불러 순환의 길이를 제곱한다. 곧 $(2^{r'})^2=2^r$이다.
 \smallskip
 

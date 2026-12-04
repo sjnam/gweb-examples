@@ -735,24 +735,24 @@ if u.mark == 0 {
 
 이름표 |reduce|에 이르면 상태는 다음과 같다.
 
-\smallskip\item{1)} 지금 그래프의 결합 $a_1\ldots a_l$이 줄여져 있고, 배열
+\smallskip\itemitem{1)} 지금 그래프의 결합 $a_1\ldots a_l$이 줄여져 있고, 배열
 |shrunk[1]|부터 |shrunk[l]|까지로 나타난다. 줄인 그래프의 신장 나무를 다 찾은
 뒤에는 그것들을 도로 펴야 한다.
 
-\smallskip\item{2)} 리스트 |tree|는 결합의 집합을 하나 정한다. 그 결합들은
+\smallskip\itemitem{2)} 리스트 |tree|는 결합의 집합을 하나 정한다. 그 결합들은
 |inbond!=nil|이면 지금 그래프의 신장 나무를, |inbond==nil|이면 거의 신장 나무를
 이룬다. 다음에 만들 신장 나무는 그 결합을 모두 품어야 한다.
 
-\smallskip\item{3)} 지금 그래프에 나란한 변이 있으면, 그 변은 |v.mark==2|인
+\smallskip\itemitem{3)} 지금 그래프에 나란한 변이 있으면, 그 변은 |v.mark==2|인
 꼭짓점 |v|에 닿아 있다.
 
-\smallskip\item{4)} 지금 그래프에 차수가 3보다 작은 꼭짓점 |v|가 있으면
+\smallskip\itemitem{4)} 지금 그래프에 차수가 3보다 작은 꼭짓점 |v|가 있으면
 |v.mark>0|이다.
 
-\smallskip\item{5)} 표시된 꼭짓점은 모두 스택에 있고, 스택에는 지금 항목이 |k|개
+\smallskip\itemitem{5)} 표시된 꼭짓점은 모두 스택에 있고, 스택에는 지금 항목이 |k|개
 있다.
 
-\smallskip\item{6)} 지금의 결합과 그 부분 결합은 모두 |bondbase[1]|부터
+\smallskip\itemitem{6)} 지금의 결합과 그 부분 결합은 모두 |bondbase[1]|부터
 |bondbase[bondcount]|까지에 있다. 수준~|l|에 들어서기 전에 지은 것은
 |bondbase[bonds[l]]|과 같거나 그 앞에 있다.
 

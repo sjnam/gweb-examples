@@ -1,4 +1,4 @@
-//line ntt/ntt.gw:51
+//line ntt/ntt.gw:45
 package main
 
 import (
@@ -13,7 +13,7 @@ const (
 	proot = 3         // |mod|의 원시근
 )
 
-//line ntt/ntt.gw:372
+//line ntt/ntt.gw:366
 func power(base, exp int) int {
 	base %= mod
 	result := 1
@@ -27,11 +27,11 @@ func power(base, exp int) int {
 	return result
 }
 
-//line ntt/ntt.gw:391
+//line ntt/ntt.gw:385
 func ntt(a []int, invert bool) {
 	n := len(a)
 
-//line ntt/ntt.gw:401
+//line ntt/ntt.gw:395
 	for i, j := 1, 0; i < n; i++ {
 		bit := n >> 1
 		for ; j&bit != 0; bit >>= 1 {
@@ -43,9 +43,9 @@ func ntt(a []int, invert bool) {
 		}
 	}
 
-//line ntt/ntt.gw:394
+//line ntt/ntt.gw:388
 
-//line ntt/ntt.gw:417
+//line ntt/ntt.gw:411
 	for length := 2; length <= n; length <<= 1 {
 		w := power(proot, (mod-1)/length)
 		if invert {
@@ -63,9 +63,9 @@ func ntt(a []int, invert bool) {
 		}
 	}
 
-//line ntt/ntt.gw:395
+//line ntt/ntt.gw:389
 
-//line ntt/ntt.gw:437
+//line ntt/ntt.gw:431
 	if invert {
 		ninv := power(n, mod-2)
 		for i := range a {
@@ -73,10 +73,10 @@ func ntt(a []int, invert bool) {
 		}
 	}
 
-//line ntt/ntt.gw:396
+//line ntt/ntt.gw:390
 }
 
-//line ntt/ntt.gw:450
+//line ntt/ntt.gw:444
 func convolution(a, b []int) []int {
 	size := len(a) + len(b) - 1
 	n := 1
@@ -96,16 +96,16 @@ func convolution(a, b []int) []int {
 	return fa[:size]
 }
 
-//line ntt/ntt.gw:69
+//line ntt/ntt.gw:63
 func main() {
 
-//line ntt/ntt.gw:474
+//line ntt/ntt.gw:468
 	sc := bufio.NewScanner(os.Stdin)
 	sc.Buffer(make([]byte, 1<<20), 1<<26)
 	sc.Split(bufio.ScanWords)
 	readInt := func() int {
 
-//line ntt/ntt.gw:510
+//line ntt/ntt.gw:504
 		if !sc.Scan() {
 			if err := sc.Err(); err != nil {
 				fmt.Fprintf(os.Stderr, "입력을 읽다가 탈이 났다: %v\n", err)
@@ -120,7 +120,7 @@ func main() {
 			os.Exit(1)
 		}
 
-//line ntt/ntt.gw:479
+//line ntt/ntt.gw:473
 		return v
 	}
 
@@ -146,5 +146,5 @@ func main() {
 	}
 	out.WriteByte('\n')
 
-//line ntt/ntt.gw:71
+//line ntt/ntt.gw:65
 }

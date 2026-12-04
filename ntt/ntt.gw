@@ -12,12 +12,6 @@
 % 그림 설명. \centerline과 달리 길면 여러 줄로 접힌다.
 \def\figcap#1{\smallskip{{\ninepoint\narrower\noindent #1}\par}\medskip}
 
-% 번호 매긴 목록. plain TeX의 \item은 번호를 \llap으로 들여쓰기 자리 왼쪽에
-% 놓기 때문에, \parindent가 작으면 번호가 본문 블록 밖으로 삐져나온다.
-% \parindent를 번호 너비보다 넉넉히 잡아 목록 전체를 안쪽으로 들인다.
-\def\beginitems{\smallskip\begingroup\parindent=2.5em}
-\def\enditems{\par\endgroup\smallskip}
-
 @** FFT.
 다항식 두 개를 정의대로 곱하면 계수 개수의 제곱에 비례하는 시간이 든다.
 {\it 고속 푸리에 변환\/}({\it Fast Fourier Transform\/}, FFT)은 이것을 $O(n\log n)$으로
@@ -331,12 +325,12 @@ $53$비트, 곧 $9\times10^{15}$ 남짓밖에 담지 못한다. 정답이 딱 �
 해결의 열쇠는 앞의 증명을 다시 읽어 보는 데 있다. 우리가 $\omega$에 대해 실제로
 쓴 성질이 무엇이었나?
 
-\beginitems
-\item{(1)} $\omega^n=1$이다.
-\item{(2)} $\omega$의 위수가 정확히 $n$이다(특히 $\omega^{n/2}=-1$).
-\item{(3)} $k\not\equiv0$이면 $\sum_t\omega^{kt}=0$이다.
-\item{(4)} $n$이 가역이다(마지막에 $n$으로 나눠야 하므로).
-\enditems
+\smallskip
+\itemitem{(1)} $\omega^n=1$이다.
+\itemitem{(2)} $\omega$의 위수가 정확히 $n$이다(특히 $\omega^{n/2}=-1$).
+\itemitem{(3)} $k\not\equiv0$이면 $\sum_t\omega^{kt}=0$이다.
+\itemitem{(4)} $n$이 가역이다(마지막에 $n$으로 나눠야 하므로).
+\smallskip
 
 \noindent 이것이 전부다. ``복소수''라는 말은 어디에도 없다. 그러니 이 네 가지를
 갖춘 곳이면 어디서든 FFT는 글자 그대로 똑같이 돌아간다. 정수의 나머지 세계
