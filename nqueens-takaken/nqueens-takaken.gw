@@ -3,7 +3,7 @@
 @i ../types.gw
 \datethis
 
-\def\title{다카켄의 N 여왕}
+\def\title{다카켄의 N여왕}
 
 % 그림 설명. \centerline과 달리 길면 여러 줄로 접힌다.
 \def\figcap#1{\smallskip{\narrower\noindent #1\par}\medskip}
