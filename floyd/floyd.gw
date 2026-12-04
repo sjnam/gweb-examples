@@ -5,8 +5,8 @@
 
 @* 들어가며.
 1972년 가을, 밥 플로이드는 스탠퍼드 박사 과정 첫해 학생들에게 다음 ``장난감 문제''를
-냈다. 커누스는 그의 글 {\it 장난감 문제는 쓸모 있는가?\/}에서 이것을 다루었다. 이
-글은 {\sl Selected Papers on Computer Science\/}(1996)의 10장으로 실려 있다.
+냈다. 커누스는 그의 글 「Are Toy Problems Useful?」에서 이것을 다루었다. 이
+글은 『Selected Papers on Computer Science』(1996)의 10장으로 실려 있다.
 @^Floyd, Robert W.@>
 @^Knuth, Donald Ervin@>
 
@@ -422,7 +422,7 @@ func dist(a, b uint64) uint64 {
 
 처음 문턱은 $2^{-20}$으로 잡는다. 표 $A$의 이웃한 두 칸의 간격이 대개 그쯤이니,
 처음 몇 칸만 지나면 최선과 차선이 금세 그 밑으로 내려온다. 오차의 여유 |slack|은
-\pdfgoto{`법 1의 고정소수점' 장}{fixed}에서 센 29단위를 넉넉히 올려 잡은 것이다.
+\pdfgoto{`법 1의 고정소수점'}{fixed}에서 센 29단위를 넉넉히 올려 잡은 것이다.
 
 @<자료형@>=
 type cand struct {
