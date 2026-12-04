@@ -1,4 +1,4 @@
-//line floyd/floyd.gw:59
+//line floyd/floyd.gw:65
 package main
 
 import (
@@ -11,28 +11,28 @@ import (
 	"time"
 )
 
-//line floyd/floyd.gw:162
+//line floyd/floyd.gw:168
 type family struct {
 	s, m, max int      // 제곱 인수 없는 부분, 수의 개수, 계수의 최댓값
 	ip        []int    // 값 $c\sqrt s$의 정수 부분
 	fr        []uint64 // 값 $c\sqrt s$의 소수 부분, $2^{-64}$ 단위
 }
 
-//line floyd/floyd.gw:277
+//line floyd/floyd.gw:283
 type table struct {
 	fr   []uint64 // 소수 부분, $2^{-64}$ 단위
 	ip   []uint8  // 정수 부분
 	code []uint32 // 계수 조합의 번호
 }
 
-//line floyd/floyd.gw:429
+//line floyd/floyd.gw:435
 type cand struct {
 	r      uint64 // 남은 오차, $2^{-64}$ 단위
 	ca, cb uint32 // 표 $A$와 $B$의 계수 조합 번호
 	k      int    // 손잡이
 }
 
-//line floyd/floyd.gw:195
+//line floyd/floyd.gw:201
 var (
 	knob   family   // 제곱수 묶음, 곧 정수 손잡이
 	kmax   int      // 손잡이의 최댓값 $28$
@@ -40,13 +40,13 @@ var (
 	A, B   table    // 두 무리가 내는 합의 표, 소수 부분으로 정렬했다
 )
 
-//line floyd/floyd.gw:251
+//line floyd/floyd.gw:257
 var (
 	Ti int    // 목표 값의 정수 부분 $119$
 	Tf uint64 // 목표 값의 소수 부분, $2^{-64}$ 단위
 )
 
-//line floyd/floyd.gw:436
+//line floyd/floyd.gw:442
 const slack = 32 // 오차의 여유, $2^{-64}$ 단위
 
 var (
@@ -54,19 +54,19 @@ var (
 	evals int                                   // 잰 짝의 수
 )
 
-//line floyd/floyd.gw:226
+//line floyd/floyd.gw:232
 func root(n int64, b uint) *big.Int {
 	x := new(big.Int).Lsh(big.NewInt(n), 2*b)
 	return x.Sqrt(x)
 }
 
-//line floyd/floyd.gw:235
+//line floyd/floyd.gw:241
 func split(x *big.Int) (int, uint64) {
 	lo := new(big.Int).And(x, new(big.Int).SetUint64(math.MaxUint64))
 	return int(new(big.Int).Rsh(x, 64).Int64()), lo.Uint64()
 }
 
-//line floyd/floyd.gw:288
+//line floyd/floyd.gw:294
 func build(ds []family) table {
 	n := 1
 	for _, f := range ds {
@@ -74,14 +74,14 @@ func build(ds []family) table {
 	}
 	t := table{make([]uint64, n), make([]uint8, n), make([]uint32, n)}
 
-//line floyd/floyd.gw:304
+//line floyd/floyd.gw:310
 	cur := make([]int, len(ds)) // 묶음마다 지금의 계수
 	var fr uint64
 	ip := 0
 	for i := 0; i < n; i++ {
 		t.fr[i], t.ip[i], t.code[i] = fr, uint8(ip), uint32(i)
 
-//line floyd/floyd.gw:317
+//line floyd/floyd.gw:323
 		for j := range ds {
 			f := &ds[j]
 			var b, c uint64
@@ -95,12 +95,12 @@ func build(ds []family) table {
 			cur[j] = 0
 		}
 
-//line floyd/floyd.gw:310
+//line floyd/floyd.gw:316
 	}
 
-//line floyd/floyd.gw:295
+//line floyd/floyd.gw:301
 
-//line floyd/floyd.gw:334
+//line floyd/floyd.gw:340
 	u := table{make([]uint64, n), make([]uint8, n), make([]uint32, n)}
 	for sh := uint(0); sh < 64; sh += 16 {
 		var cnt [1 << 16]int
@@ -119,11 +119,11 @@ func build(ds []family) table {
 		t, u = u, t
 	}
 
-//line floyd/floyd.gw:296
+//line floyd/floyd.gw:302
 	return t
 }
 
-//line floyd/floyd.gw:412
+//line floyd/floyd.gw:418
 func dist(a, b uint64) uint64 {
 	if a-b < b-a {
 		return a - b
@@ -131,7 +131,7 @@ func dist(a, b uint64) uint64 {
 	return b - a
 }
 
-//line floyd/floyd.gw:458
+//line floyd/floyd.gw:464
 func eval(ia, ib int) {
 	evals++
 	F, c := bits.Add64(A.fr[ia], B.fr[ib], 0)
@@ -147,7 +147,7 @@ func eval(ia, ib int) {
 		return
 	}
 
-//line floyd/floyd.gw:476
+//line floyd/floyd.gw:482
 	x := cand{r, A.code[ia], B.code[ib], k}
 	if r < best[0].r {
 		best[0], best[1] = x, best[0]
@@ -155,16 +155,16 @@ func eval(ia, ib int) {
 		best[1] = x
 	}
 
-//line floyd/floyd.gw:473
+//line floyd/floyd.gw:479
 }
 
-//line floyd/floyd.gw:512
+//line floyd/floyd.gw:518
 func realize(x cand) [][]int {
 	fs := append(append([]family{}, dA...), dB...)
 	coef := append(decode(x.ca, dA), decode(x.cb, dB)...)
 	fs, coef = append(fs, knob), append(coef, x.k)
 
-//line floyd/floyd.gw:537
+//line floyd/floyd.gw:543
 	choices := make([][][]int, len(fs)) // 묶음마다 고를 수 있는 수의 목록들
 	for t, f := range fs {
 		for mask := 0; mask < 1<<f.m; mask++ {
@@ -180,9 +180,9 @@ func realize(x cand) [][]int {
 		}
 	}
 
-//line floyd/floyd.gw:517
+//line floyd/floyd.gw:523
 
-//line floyd/floyd.gw:555
+//line floyd/floyd.gw:561
 	var parts [][]int
 	pick := make([]int, len(fs))
 	for {
@@ -204,11 +204,11 @@ func realize(x cand) [][]int {
 		}
 	}
 
-//line floyd/floyd.gw:518
+//line floyd/floyd.gw:524
 	return parts
 }
 
-//line floyd/floyd.gw:524
+//line floyd/floyd.gw:530
 func decode(code uint32, ds []family) []int {
 	c := make([]int, len(ds))
 	x := int(code)
@@ -218,7 +218,7 @@ func decode(code uint32, ds []family) []int {
 	return c
 }
 
-//line floyd/floyd.gw:581
+//line floyd/floyd.gw:587
 func bigDiff(g []int) *big.Float {
 	in := map[int]bool{}
 	for _, n := range g {
@@ -237,26 +237,26 @@ func bigDiff(g []int) *big.Float {
 	return d
 }
 
-//line floyd/floyd.gw:75
+//line floyd/floyd.gw:81
 func main() {
 
-//line floyd/floyd.gw:91
+//line floyd/floyd.gw:97
 	verbose := flag.Bool("v", false, "자세히 찍기")
 	flag.Parse()
 	start := time.Now()
 
-//line floyd/floyd.gw:77
+//line floyd/floyd.gw:83
 
-//line floyd/floyd.gw:244
+//line floyd/floyd.gw:250
 	tot := new(big.Int)
 	for n := int64(1); n <= 50; n++ {
 		tot.Add(tot, root(n, 128))
 	}
 	Ti, Tf = split(tot.Rsh(tot, 65))
 
-//line floyd/floyd.gw:78
+//line floyd/floyd.gw:84
 
-//line floyd/floyd.gw:141
+//line floyd/floyd.gw:147
 	var fams []family
 	where := map[int]int{} // $s$의 묶음이 |fams|의 몇째인가
 	for n := 1; n <= 50; n++ {
@@ -273,9 +273,9 @@ func main() {
 		}
 	}
 
-//line floyd/floyd.gw:79
+//line floyd/floyd.gw:85
 
-//line floyd/floyd.gw:260
+//line floyd/floyd.gw:266
 	for i := range fams {
 		f := &fams[i]
 		f.max = f.m * (f.m + 1) / 2
@@ -286,9 +286,9 @@ func main() {
 		}
 	}
 
-//line floyd/floyd.gw:80
+//line floyd/floyd.gw:86
 
-//line floyd/floyd.gw:185
+//line floyd/floyd.gw:191
 	knob = fams[0]
 	kmax = knob.max
 	rest := fams[1 : len(fams)-1] // $s=47$을 뺀다
@@ -296,15 +296,15 @@ func main() {
 	A, B = build(dA), build(dB)
 	tBuild := time.Since(start)
 
-//line floyd/floyd.gw:81
+//line floyd/floyd.gw:87
 
-//line floyd/floyd.gw:363
+//line floyd/floyd.gw:369
 	nA := len(A.fr)
 	p, prevW := -1, uint64(0)
 	for ib := range B.fr {
 		w := Tf - B.fr[ib]
 
-//line floyd/floyd.gw:375
+//line floyd/floyd.gw:381
 		if p < 0 || w > prevW {
 			p = sort.Search(nA, func(i int) bool { return A.fr[i] >= w })
 		} else {
@@ -314,9 +314,9 @@ func main() {
 		}
 		prevW = w
 
-//line floyd/floyd.gw:368
+//line floyd/floyd.gw:374
 
-//line floyd/floyd.gw:393
+//line floyd/floyd.gw:399
 		for t := 0; t < nA; t++ {
 			j := (p + t) % nA
 			if t > 0 && dist(A.fr[j], w) > best[1].r+2*slack {
@@ -332,13 +332,13 @@ func main() {
 			eval(j, ib)
 		}
 
-//line floyd/floyd.gw:369
+//line floyd/floyd.gw:375
 	}
 	tSweep := time.Since(start)
 
-//line floyd/floyd.gw:82
+//line floyd/floyd.gw:88
 
-//line floyd/floyd.gw:491
+//line floyd/floyd.gw:497
 	if best[1].r >= 1<<44 {
 		fmt.Println("처음 문턱이 너무 낮았다!")
 		return
@@ -348,9 +348,9 @@ func main() {
 		return
 	}
 
-//line floyd/floyd.gw:83
+//line floyd/floyd.gw:89
 
-//line floyd/floyd.gw:611
+//line floyd/floyd.gw:617
 	parts := realize(best[0])
 	fmt.Printf("두 몫의 차가 가장 작은 분할은 %d가지다. 한 몫을 적으면 이렇다.\n",
 		len(parts))
@@ -358,7 +358,7 @@ func main() {
 		fmt.Printf("%2d: %v\n", i+1, g)
 	}
 
-//line floyd/floyd.gw:625
+//line floyd/floyd.gw:631
 	in := map[int]bool{}
 	for _, n := range parts[0] {
 		in[n] = true
@@ -373,25 +373,25 @@ func main() {
 	}
 	fmt.Printf("첫째 분할의 두 합: %.15f, %.15f\n", sumG, sumO)
 
-//line floyd/floyd.gw:618
+//line floyd/floyd.gw:624
 	if *verbose {
 
-//line floyd/floyd.gw:644
+//line floyd/floyd.gw:650
 		fmt.Printf("\n표 A %d칸, 표 B %d칸, 짓는 데 %v\n", len(A.fr), len(B.fr), tBuild)
 		fmt.Printf("짝을 %d번 쟀다 (B의 한 칸에 %.3f번), 모두 %v\n",
 			evals, float64(evals)/float64(len(B.fr)), tSweep)
 
-//line floyd/floyd.gw:620
+//line floyd/floyd.gw:626
 
-//line floyd/floyd.gw:649
+//line floyd/floyd.gw:655
 		fmt.Printf("최선의 남은 오차 %d단위 = %.6e\n", best[0].r, math.Ldexp(float64(best[0].r), -64))
 		fmt.Printf("차선의 남은 오차 %d단위 = %.6e\n", best[1].r, math.Ldexp(float64(best[1].r), -64))
 		fmt.Printf("둘의 간격이 오차의 여유 %d단위의 %d배를 넘으니 최선이 확실하다.\n",
 			slack, (best[1].r-best[0].r)/slack)
 
-//line floyd/floyd.gw:621
+//line floyd/floyd.gw:627
 
-//line floyd/floyd.gw:658
+//line floyd/floyd.gw:664
 		fmt.Printf("\n[고정밀도 확인 (math/big, 256비트)]\n")
 		for i, g := range parts {
 			fmt.Printf("%2d: 합1 - 합2 = %s\n", i+1, bigDiff(g).Text('e', 30))
@@ -399,8 +399,8 @@ func main() {
 		g := realize(best[1])[0]
 		fmt.Printf("차선: 합1 - 합2 = %s\n  %v\n", bigDiff(g).Text('e', 30), g)
 
-//line floyd/floyd.gw:622
+//line floyd/floyd.gw:628
 	}
 
-//line floyd/floyd.gw:84
+//line floyd/floyd.gw:90
 }
