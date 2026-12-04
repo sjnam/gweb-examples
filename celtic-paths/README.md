@@ -70,5 +70,5 @@ go run celtic-paths.go < adoremus-star.txt > star.tex
 
 ```sh
 make celtic-paths  # celtic-paths/celtic-paths.go + celtic-paths/celtic-paths.pdf
-make clean         # 모든 예제의 생성물 삭제
+make clean         # 모든 예제의 중간 파일 삭제
 ```

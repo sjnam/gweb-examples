@@ -52,5 +52,5 @@ C 원본과 출력과 mems가 바이트까지 같다.
 
 ```sh
 make tarjan-strong  # tarjan-strong/tarjan-strong.go + tarjan-strong/tarjan-strong.pdf
-make clean          # 모든 예제의 생성물 삭제
+make clean          # 모든 예제의 중간 파일 삭제
 ```

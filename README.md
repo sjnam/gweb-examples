@@ -5,22 +5,21 @@ modeled on Knuth and Levy's **CWEB**. This repository collects programs written
 in GWEB, most of them ports of Knuth's CWEB programs. All the documents are in
 Korean and are best read as typeset PDFs.
 
+Each example directory includes the typeset PDF and the Go source, so you can
+read and run everything without building: try `go run ./floyd` or
+`go test ./ziptree`.
+
 ## Building
 
-You need `gtangle`, `gweave`, and luatex (with luamplib). Run `make` from the
-repository root.
+To rebuild after editing a `.gw` file, you need `gtangle`, `gweave`, and luatex
+(with luamplib). Run `make` from the repository root.
 
 ```sh
 make ziptree      # ziptree/ziptree.go + ziptree/ziptree_test.go + ziptree/ziptree.pdf
 make matula-big   # change-file variant: matula/matula-big/matula.go + matula/matula-big/matula.pdf
 make all          # every example (except the change-file variants)
-make clean        # remove generated files
+make clean        # remove intermediate files and change-file variants
 ```
-
-Once built, examples run directly, as in `go run ./floyd` or
-`go test ./ziptree`. Don't run `go mod tidy` before building: it would remove
-[go-sgb](https://github.com/sjnam/go-sgb), which a few examples use, from
-`go.mod`.
 
 ## Examples
 

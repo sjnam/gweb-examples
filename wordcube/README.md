@@ -31,5 +31,5 @@
 ```sh
 make wordcube      # wordcube/wordcube.go + wordcube/wordcube.pdf
 make wordcube-par  # wordcube-par.ch 판 -> wordcube/wordcube-par/
-make clean         # 모든 예제의 생성물 삭제
+make clean         # 모든 예제의 중간 파일 삭제
 ```

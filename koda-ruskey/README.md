@@ -29,5 +29,5 @@ CWEB 원본은 열 가지 상태의 `switch`로 코루틴을 손수 흉내 낸�
 
 ```sh
 make koda-ruskey  # koda-ruskey/koda-ruskey.go + koda-ruskey/koda-ruskey.pdf
-make clean        # 모든 예제의 생성물 삭제
+make clean        # 모든 예제의 중간 파일 삭제
 ```

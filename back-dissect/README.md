@@ -34,5 +34,5 @@
 
 ```sh
 make back-dissect  # back-dissect/back-dissect.go + back-dissect/back-dissect.pdf
-make clean         # 모든 예제의 생성물 삭제
+make clean         # 모든 예제의 중간 파일 삭제
 ```

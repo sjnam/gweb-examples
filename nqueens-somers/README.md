@@ -42,5 +42,5 @@ N 여왕 문제의 해를 세는 **제프 소머즈의 기법**(2002)을 옮기�
 ```sh
 make nqueens-somers      # nqueens-somers/nqueens-somers.go + nqueens-somers/nqueens-somers.pdf
 make nqueens-somers-par  # nqueens-somers-par.ch 판 -> nqueens-somers/nqueens-somers-par/
-make clean               # 모든 예제의 생성물 삭제
+make clean               # 모든 예제의 중간 파일 삭제
 ```

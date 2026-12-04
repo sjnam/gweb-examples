@@ -8,7 +8,10 @@
 #   make <변경>      # <이름>/<변경>.ch 판 -> <이름>/<변경>/ 아래에 같은 것들
 #                    #   예) make matula-big
 #   make all         # 모든 예제 (변경 파일 판은 빼고)
-#   make clean       # 생성물 삭제 (.gw/.ch/.mp 원본과 자료는 남김)
+#   make clean       # 중간 파일과 변경 파일 판 삭제 (.go 와 .pdf 는 남김)
+#
+# 예제의 .go 와 .pdf 는 빌드하지 않고도 읽고 돌릴 수 있게 깃으로 추적한다. 그래서
+# .gw 를 고치면 다시 빌드해 함께 커밋한다.
 #
 # 예제와 변경 파일은 */*.gw 와 */*.ch 를 훑어 찾으므로, 새 예제를 더할 때 이 파일을
 # 고칠 일은 없다.
@@ -45,7 +48,7 @@ help:
 	@echo '  make <name>     # <name>/<name>.go(들) + <name>/<name>.pdf   (예: make ziptree)'
 	@echo '  make <change>   # <change>.ch 판 -> <name>/<change>/   (예: make matula-big)'
 	@echo '  make all        # 모든 예제'
-	@echo '  make clean      # 생성물 삭제 (.gw/.ch 원본은 남김)'
+	@echo '  make clean      # 중간 파일과 변경 파일 판 삭제 (.go와 .pdf는 남김)'
 
 all: $(NAMES)
 
@@ -86,9 +89,10 @@ $(foreach f,$(CHFILES),$(eval $(call change-rules,$(patsubst %/,%,$(dir $f)),$(n
 tarjan-strong-and-weak/tarjan-strong-and-weak.pdf: tarjan-strong/tarjan-strong.mp
 spgraph/spgraph.pdf: spspan/spspan.mp
 
-# 생성물만 지운다. woven 출력은 <이름>/<이름>.tex 만 골라 지운다: `*.tex`로 싹
-# 지우면 손으로 쓴 .tex 가 있을 때 함께 날아간다.
+# 중간 파일과 변경 파일 판만 지운다. 예제의 .go 와 .pdf 는 추적하는 파일이라 남긴다
+# (억지로 다시 짜려면 make -B <이름>). woven 출력은 <이름>/<이름>.tex 만 골라
+# 지운다: `*.tex`로 싹 지우면 손으로 쓴 .tex 가 있을 때 함께 날아간다.
 clean:
-	rm -f */*.go */*.log */*.toc */*.pdf */*.idx */*.scn */*.dvi */*.out */*.mpx
+	rm -f */*.log */*.toc */*.idx */*.scn */*.dvi */*.out */*.mpx
 	rm -f $(foreach n,$(NAMES),$n/$n.tex)
 	rm -rf $(foreach f,$(CHFILES),$(dir $f)$(call outdir,$(notdir $(f:.ch=))))

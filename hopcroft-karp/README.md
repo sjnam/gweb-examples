@@ -60,5 +60,5 @@ C 원본과 무작위 1200개에서 맞춰 보았다.
 
 ```sh
 make hopcroft-karp  # hopcroft-karp/hopcroft-karp.go + hopcroft-karp/hopcroft-karp.pdf
-make clean          # 모든 예제의 생성물 삭제
+make clean          # 모든 예제의 중간 파일 삭제
 ```

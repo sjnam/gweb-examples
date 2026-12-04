@@ -35,5 +35,5 @@ go run ./back-commafree4 3 18 profile  # 끝에 층별 노드 수도 찍는다
 
 ```sh
 make back-commafree4  # back-commafree4/back-commafree4.go + back-commafree4/back-commafree4.pdf
-make clean            # 모든 예제의 생성물 삭제
+make clean            # 모든 예제의 중간 파일 삭제
 ```

@@ -104,5 +104,5 @@ make matula              # matula/matula.go + matula/matula.pdf
 make matula-big          # matula-big.ch 판 -> matula/matula-big/
 make matula-big-planted  # matula-big-planted.ch 판 -> matula/matula-big-planted/
 make matula-exhaustive   # matula-exhaustive.ch 판 -> matula/matula-exhaustive/
-make clean               # 모든 예제의 생성물 삭제
+make clean               # 모든 예제의 중간 파일 삭제
 ```

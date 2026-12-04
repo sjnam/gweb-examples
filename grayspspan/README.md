@@ -43,5 +43,5 @@ K₁₀의 나무 10⁸개에서 원본 1.69초, 이 판 1.42초. 5×5 격자의
 
 ```sh
 make grayspspan  # grayspspan/grayspspan.go + grayspspan/grayspspan.pdf
-make clean       # 모든 예제의 생성물 삭제
+make clean       # 모든 예제의 중간 파일 삭제
 ```

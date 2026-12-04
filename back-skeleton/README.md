@@ -43,5 +43,5 @@ o,constr[k][l+1])`에서 쉼표가 `?:`보다 느슨하게 묶여 길이 검사�
 
 ```sh
 make back-skeleton  # back-skeleton/back-skeleton.go + back-skeleton/back-skeleton.pdf
-make clean          # 모든 예제의 생성물 삭제
+make clean          # 모든 예제의 중간 파일 삭제
 ```

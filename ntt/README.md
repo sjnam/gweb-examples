@@ -22,5 +22,5 @@ O(n log n)의 다항식 곱셈을 푼다.
 
 ```sh
 make ntt    # ntt/ntt.go + ntt/ntt.pdf
-make clean  # 모든 예제의 생성물 삭제
+make clean  # 모든 예제의 중간 파일 삭제
 ```

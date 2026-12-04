@@ -30,5 +30,5 @@ go run ./prjeuler152 -n 45 -all   # 답 셋을 저마다 분모 집합으로 찍
 
 ```sh
 make prjeuler152  # prjeuler152/prjeuler152.go + prjeuler152/prjeuler152.pdf
-make clean        # 모든 예제의 생성물 삭제
+make clean        # 모든 예제의 중간 파일 삭제
 ```

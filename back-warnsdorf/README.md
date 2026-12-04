@@ -32,5 +32,5 @@
 
 ```sh
 make back-warnsdorf  # back-warnsdorf/back-warnsdorf.go + back-warnsdorf/back-warnsdorf.pdf
-make clean           # 모든 예제의 생성물 삭제
+make clean           # 모든 예제의 중간 파일 삭제
 ```

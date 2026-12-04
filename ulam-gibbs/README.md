@@ -40,5 +40,5 @@
 
 ```sh
 make ulam-gibbs  # ulam-gibbs/ulam-gibbs.go + ulam-gibbs/ulam-gibbs.pdf
-make clean       # 모든 예제의 생성물 삭제
+make clean       # 모든 예제의 중간 파일 삭제
 ```

@@ -64,5 +64,5 @@ go run ./sliding-ui            # 엔진을 임시 디렉터리에 지어 쓴다
 
 ```sh
 make sliding-ui  # sliding-ui/sliding-ui.go + sliding-ui_test.go + sliding-ui.pdf
-make clean       # 모든 예제의 생성물 삭제
+make clean       # 모든 예제의 중간 파일 삭제
 ```

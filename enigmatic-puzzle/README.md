@@ -73,5 +73,5 @@ TAOCP 7.2.2.8에 나오는 125글자짜리 에니그마 암호문을 깬다. 암
 
 ```sh
 make enigmatic-puzzle  # enigmatic-puzzle/enigmatic-puzzle.go + enigmatic-puzzle/enigmatic-puzzle.pdf
-make clean             # 모든 예제의 생성물 삭제
+make clean             # 모든 예제의 중간 파일 삭제
 ```

@@ -53,5 +53,5 @@
 make back-20q                    # back-20q/back-20q.go + back-20q/back-20q.pdf
 make back-20q-backmod9,15        # back-20q-backmod9,15.ch 판 -> back-20q/back-20q-backmod9_15/
 make back-20q-backmod9,15-indet  # back-20q-backmod9,15-indet.ch 판 -> back-20q/back-20q-backmod9_15-indet/
-make clean                       # 모든 예제의 생성물 삭제
+make clean                       # 모든 예제의 중간 파일 삭제
 ```

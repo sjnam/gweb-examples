@@ -33,5 +33,5 @@ m×n 판에서 p명이 두는 일반화한 오델로(리버시)를 대화형으�
 
 ```sh
 make othello  # othello/othello.go + othello/othello.pdf
-make clean    # 모든 예제의 생성물 삭제
+make clean    # 모든 예제의 중간 파일 삭제
 ```

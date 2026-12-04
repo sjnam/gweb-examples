@@ -41,5 +41,5 @@
 ```sh
 # perfect-partition-square/perfect-partition-square.go + .pdf
 make perfect-partition-square
-make clean  # 모든 예제의 생성물 삭제
+make clean  # 모든 예제의 중간 파일 삭제
 ```

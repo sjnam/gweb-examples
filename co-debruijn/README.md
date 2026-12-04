@@ -33,5 +33,5 @@ go run ./co-debruijn -pull -n 3   # 같은 것을 iter.Pull로
 
 ```sh
 make co-debruijn  # co-debruijn/co-debruijn.go + co-debruijn/co-debruijn.pdf
-make clean        # 모든 예제의 생성물 삭제
+make clean        # 모든 예제의 중간 파일 삭제
 ```

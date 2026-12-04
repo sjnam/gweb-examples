@@ -27,5 +27,5 @@ CWEB 원본과 (N, n) 쌍 649가지에서 표준 출력과 뽑아낸 `.mp`와 �
 
 ```sh
 make queenon-partition  # queenon-partition/queenon-partition.go + queenon-partition/queenon-partition.pdf
-make clean              # 모든 예제의 생성물 삭제
+make clean              # 모든 예제의 중간 파일 삭제
 ```

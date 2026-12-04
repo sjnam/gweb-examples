@@ -49,5 +49,5 @@ C 원본과 출력과 mems가 바이트까지 같다. SGB의 로제 그래프와
 ```sh
 # tarjan-strong-and-weak/tarjan-strong-and-weak.go + .pdf
 make tarjan-strong-and-weak
-make clean  # 모든 예제의 생성물 삭제
+make clean  # 모든 예제의 중간 파일 삭제
 ```

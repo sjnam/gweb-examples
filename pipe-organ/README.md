@@ -36,5 +36,5 @@ TAOCP 4B권 연습문제 7.2.2-79를 다룬다. 커누스 집의 파이프 오�
 
 ```sh
 make pipe-organ  # pipe-organ/pipe-organ.go + pipe-organ/pipe-organ.pdf
-make clean       # 모든 예제의 생성물 삭제
+make clean       # 모든 예제의 중간 파일 삭제
 ```

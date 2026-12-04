@@ -30,5 +30,5 @@ CWEB 원본과 26830번의 실행에서 맞춰 보았다.
 
 ```sh
 make commafree-eastman  # commafree-eastman/commafree-eastman.go + commafree-eastman/commafree-eastman.pdf
-make clean              # 모든 예제의 생성물 삭제
+make clean              # 모든 예제의 중간 파일 삭제
 ```
