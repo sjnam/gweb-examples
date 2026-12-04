@@ -3,12 +3,6 @@
 
 \def\title{플로이드의 분할 문제}
 
-% 장에 이름표를 달고(\chapdest), 그 이름으로 잇는다(\chaplink). 절 번호로 이으면
-% 절을 더하거나 뺄 때 어긋난다.
-\def\chapdest#1{\smash{\raise\baselineskip\hbox to0pt{\pdfdest name{#1} fith}}}
-\def\chaplink#1#2{\pdfstartlink attr{/Border[0 0 0]}goto name{#1}\relax
-  \pdfliteral{0 0 1 rg}#2\pdfliteral{0 g}\pdfendlink}
-
 @* 들어가며.
 1972년 가을, 밥 플로이드는 스탠퍼드 박사 과정 첫해 학생들에게 다음 ``장난감 문제''를
 냈다. 커누스는 그의 글 {\it 장난감 문제는 쓸모 있는가?\/}에서 이것을 다루었다. 이
@@ -162,7 +156,7 @@ for n := 1; n <= 50; n++ {
 
 @ 묶음 하나가 기억하는 것은 제곱 인수 없는 부분 |s|, 수의 개수 |m|, 계수의 최댓값
 $|max|=1+2+\cdots+m$, 그리고 계수 $c=0,1,\ldots,|max|$마다의 값 $c\sqrt s$다. 값을
-어떻게 적는지는 \chaplink{fixed}{`법 1의 고정소수점' 장}에서 이야기한다.
+어떻게 적는지는 \pdfgoto{`법 1의 고정소수점' 장}{fixed}에서 이야기한다.
 
 @<자료형@>=
 type family struct {
@@ -206,7 +200,7 @@ var (
 )
 
 @* 법 1의 고정소수점.
-\chapdest{fixed}합을 |float64|로 셈하면 정밀도가 모자란다. 합 119 둘레에서 |float64|의 한 단위는
+\pdfanchor{fixed}합을 |float64|로 셈하면 정밀도가 모자란다. 합 119 둘레에서 |float64|의 한 단위는
 $1.4\times10^{-14}$이니, 답이 목표를 비껴가는 $7\times10^{-14}$은 그 다섯 배밖에 안
 된다. 그 정도로는 두 후보의 순서를 장담할 수 없다.
 
@@ -429,7 +423,7 @@ func dist(a, b uint64) uint64 {
 
 처음 문턱은 $2^{-20}$으로 잡는다. 표 $A$의 이웃한 두 칸의 간격이 대개 그쯤이니,
 처음 몇 칸만 지나면 최선과 차선이 금세 그 밑으로 내려온다. 오차의 여유 |slack|은
-\chaplink{fixed}{`법 1의 고정소수점' 장}에서 센 29단위를 넉넉히 올려 잡은 것이다.
+\pdfgoto{`법 1의 고정소수점' 장}{fixed}에서 센 29단위를 넉넉히 올려 잡은 것이다.
 
 @<자료형@>=
 type cand struct {
