@@ -1,0 +1,460 @@
+@i ../types.gw
+
+\input kotexgweb
+\input luamplib.sty
+
+\def\title{이동 (BOJ 1067)}
+
+% 그림 설명. \centerline과 달리 길면 여러 줄로 접힌다.
+\def\figcap#1{\smallskip{{\ninepoint\narrower\noindent #1}\par}\medskip}
+
+@* 들어가며.
+백준 온라인 저지의
+\pdfURL{1067번 문제 「이동」}{https://www.acmicpc.net/problem/1067}은 짧고 깔끔하다.
+길이가 $N$인 수열 $X$와 $Y$가 있다. 둘 가운데 어느 쪽이든 몇 번이고 돌릴 수 있는데,
+한 번 돌리면 맨 끝 원소가 맨 앞으로 온다. 그렇게 돌려서
+$$S=X_0Y_0+X_1Y_1+\cdots+X_{N-1}Y_{N-1}$$
+을 가장 크게 만들고, 그 최댓값을 출력하라는 것이다. 길이는 $N\le60000$이고, 원소는
+모두 $0$ 이상 $100$ 미만의 정수다. 시간 제한은 1초다.
+
+예를 들어 $X=(1,2,3,4)$이고 $Y=(6,7,8,5)$이면 그대로 두었을 때 $S=64$다. 그런데
+$Y$를 한 번 돌려 $(5,6,7,8)$로 만들면 $S=70$이 되고, 이것이 최대다.
+수열을 원 위에 늘어놓으면 돌리기가 눈에 잘 들어온다(그림 1).
+
+$$
+\mplibcode
+beginfig(1);
+  numeric ri, ro, gap;
+  ri := 22; ro := 46; gap := 170;
+  def ring(expr o, title) =
+    draw fullcircle scaled 2ri shifted o withcolor .7white;
+    draw fullcircle scaled 2ro shifted o withcolor .7white;
+    for k=0 upto 3:
+      draw (o + ri*dir(90-90k)) -- (o + ro*dir(90-90k))
+        dashed evenly scaled .6 withcolor .35white;
+    endfor
+    label.top(title, o + (0, ro+9));
+  enddef;
+  def num(expr o, r, k, s) =
+    fill fullcircle scaled 13 shifted (o + r*dir(90-90k)) withcolor white;
+    draw fullcircle scaled 13 shifted (o + r*dir(90-90k));
+    label(s, o + r*dir(90-90k));
+  enddef;
+  pair L, R; L = (0,0); R = (gap,0);
+
+  ring(L, btex 돌리기 전: $S=64$ etex);
+  num(L, ri, 0, btex 1 etex); num(L, ri, 1, btex 2 etex);
+  num(L, ri, 2, btex 3 etex); num(L, ri, 3, btex 4 etex);
+  num(L, ro, 0, btex 6 etex); num(L, ro, 1, btex 7 etex);
+  num(L, ro, 2, btex 8 etex); num(L, ro, 3, btex 5 etex);
+
+  ring(R, btex $Y$를 한 번 돌린 뒤: $S=70$ etex);
+  num(R, ri, 0, btex 1 etex); num(R, ri, 1, btex 2 etex);
+  num(R, ri, 2, btex 3 etex); num(R, ri, 3, btex 4 etex);
+  num(R, ro, 0, btex 5 etex); num(R, ro, 1, btex 6 etex);
+  num(R, ro, 2, btex 7 etex); num(R, ro, 3, btex 8 etex);
+
+  drawarrow (L + (ro+14, 0)) -- (R - (ro+14, 0));
+endfig;
+\endmplibcode
+$$
+\figcap{{\sl 그림 1.} 안쪽 고리가 $X$, 바깥 고리가 $Y$다. 둘 다 맨 위에서 시작해
+  시계 방향으로 늘어놓았고, 점선으로 이은 짝끼리 곱해 더한 것이 $S$다. $Y$를 한 번
+  돌리면 바깥 고리가 시계 방향으로 한 칸 돈다.}
+
+@ 돌리는 방법은 $N$가지뿐이니, 하나하나 $S$를 계산해 보면 답이 나온다. 그러나
+한 번에 곱셈이 $N$번이라 모두 $N^2=3.6\times10^9$번이다. 1초 안에는 어림없다.
+
+나는 이 문제를 합성곱으로 바꾸어 수론적 변환(NTT)으로 $O(N\log N)$에 풀었다.
+NTT 자체는 같은 저장소의 {\tt ntt} 예제에서 처음부터 자세히 다뤘으므로, 여기서는 그
+코드를 거의 그대로 가져다 쓰고 문제를 합성곱으로 옮기는 데 힘을 쏟는다.
+
+프로그램의 뼈대는 다음과 같다. 두 수열을 읽어 함수 |maxShift|에 넘기고, 그
+값을 출력한다.
+@c
+package main
+
+import (
+	"bufio"
+	"fmt"
+	"os"
+	"strconv"
+)
+
+const (
+	mod   = 998244353 // $998244353 = 119\cdot2^{23}+1$, 소수
+	proot = 3         // |mod|의 원시근
+)
+
+@<함수들@>
+
+func main() {
+	@<수열 |x|와 |y|를 읽는다@>
+	fmt.Println(maxShift(x, y))
+}
+
+@ 함수 |maxShift|는 합성곱을 구하고, 그것을 접어 가장 큰 값을 찾는다. 뒤의 세 장이
+이 두 단계를 설명한다. 이 함수는 |main| 말고도 맨 끝의 시험에서 부르므로 이름 있는
+절이 아니라 함수로 두었다.
+@<함수들@>=
+func maxShift(x, y []int) int {
+	N := len(x)
+	@<원형 합성곱의 재료인 선형 합성곱 |c|를 구한다@>
+	@<|c|를 접어 가장 큰 $S_k$를 |best|에 둔다@>
+	return best
+}
+
+@* 한쪽만 돌리면 된다.
+수열 $X$를 $a$번, $Y$를 $b$번 돌렸다고 하자. 곱해지는 짝은 두 수열이 서로 얼마나
+어긋났는지에만 달렸으므로, 이것은 $X$를 그대로 두고 $Y$만 $b-a$번($N$을 법으로)
+돌린 것과 같다. 그러니 $X$는 건드리지 않고 $Y$만 돌려 보면 된다.
+
+이제부터는 원소를 소문자로 $x_i$, $y_i$라 쓰고, 첨자는 늘 $N$을 법으로 읽는다.
+$k=0$, $1$, \dots,~$N-1$에 대해
+$$S_k=\sum_{i=0}^{N-1}x_i\,y_{i+k}$$
+라 두면, 이것은 $Y$를 $N-k$번 돌렸을 때의 $S$다. 그림 1의 예라면
+$S_0=64$, $S_1=62$, $S_2=64$, $S_3=70$이고, 오른쪽 그림이 $S_3$이다. 우리가 찾는
+것은 $\max_k S_k$다.
+
+신호 처리에서는 수열 $S$를 $X$와 $Y$의 {\it 원형 상호상관\/}(circular
+cross-correlation)이라 부른다. 두 신호를 어긋나게 겹쳐 가며 얼마나 닮았는지 재는
+양이어서, 이를테면 GPS 수신기는 받은 신호와 위성의 부호열 사이의 원형 상관을 FFT로
+구해, 값이 가장 커지는 어긋남에서 신호가 언제 도착했는지 읽어 낸다. 우리 문제는
+그 봉우리의 높이를 묻는 셈이다.
+
+@* 상관을 합성곱으로.
+합성곱 $\sum_{j+l=m}a_jb_l$에서는 첨자의 {\it 합\/}이 일정하다. 그런데 $S_k$에서는
+첨자의 {\it 차\/} $(i+k)-i$가 일정하다. 이 차이는 한쪽 수열을 뒤집으면 없어진다.
+$$a_j=x_{-j}\qquad(0\le j<N),$$
+곧 $a=(x_0,x_{N-1},x_{N-2},\ldots,x_1)$이라 두자. 그러면 $i=-j$로 바꿔 써서
+$$S_k=\sum_{j=0}^{N-1}a_j\,y_{k-j}$$
+를 얻는다. 이 식은 {\it 원형 합성곱\/}이다. 첨자의 합 $j+(k-j)$가 $N$을 법으로 늘
+$k$이기 때문이다.
+
+뒤집을 때 $x_0$만은 제자리에 둔다는 점을 눈여겨보자. 그냥 $(x_{N-1},\ldots,x_0)$으로
+뒤집어도 원형 합성곱이 되기는 하지만, 그러면 결과가 한 칸 밀려 $S_k$가 $k+1$번
+자리에 온다. 최댓값만 구한다면 어느 쪽이든 상관없지만, $x_{-j}$로 뒤집어야 $k$번
+자리에 바로 $S_k$가 놓인다.
+
+@* 원형을 선형으로 접기.
+NTT로 두 배열을 곱하면 원형 합성곱이 나오기는 하는데, 그 둘레는 배열의 길이, 곧
+$2$의 거듭제곱이다. 우리에게 필요한 것은 둘레가 $N$인 원형 합성곱이고, $N$이 $2$의
+거듭제곱이라는 보장은 없다. 그래서 둘레를 넉넉히 잡는다. 두
+수열을 길이 $n\ge2N-1$로 $0$을 채워 늘리면 길이 $n$의 원형 합성곱에서는 한 바퀴를
+도는 일이 생기지 않으므로, {\it 선형\/} 합성곱
+$$c_m=\sum_{j+l=m}a_j\,y_l\qquad(0\le m\le 2N-2)$$
+을 그대로 얻는다.
+
+이것을 $N$으로 접으면 원하는 원형 합성곱이 된다. $S_k$에 들어가는 항은
+$j+l\equiv k$인 것들인데, $0\le j+l\le2N-2$이므로 $j+l$은 $k$이거나 $k+N$이다. 따라서
+$$S_k=c_k+c_{k+N}\qquad(0\le k<N)$$
+이다(그림 2).
+
+$$
+\mplibcode
+beginfig(2);
+  numeric w, h, dy;
+  w := 26; h := 16; dy := 52;
+  def cell(expr z, s) =
+    draw unitsquare xscaled w yscaled h shifted (z - (w/2, h/2));
+    label(s, z);
+  enddef;
+  pair c[], s[];
+  for m=0 upto 7: c[m] = ((m+.5)*w, dy); endfor
+  for k=0 upto 3: s[k] = ((k+2.5)*w, 0); endfor
+
+  for k=0 upto 3:
+    drawarrow (c[k] - (0, h/2)) -- (s[k] + (-5, h/2)) withcolor .45white;
+    drawarrow (c[k+4] - (0, h/2)) -- (s[k] + (5, h/2)) withcolor .45white;
+  endfor
+
+  cell(c0, btex $c_0$ etex); cell(c1, btex $c_1$ etex);
+  cell(c2, btex $c_2$ etex); cell(c3, btex $c_3$ etex);
+  cell(c4, btex $c_4$ etex); cell(c5, btex $c_5$ etex);
+  cell(c6, btex $c_6$ etex); cell(c7, btex $0$ etex);
+  cell(s0, btex $S_0$ etex); cell(s1, btex $S_1$ etex);
+  cell(s2, btex $S_2$ etex); cell(s3, btex $S_3$ etex);
+endfig;
+\endmplibcode
+$$
+\figcap{{\sl 그림 2.} $N=4$, $n=8$일 때. 선형 합성곱의 뒤쪽 절반을 앞쪽 절반에
+  포개면 원형 합성곱이 된다. 맨 끝 칸 $c_7$은 늘 $0$이다.}
+
+@ 길이 $n$은 $2N-1$ 이상이면 되지만, 나는 $2N$ 이상인 가장 작은 $2$의 거듭제곱으로
+잡았다. 그러면 $c_{2N-1}=0$이 배열 안에 있어 $k=N-1$일 때도 $c_{k+N}$을 그냥
+읽으면 되고, 끝을 따로 다룰 일이 없다. 그래도 $N\le60000$이면 $n=2^{17}=131072$로
+$2N-1$로 잡을 때와 같다. 이 크기는 $p-1=119\cdot2^{23}$을 나누므로 $p=998244353$에는
+그 길이의 원시 단위근이 있다.
+
+흔히 쓰는 다른 방법은 $Y$를 두 번 이어 붙여 길이 $2N$으로 만들고, 뒤집은 $X$와의
+선형 합성곱에서 가운데 $N$개를 읽는 것이다. 이것도 맞지만 결과의 길이가 $3N-1$이라
+$n=2^{18}$이 필요하다. 접는 쪽이 배열을 절반 크기로 쓴다.
+
+@ 원형 합성곱의 재료가 되는 선형 합성곱을 구하는 절이다. 위에서 말한 대로
+$a_0=x_0$, $a_j=x_{N-j}$로 뒤집어 |c|에 담고, |y|는 |fy|에 그대로 옮긴다. 둘을
+NTT로 변환해 점마다 곱하고 역변환하면 |c|에 $c_m$이 남는다.
+@<원형 합성곱의 재료인 선형 합성곱 |c|를 구한다@>=
+n := 1
+for n < 2*N {
+	n <<= 1
+}
+c := make([]int, n)
+c[0] = x[0]
+for j := 1; j < N; j++ {
+	c[j] = x[N-j]
+}
+fy := make([]int, n)
+copy(fy, y)
+ntt(c, false)
+ntt(fy, false)
+for i := range c {
+	c[i] = c[i] * fy[i] % mod
+}
+ntt(c, true)
+
+@* 나머지로 계산해도 정확하다.
+NTT는 모든 것을 $p=998244353$으로 나눈 나머지로 계산한다. 그러니 |c|에 남는 것도
+$c_m$ 자체가 아니라 $c_m\bmod p$다. 그래도 걱정할 것은 없다. 원소가 $99$ 이하이므로
+$$S_k\le99\cdot99\cdot N\le9801\cdot60000=588{,}060{,}000<p$$
+이고, $c_k$와 $c_{k+N}$은 음이 아닌 항을 $S_k$의 일부만 더한 것이라 둘 다 $S_k$
+이하다. 나머지를 취해도 값이 바뀌지 않는 것이다. 그래서 $S_k=c_k+c_{k+N}$도
+나머지 없이 그냥 더한다.
+
+64비트 기계에서 \GO/의 |int|는 64비트이고 $p<2^{30}$이므로, NTT 안의
+곱 하나는 $p^2<2^{60}$으로 넉넉히 들어간다.
+
+@ 이제 |c|를 접어 가며 가장 큰 $S_k$를 찾는다. 모든 $S_k$가 $0$ 이상이니 최댓값을
+$0$에서 시작해도 된다.
+@<|c|를 접어 가장 큰 $S_k$를 |best|에 둔다@>=
+best := 0
+for k := 0; k < N; k++ {
+	if s := c[k] + c[k+N]; s > best {
+		best = s
+	}
+}
+
+@* NTT.
+변환 코드는 {\tt ntt} 예제에서 그대로 가져왔다. 거기서는 함수를 하나씩 절로 나누었지만,
+여기서는 둘 다 여러 곳에서 부르므로 |maxShift|와 함께 |@<함수들@>| 한 절에 모은다.
+
+먼저 모듈러 거듭제곱이다. 제곱해 가며 지수의 비트를 하나씩 읽는 흔한 방법으로
+$b^e\bmod p$를 구한다. 단위근 $g^{(p-1)/\ell}$과 역원 $w^{p-2}$, $n^{p-2}$를 구하는
+데 쓴다.
+@<함수들@>=
+func power(b, e int) int {
+	r := 1
+	b %= mod
+	for ; e > 0; e >>= 1 {
+		if e&1 == 1 {
+			r = r * b % mod
+		}
+		b = b * b % mod
+	}
+	return r
+}
+
+@ 반복형 NTT는 두 단계다. 먼저 계수들을 {\it 비트 역순\/}으로 재배열해 재귀의 바닥
+상태를 만들고, 다음으로 묶음의 길이를 $2,4,\ldots,n$으로 키우며 {\it 나비 연산\/}으로
+두 반쪽을 합쳐 올라간다. 정방향으로 두 번, 역방향으로 한 번 부른다.
+@<함수들@>=
+func ntt(a []int, invert bool) {
+	n := len(a)
+	@<비트 역순으로 재배열한다@>
+	@<묶음을 키우며 나비 연산을 한다@>
+	@<역변환이면 |n|으로 나눈다@>
+}
+
+@ 표준적인 제자리 비트 역순 치환이다. 첨자 |i|를 $1$부터 키우며 그 비트 역순 |j|를
+증분으로 유지하고, |i < j|일 때만 맞바꿔 한 번씩만 교환한다.
+@<비트 역순으로 재배열한다@>=
+for i, j := 1, 0; i < n; i++ {
+	bit := n >> 1
+	for ; j&bit != 0; bit >>= 1 {
+		j ^= bit
+	}
+	j ^= bit
+	if i < j {
+		a[i], a[j] = a[j], a[i]
+	}
+}
+
+@ 길이 |length|인 묶음마다 $\omega=g^{(p-1)/length}$이 그 길이의 원시 단위근이다
+(역변환에서는 그 역원을 쓴다). 두 반쪽 |u|와 $\omega^j\,$|v|를 더한 값이 앞 반쪽,
+뺀 값이 뒤 반쪽이 된다.
+@<묶음을 키우며 나비 연산을 한다@>=
+for length := 2; length <= n; length <<= 1 {
+	w := power(proot, (mod-1)/length)
+	if invert {
+		w = power(w, mod-2)
+	}
+	for i := 0; i < n; i += length {
+		wn := 1
+		for j := 0; j < length/2; j++ {
+			u := a[i+j]
+			v := a[i+j+length/2] * wn % mod
+			a[i+j] = (u + v) % mod
+			a[i+j+length/2] = (u - v + mod) % mod
+			wn = wn * w % mod
+		}
+	}
+}
+
+@ 역변환은 정방향과 같은 골격에 단위근의 역원을 쓴 것이라, 마지막에 전체를 |n|으로
+나눠 주어야(곧 $n^{-1}$을 곱해야) 제 계수로 돌아온다.
+@<역변환이면 |n|으로 나눈다@>=
+if invert {
+	ninv := power(n, mod-2)
+	for i := range a {
+		a[i] = a[i] * ninv % mod
+	}
+}
+
+@* 입력.
+입력은 첫 줄에 $N$, 둘째 줄에 $X$의 원소 $N$개, 셋째 줄에 $Y$의 원소 $N$개다.
+줄 구분에 기대지 않고 낱말 단위로 읽는다. 수가 십이만 개쯤이니 버퍼 입력이면 충분하다.
+@<수열 |x|와 |y|를 읽는다@>=
+sc := bufio.NewScanner(os.Stdin)
+sc.Buffer(make([]byte, 1<<20), 1<<20)
+sc.Split(bufio.ScanWords)
+readInt := func() int {
+	@<낱말 하나를 읽어 수 |v|로 바꾼다@>@;
+	return v
+}
+
+N := readInt()
+if N < 1 {
+	fmt.Fprintln(os.Stderr, "수열의 길이는 1 이상이어야 한다!")
+	os.Exit(1)
+}
+x := make([]int, N)
+for i := range x {
+	x[i] = readInt()
+}
+y := make([]int, N)
+for i := range y {
+	y[i] = readInt()
+}
+
+@ 낱말을 읽지 못했다면 입력이 모자라거나 읽다가 탈이 난 것이다. 스캐너의 |Scan|은
+두 경우 모두 |false|만 돌려주므로 |sc.Err()|로 가린다. 수로 읽히지 않는 낱말도
+그냥 넘기지 않는다. 이런 것을 모두 $0$으로 여기고 계속하면, 틀린 답이 아무 말 없이
+나오기 때문이다.
+@<낱말 하나를 읽어 수 |v|로 바꾼다@>=
+if !sc.Scan() {
+	if err := sc.Err(); err != nil {
+		fmt.Fprintf(os.Stderr, "입력을 읽다가 탈이 났다: %v\n", err)
+	} else {
+		fmt.Fprintln(os.Stderr, "입력이 모자란다!")
+	}
+	os.Exit(1)
+}
+v, err := strconv.Atoi(sc.Text())
+if err != nil {
+	fmt.Fprintf(os.Stderr, "수가 아닌 낱말이 끼어 있다: %q\n", sc.Text())
+	os.Exit(1)
+}
+
+@* 시험.
+문제에 실린 입력 예 세 개를 시험으로 옮겼다. 여기에 정의대로 계산한 답과 견주는
+시험과, 가장 큰 입력으로 앞에서 세운 상한을 확인하는 시험을 더했다. 이 시험들은
+부수 출력 파일 \.{boj1067\_test.go}에 들어가므로 저장소 루트에서
+\.{go test ./boj1067}로 돌린다.
+@(boj1067_test.go@>=
+package main
+
+import (
+	"math/rand/v2"
+	"strconv"
+	"strings"
+	"testing"
+)
+
+@<시험들@>
+
+@ 입력 예는 문제에 적힌 입력 글 그대로 두고, 기대하는 출력과 짝을 짓는다.
+@<시험들@>=
+var samples = []struct {
+	in   string
+	want int
+}{
+	{"4\n1 2 3 4\n6 7 8 5\n", 70},
+	{"5\n1 1 1 1 1\n1 1 1 1 1\n", 5},
+	{"10\n23 4 95 20 17 94 63 44 13 96\n87 54 13 18 61 24 17 94 53 2\n", 28886},
+}
+
+@ 입력 글을 낱말로 쪼개 첫 수를 길이 |N|으로, 나머지를 차례로 |x|와 |y|로 읽는다.
+@<시험들@>=
+func TestSamples(t *testing.T) {
+	for i, s := range samples {
+		@<입력 예 |s.in|을 읽어 |x|와 |y|를 만든다@>
+		if got := maxShift(x, y); got != s.want {
+			t.Errorf("입력 예 %d: 답이 %d로 나왔는데, %d여야 한다", i+1, got, s.want)
+		}
+	}
+}
+
+@ 시험에 쓰는 입력이니 낱말 수가 맞지 않거나 수가 아닌 낱말이 있으면 시험을 바로
+멈춘다.
+@<입력 예 |s.in|을 읽어 |x|와 |y|를 만든다@>=
+var v []int
+for _, f := range strings.Fields(s.in) {
+	n, err := strconv.Atoi(f)
+	if err != nil {
+		t.Fatalf("입력 예 %d: 수가 아닌 낱말 %q", i+1, f)
+	}
+	v = append(v, n)
+}
+N := v[0]
+if len(v) != 1+2*N {
+	t.Fatalf("입력 예 %d: 수가 %d개여야 하는데 %d개다", i+1, 1+2*N, len(v))
+}
+x, y := v[1:1+N], v[1+N:]
+
+@ 길이 $1$부터 $70$까지의 무작위 입력에서 |maxShift|의 답을 정의대로 $O(N^2)$에
+계산한 답과 견준다. 이 범위에는 NTT 길이가 바뀌는 경계, 곧 $N$이 $2$의 거듭제곱이거나
+그 언저리인 경우가 여럿 들어 있다. 씨앗을 고정해 두었으므로 실패하면 늘 같은 입력으로
+다시 볼 수 있다.
+@<시험들@>=
+func TestBruteForce(t *testing.T) {
+	r := rand.New(rand.NewPCG(1067, 1))
+	for N := 1; N <= 70; N++ {
+		x := make([]int, N)
+		y := make([]int, N)
+		for i := range N {
+			x[i], y[i] = r.IntN(100), r.IntN(100)
+		}
+		@<정의대로 가장 큰 $S_k$를 구해 |want|에 둔다@>
+		if got := maxShift(x, y); got != want {
+			t.Errorf("x=%v, y=%v: 답이 %d로 나왔는데, %d여야 한다", x, y, got, want)
+		}
+	}
+}
+
+@ 정의 $S_k=\sum_i x_i\,y_{i+k}$를 그대로 옮긴다.
+@<정의대로 가장 큰 $S_k$를 구해 |want|에 둔다@>=
+want := 0
+for k := range N {
+	s := 0
+	for i := range N {
+		s += x[i] * y[(i+k)%N]
+	}
+	want = max(want, s)
+}
+
+@ 원소가 모두 $99$이고 길이가 $60000$인 입력에서는 답이 앞에서 구한 상한
+$588{,}060{,}000$과 같아야 한다. 이 값이 $p$보다 작아 나머지 계산이 정확하다는 것을
+가장 빡빡한 경우에서 확인하는 셈이다. NTT 길이가 $2^{17}$이 되는 경우이기도 하다.
+@<시험들@>=
+func TestLargest(t *testing.T) {
+	const N = 60000
+	x := make([]int, N)
+	y := make([]int, N)
+	for i := range N {
+		x[i], y[i] = 99, 99
+	}
+	if got, want := maxShift(x, y), 99*99*N; got != want {
+		t.Errorf("답이 %d로 나왔는데, %d여야 한다", got, want)
+	}
+}
+
+@* 색인.

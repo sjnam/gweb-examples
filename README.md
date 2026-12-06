@@ -136,5 +136,7 @@ make clean        # remove intermediate files and change-file variants
   pairwise products over all subarrays.
 * [ntt](ntt) — A guide to the fast Fourier transform and number-theoretic
   transforms.
+* [boj1067](boj1067) — Solves Baekjoon problem 1067 (cyclic shifts) by
+  folding an NTT convolution into a circular cross-correlation.
 * [perm](perm) — Floyd's random sampling algorithm.
 * [squint](squint) — Handles lazy power series with a network of channels.
