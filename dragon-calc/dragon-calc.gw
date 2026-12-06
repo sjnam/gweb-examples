@@ -1,3 +1,4 @@
+@i ../types.gw
 @s bufio.Scanner int
 
 \input kotexgweb
@@ -31,10 +32,7 @@ def Un(expr n) = if n>0: Dn(n-1); U; Un(n-1); fi enddef;
 
 \def\title{용 곡선 계산기}
 \font\logo=logo10
-\datethis
 
-% 그림 설명. \centerline과 달리 길면 여러 줄로 접힌다.
-\def\figcap#1{\smallskip{\narrower\noindent #1\par}\medskip}
 % 명령 목록의 한 항목. 첫 인자는 명령의 꼴, 나머지는 설명.
 \def\thing#1#2\par{\smallskip\item{$\bullet$}#1\hfil\break#2\par}
 \def\<#1>{\hbox{$\langle\,$#1$\,\rangle$}}

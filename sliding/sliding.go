@@ -1,4 +1,4 @@
-//line sliding/sliding.gw:109
+//line sliding/sliding.gw:108
 package main
 
 import (
@@ -11,36 +11,36 @@ import (
 	"github.com/sjnam/go-sgb/gbflip"
 )
 
-//line sliding/sliding.gw:186
+//line sliding/sliding.gw:185
 const (
 	bdry      = 999999 // 경계 표시
 	obst      = 999998 // 영영 막힌 칸
 	maxsize   = 256    // $r\times c$의 최댓값. 8의 배수여야 한다
 	boardsize = maxsize*3 + 2
 
-//line sliding/sliding.gw:191
+//line sliding/sliding.gw:190
 )
 
-//line sliding/sliding.gw:677
+//line sliding/sliding.gw:676
 const hashsize = 1 << 13 // 2의 거듭제곱이고 |1<<16| 이하여야 한다
 
-//line sliding/sliding.gw:717
+//line sliding/sliding.gw:716
 const (
 	memsize  = 1 << 25 // 알아야 할 배치들을 둘 공간
 	maxmoves = 1000    // 경로 길이의 상한
 )
 
-//line sliding/sliding.gw:136
+//line sliding/sliding.gw:135
 var (
 	style   int  // 이동 방식
 	verbose int  // 양수면 자세히 찍고, 음수면 풀이를 빼고 찍는다
 	found   bool // 마지막 배치를 찾았나?
 	stdout  = bufio.NewWriter(os.Stdout)
 
-//line sliding/sliding.gw:141
+//line sliding/sliding.gw:140
 )
 
-//line sliding/sliding.gw:194
+//line sliding/sliding.gw:193
 var (
 	board  [boardsize]int  // 배치를 따지는 주 판
 	aboard [boardsize]int  // 보조 판
@@ -51,7 +51,7 @@ var (
 	delta  = [4]int{1, -1} // 오른쪽, 왼쪽, 아래, 위로 옮길 때 |board|의 변위
 )
 
-//line sliding/sliding.gw:257
+//line sliding/sliding.gw:256
 var (
 	off      [maxsize]int // 조각들의 변위 목록
 	offstart [16]int      // |off| 표에서 각 목록이 시작하는 곳
@@ -59,32 +59,32 @@ var (
 	buf      string       // 입력 버퍼
 )
 
-//line sliding/sliding.gw:350
+//line sliding/sliding.gw:349
 var (
 	bcount        int              // 판 위의 블록 수
 	piece, apiece [maxsize + 1]int // 블록마다 조각 이름
 	place, aplace [maxsize + 1]int // 블록마다 맨 위 맨 왼쪽 자리
 )
 
-//line sliding/sliding.gw:430
+//line sliding/sliding.gw:429
 var stdin = bufio.NewReader(os.Stdin)
 
-//line sliding/sliding.gw:551
+//line sliding/sliding.gw:550
 var balance [16]int // 조각을 잃지 않았는지 보는 계수기
 
-//line sliding/sliding.gw:615
+//line sliding/sliding.gw:614
 var (
 	xboard [boardsize]bool     // 미리 채운 자리
 	config [maxsize / 8]uint32 // 묶은 배치
 )
 
-//line sliding/sliding.gw:695
+//line sliding/sliding.gw:694
 var (
 	uni  [4][256]int16    // 보편 해싱의 비트
 	hash [hashsize]uint64 // 해시 표 포인터
 )
 
-//line sliding/sliding.gw:723
+//line sliding/sliding.gw:722
 var (
 	pos        [memsize + maxsize/8 + 1]uint32 // 지금 아는 배치들
 	cutoff     uint64                          // 이 포인터 아래는 찾지 않아도 된다
@@ -101,13 +101,13 @@ var (
 	start      [maxsize / 8]uint32             // 처음 배치를 묶은 것
 )
 
-//line sliding/sliding.gw:1209
+//line sliding/sliding.gw:1208
 var (
 	head, out, in      [maxsize + 1]int // 목록 머리
 	link, olink, ilink [boardsize]int   // 연결
 )
 
-//line sliding/sliding.gw:1317
+//line sliding/sliding.gw:1316
 var (
 	perm, iperm [maxsize + 1]int // 기본 순열과 그 역
 	decision    [maxsize + 1]int // 결정
@@ -115,30 +115,30 @@ var (
 	super       [maxsize + 1]int // 지금 초조각의 칸들
 )
 
-//line sliding/sliding.gw:1408
+//line sliding/sliding.gw:1407
 var (
 	vstamp  int                  // 지금 초조각의 도장
 	visited [2*boardsize + 1]int // 변위마다 마지막으로 가 본 도장
 )
 
-//line sliding/sliding.gw:146
+//line sliding/sliding.gw:145
 func exit(code int) {
 	stdout.Flush()
 	os.Exit(code)
 }
 
-//line sliding/sliding.gw:250
+//line sliding/sliding.gw:249
 func boardover() {
 	fmt.Fprintf(os.Stderr, "미안하지만 그렇게 큰 판은 다룰 수 없다.\n")
 	fmt.Fprintf(os.Stderr, " maxsize를 늘려 다시 컴파일해 달라.\n")
 	exit(-3)
 }
 
-//line sliding/sliding.gw:287
+//line sliding/sliding.gw:286
 func fillBoard(board *[boardsize]int, piece, place *[maxsize + 1]int) int {
 	var j, c, k, t int
 
-//line sliding/sliding.gw:319
+//line sliding/sliding.gw:318
 	for j = 0; j < ul; j++ {
 		board[j] = bdry
 	}
@@ -152,7 +152,7 @@ func fillBoard(board *[boardsize]int, piece, place *[maxsize + 1]int) int {
 		board[j] = bdry
 	}
 
-//line sliding/sliding.gw:290
+//line sliding/sliding.gw:289
 	bcount, j = 0, ul
 	for p := 0; buf[p] != '\n'; p++ {
 		for board[j] >= 0 {
@@ -161,12 +161,12 @@ func fillBoard(board *[boardsize]int, piece, place *[maxsize + 1]int) int {
 			}
 		}
 
-//line sliding/sliding.gw:333
+//line sliding/sliding.gw:332
 		switch ch := buf[p]; {
 		case ch == '0':
 			t = 0
 			board[j] = 0
-//line sliding/sliding.gw:336
+//line sliding/sliding.gw:335
 		case ch >= '1' && ch <= '9':
 			t = int(ch - '0')
 		case ch >= 'a' && ch <= 'f':
@@ -174,7 +174,7 @@ func fillBoard(board *[boardsize]int, piece, place *[maxsize + 1]int) int {
 		case ch == 'x':
 			t = 0
 			board[j] = obst
-//line sliding/sliding.gw:342
+//line sliding/sliding.gw:341
 		default:
 			return -2
 		}
@@ -182,13 +182,13 @@ func fillBoard(board *[boardsize]int, piece, place *[maxsize + 1]int) int {
 			return -3
 		}
 
-//line sliding/sliding.gw:298
+//line sliding/sliding.gw:297
 		if t != 0 {
 			bcount++
 			piece[bcount] = t
 			place[bcount] = j
 			board[j] = bcount
-//line sliding/sliding.gw:300
+//line sliding/sliding.gw:299
 			for k = offstart[t]; off[k] != 0; k++ {
 				if j+off[k] < ul || j+off[k] > lr || board[j+off[k]] >= 0 {
 					c++
@@ -207,7 +207,7 @@ func fillBoard(board *[boardsize]int, piece, place *[maxsize + 1]int) int {
 	return c
 }
 
-//line sliding/sliding.gw:372
+//line sliding/sliding.gw:371
 func printBoard(board *[boardsize]int, piece *[maxsize + 1]int) {
 	cell := func(j, k int) int { return board[ul+j*colsp+k] }
 	for j := 0; j < rows; j++ {
@@ -221,7 +221,7 @@ func printBoard(board *[boardsize]int, piece *[maxsize + 1]int) {
 		fmt.Fprintf(stdout, "\n")
 		for k := 0; k < cols; k++ {
 
-//line sliding/sliding.gw:391
+//line sliding/sliding.gw:390
 			c := cell(j, k)
 			switch {
 			case c < 0:
@@ -236,13 +236,13 @@ func printBoard(board *[boardsize]int, piece *[maxsize + 1]int) {
 				fmt.Fprintf(stdout, "  ")
 			}
 
-//line sliding/sliding.gw:385
+//line sliding/sliding.gw:384
 		}
 		fmt.Fprintf(stdout, "\n")
 	}
 }
 
-//line sliding/sliding.gw:413
+//line sliding/sliding.gw:412
 func readLine() bool {
 	s, err := stdin.ReadString('\n')
 	if err != nil && err != io.EOF {
@@ -259,7 +259,7 @@ func readLine() bool {
 	return true
 }
 
-//line sliding/sliding.gw:492
+//line sliding/sliding.gw:491
 func complain(t, code int) {
 	switch {
 	case t == 1:
@@ -276,7 +276,7 @@ func complain(t, code int) {
 	exit(code)
 }
 
-//line sliding/sliding.gw:587
+//line sliding/sliding.gw:586
 func pack(board *[boardsize]int, piece *[maxsize + 1]int) int {
 	var i, j, k, p, t int
 	var s uint32
@@ -288,7 +288,7 @@ func pack(board *[boardsize]int, piece *[maxsize + 1]int) int {
 			if k = piece[board[j]]; k != 0 {
 				t--
 				s += uint32(k) << p
-//line sliding/sliding.gw:597
+//line sliding/sliding.gw:596
 				for k = offstart[k]; off[k] != 0; k++ {
 					xboard[j+off[k]] = true
 				}
@@ -297,7 +297,7 @@ func pack(board *[boardsize]int, piece *[maxsize + 1]int) int {
 				config[i] = s
 				i++
 				s, p = 0, 28
-//line sliding/sliding.gw:603
+//line sliding/sliding.gw:602
 			} else {
 				p -= 4
 			}
@@ -306,12 +306,12 @@ func pack(board *[boardsize]int, piece *[maxsize + 1]int) int {
 	if p != 28 {
 		config[i] = s
 		i++
-//line sliding/sliding.gw:610
+//line sliding/sliding.gw:609
 	}
 	return i
 }
 
-//line sliding/sliding.gw:623
+//line sliding/sliding.gw:622
 func unpack(board *[boardsize]int, piece, place *[maxsize + 1]int,
 	config []uint32) int {
 	var i, j, k, p, t int
@@ -325,25 +325,25 @@ func unpack(board *[boardsize]int, piece, place *[maxsize + 1]int,
 				s = config[i]
 				i++
 				p = 28
-//line sliding/sliding.gw:634
+//line sliding/sliding.gw:633
 			} else {
 				p -= 4
 			}
 
-//line sliding/sliding.gw:649
+//line sliding/sliding.gw:648
 			if k = int(s>>p) & 0xf; k != 0 {
 				board[j], piece[t], place[t] = t, k, j
 				for k = offstart[k]; off[k] != 0; k++ {
 					xboard[j+off[k]] = true
 					board[j+off[k]] = t
-//line sliding/sliding.gw:653
+//line sliding/sliding.gw:652
 				}
 				t--
 			} else {
 				board[j] = 0
 			}
 
-//line sliding/sliding.gw:638
+//line sliding/sliding.gw:637
 		}
 	}
 	for ; j <= lr; j++ {
@@ -354,13 +354,13 @@ func unpack(board *[boardsize]int, piece, place *[maxsize + 1]int,
 	return i
 }
 
-//line sliding/sliding.gw:683
+//line sliding/sliding.gw:682
 func hashcode(x uint32) int {
 	return int(uni[0][x&0xff]) + int(uni[1][(x>>8)&0xff]) +
 		int(uni[2][(x>>16)&0xff]) + int(uni[3][x>>24])
 }
 
-//line sliding/sliding.gw:746
+//line sliding/sliding.gw:745
 func hashin(trick bool) int {
 	var h, j, k, n int
 	var bound int64
@@ -375,7 +375,7 @@ func hashin(trick bool) int {
 	bound = int64(hash[h] - cutoff)
 	for j = int(hash[h] & (memsize - 1)); ; j = int((uint64(j) - uint64(pos[j])) & (memsize - 1)) {
 
-//line sliding/sliding.gw:776
+//line sliding/sliding.gw:775
 		for k = 0; k < n; k++ {
 			if config[k] != pos[j+2+k] {
 				break
@@ -384,7 +384,7 @@ func hashin(trick bool) int {
 		if k == n {
 			if trick {
 
-//line sliding/sliding.gw:1091
+//line sliding/sliding.gw:1090
 				if bound < shortcut {
 					return 0 // $\beta$가 거리 $d$에 있지 않으면 돌아간다
 				}
@@ -398,19 +398,19 @@ func hashin(trick bool) int {
 				pos[j+1] = nn // 아니면 $\alpha$를 $\beta$의 앞으로 삼고
 				return 1      // 깊이 우선 탐색을 이어 간다
 
-//line sliding/sliding.gw:784
+//line sliding/sliding.gw:783
 			}
 			return 0
 		}
 
-//line sliding/sliding.gw:760
+//line sliding/sliding.gw:759
 		if bound -= int64(pos[j]); bound < 0 {
 			break
 		}
 	}
 newguy:
 
-//line sliding/sliding.gw:802
+//line sliding/sliding.gw:801
 	j = int(curpos & (memsize - 1))
 	if diff := curpos - hash[h]; diff > memsize {
 		pos[j] = memsize // 모든 경계를 넘는 상대 포인터
@@ -423,10 +423,10 @@ newguy:
 	}
 	hash[h] = curpos
 
-//line sliding/sliding.gw:820
+//line sliding/sliding.gw:819
 	if configs == oldconfigs || verbose > 0 {
 
-//line sliding/sliding.gw:834
+//line sliding/sliding.gw:833
 		for k = 0; k < n-1; k++ {
 			fmt.Fprintf(stdout, "%08x", config[k])
 		}
@@ -436,14 +436,14 @@ newguy:
 		}
 		fmt.Fprintf(stdout, "%0*x", w, t) // 끝의 0들을 뺀다
 
-//line sliding/sliding.gw:822
+//line sliding/sliding.gw:821
 		if verbose > 0 {
 			fmt.Fprintf(stdout, " (%.15g=#%x, #%x에서)\n", float64(configs), curpos, source)
 		}
 	}
 	configs++
 
-//line sliding/sliding.gw:847
+//line sliding/sliding.gw:846
 	curpos += uint64(n + 2)
 	if curpos&(memsize-1) < uint64(n+2) {
 		curpos &^= memsize - 1
@@ -453,10 +453,10 @@ newguy:
 		exit(-13)
 	}
 
-//line sliding/sliding.gw:766
+//line sliding/sliding.gw:765
 	if h == goalhash {
 
-//line sliding/sliding.gw:789
+//line sliding/sliding.gw:788
 		for k = 0; k < n; k++ {
 			if config[k] != goal[k] {
 				break
@@ -467,7 +467,7 @@ newguy:
 			return 0
 		}
 
-//line sliding/sliding.gw:768
+//line sliding/sliding.gw:767
 	}
 	if trick {
 		return 1
@@ -475,7 +475,7 @@ newguy:
 	return 0
 }
 
-//line sliding/sliding.gw:1005
+//line sliding/sliding.gw:1004
 func move(k, del, delo int) {
 	s, t := place[k], piece[k]
 	for j := offstart[t]; ; j++ { // 조각을 들어낸다
@@ -489,7 +489,7 @@ func move(k, del, delo int) {
 		if board[s+del+off[j]] != 0 {
 			fits = false
 			break
-//line sliding/sliding.gw:1017
+//line sliding/sliding.gw:1016
 		}
 		if off[j] == 0 {
 			break
@@ -497,7 +497,7 @@ func move(k, del, delo int) {
 	}
 	if fits {
 
-//line sliding/sliding.gw:1034
+//line sliding/sliding.gw:1033
 		for j := offstart[t]; ; j++ { // 옮긴다
 			board[s+del+off[j]] = k
 			if off[j] == 0 {
@@ -510,7 +510,7 @@ func move(k, del, delo int) {
 		}
 		if r != 0 || style == 1 {
 
-//line sliding/sliding.gw:1109
+//line sliding/sliding.gw:1108
 			for j := offstart[t]; ; j++ { // 옮긴 조각을 들어낸다
 				board[s+del+off[j]] = 0
 				if off[j] == 0 {
@@ -533,7 +533,7 @@ func move(k, del, delo int) {
 				}
 			}
 
-//line sliding/sliding.gw:1046
+//line sliding/sliding.gw:1045
 			return
 		}
 		for j := offstart[t]; ; j++ { // 옮긴 조각을 들어낸다
@@ -543,7 +543,7 @@ func move(k, del, delo int) {
 			}
 		}
 
-//line sliding/sliding.gw:1024
+//line sliding/sliding.gw:1023
 	}
 	for j := offstart[t]; ; j++ { // 옮기지 않은 조각을 되놓는다
 		board[s+off[j]] = k
@@ -553,7 +553,7 @@ func move(k, del, delo int) {
 	}
 }
 
-//line sliding/sliding.gw:1231
+//line sliding/sliding.gw:1230
 func ideals(del int) {
 	var j, k, l, p, u, v, t int
 	for j = 0; j <= bcount; j++ {
@@ -562,11 +562,11 @@ func ideals(del int) {
 	l, p = 0, 0
 excl:
 
-//line sliding/sliding.gw:1255
+//line sliding/sliding.gw:1254
 	decision[l], lstart[l] = 0, p
 	for j, t = inx[l], inx[l]+1; j < t; j++ {
 
-//line sliding/sliding.gw:1281
+//line sliding/sliding.gw:1280
 		v = perm[j]
 		for k = in[v]; k >= 0; k = ilink[k] {
 			u = aboard[k]
@@ -580,15 +580,15 @@ excl:
 			for v = head[v]; v >= 0; v = link[v] {
 				super[p] = v
 				p++
-//line sliding/sliding.gw:1293
+//line sliding/sliding.gw:1292
 			}
 		}
 
-//line sliding/sliding.gw:1258
+//line sliding/sliding.gw:1257
 	}
 	if t > bcount {
 
-//line sliding/sliding.gw:1327
+//line sliding/sliding.gw:1326
 		if p != 0 {
 			super[p] = 0 // 초조각 끝의 파수꾼
 			vstamp++
@@ -602,22 +602,22 @@ excl:
 			}
 		}
 
-//line sliding/sliding.gw:1261
+//line sliding/sliding.gw:1260
 		goto incl
 	}
 	l++
 	inx[l] = t
-//line sliding/sliding.gw:1264
+//line sliding/sliding.gw:1263
 	goto excl
 
-//line sliding/sliding.gw:1239
+//line sliding/sliding.gw:1238
 incl:
 
-//line sliding/sliding.gw:1269
+//line sliding/sliding.gw:1268
 	decision[l], p = 1, lstart[l]
 	for j, t = inx[l], inx[l]+1; j < t; j++ {
 
-//line sliding/sliding.gw:1297
+//line sliding/sliding.gw:1296
 		u = perm[j]
 		for k = out[u]; k >= 0; k = olink[k] {
 			v = aboard[k]
@@ -631,15 +631,15 @@ incl:
 			for u = head[u]; u >= 0; u = link[u] {
 				super[p] = u
 				p++
-//line sliding/sliding.gw:1309
+//line sliding/sliding.gw:1308
 			}
 		}
 
-//line sliding/sliding.gw:1272
+//line sliding/sliding.gw:1271
 	}
 	if t > bcount {
 
-//line sliding/sliding.gw:1327
+//line sliding/sliding.gw:1326
 		if p != 0 {
 			super[p] = 0 // 초조각 끝의 파수꾼
 			vstamp++
@@ -653,15 +653,15 @@ incl:
 			}
 		}
 
-//line sliding/sliding.gw:1275
+//line sliding/sliding.gw:1274
 		goto backup
 	}
 	l++
 	inx[l] = t
-//line sliding/sliding.gw:1278
+//line sliding/sliding.gw:1277
 	goto excl
 
-//line sliding/sliding.gw:1241
+//line sliding/sliding.gw:1240
 backup:
 	if l != 0 {
 		l--
@@ -672,7 +672,7 @@ backup:
 	}
 }
 
-//line sliding/sliding.gw:1343
+//line sliding/sliding.gw:1342
 func supermove(del, delo int) {
 	for j := 0; super[j] != 0; j++ { // 초조각을 들어낸다
 		board[super[j]] = 0
@@ -682,12 +682,12 @@ func supermove(del, delo int) {
 		if board[del+super[j]] != 0 {
 			fits = false
 			break
-//line sliding/sliding.gw:1351
+//line sliding/sliding.gw:1350
 		}
 	}
 	if fits {
 
-//line sliding/sliding.gw:1364
+//line sliding/sliding.gw:1363
 		for j := 0; super[j] != 0; j++ { // 옮긴다
 			board[del+super[j]] = aboard[super[j]]
 		}
@@ -701,7 +701,7 @@ func supermove(del, delo int) {
 			}
 			if r != 0 || style == 4 {
 
-//line sliding/sliding.gw:1388
+//line sliding/sliding.gw:1387
 				for j := 0; super[j] != 0; j++ { // 옮긴 초조각을 들어낸다
 					board[del+super[j]] = 0
 				}
@@ -718,7 +718,7 @@ func supermove(del, delo int) {
 					}
 				}
 
-//line sliding/sliding.gw:1377
+//line sliding/sliding.gw:1376
 				return
 			}
 		}
@@ -726,18 +726,18 @@ func supermove(del, delo int) {
 			board[del+super[j]] = 0
 		}
 
-//line sliding/sliding.gw:1355
+//line sliding/sliding.gw:1354
 	}
 	for j := 0; super[j] != 0; j++ { // 옮기지 않은 초조각을 되놓는다
 		board[super[j]] = aboard[super[j]]
 	}
 }
 
-//line sliding/sliding.gw:125
+//line sliding/sliding.gw:124
 func main() {
 	var j, k, t, d int
 
-//line sliding/sliding.gw:155
+//line sliding/sliding.gw:154
 	var err error
 	okay := len(os.Args) >= 2
 	if okay {
@@ -758,9 +758,9 @@ func main() {
 		exit(-2)
 	}
 
-//line sliding/sliding.gw:128
+//line sliding/sliding.gw:127
 
-//line sliding/sliding.gw:439
+//line sliding/sliding.gw:438
 	readLine()
 	if n, _ := fmt.Sscanf(buf, "%d x %d", &rows, &cols); n != 2 || rows <= 0 ||
 		cols <= 0 {
@@ -775,7 +775,7 @@ func main() {
 	ul = colsp
 	lr = (rows+1)*colsp - 2
 
-//line sliding/sliding.gw:456
+//line sliding/sliding.gw:455
 	for j = 1; j < 16; j++ {
 		offstart[j] = -1
 	}
@@ -783,7 +783,7 @@ func main() {
 		if !readLine() {
 			buf = "\n"
 			break
-//line sliding/sliding.gw:462
+//line sliding/sliding.gw:461
 		}
 		if buf[0] == '\n' {
 			continue
@@ -792,7 +792,7 @@ func main() {
 			break
 		}
 
-//line sliding/sliding.gw:479
+//line sliding/sliding.gw:478
 		switch ch := buf[0]; {
 		case ch >= '1' && ch <= '9':
 			t = int(ch - '0')
@@ -803,13 +803,13 @@ func main() {
 			exit(-7)
 		}
 
-//line sliding/sliding.gw:470
+//line sliding/sliding.gw:469
 		if offstart[t] >= 0 {
 			fmt.Fprintf(stdout, "경고: 조각 %c를 다시 정의한 것은 무시한다.\n", buf[0])
 		} else {
 			offstart[t] = curo
 
-//line sliding/sliding.gw:213
+//line sliding/sliding.gw:212
 			t, j, k = -1, 0, 0
 		scan:
 			for p := 4; ; p++ {
@@ -820,22 +820,22 @@ func main() {
 					} else {
 						off[curo] = k - t
 						curo++
-//line sliding/sliding.gw:222
+//line sliding/sliding.gw:221
 					}
 					if curo >= maxsize {
 						boardover()
 					}
 					j++
 					k++
-//line sliding/sliding.gw:227
+//line sliding/sliding.gw:226
 				case '0':
 					j++
 					k++
-//line sliding/sliding.gw:229
+//line sliding/sliding.gw:228
 				case '/':
 					k += colsp - j
 					j = 0
-//line sliding/sliding.gw:231
+//line sliding/sliding.gw:230
 				case '\n':
 					break scan
 				default:
@@ -847,20 +847,20 @@ func main() {
 			if t < 0 {
 				fmt.Fprintf(os.Stderr, "조각 %c가 비었다!\n", buf[0])
 				exit(-5)
-//line sliding/sliding.gw:241
+//line sliding/sliding.gw:240
 			}
 			off[curo] = 0
 			curo++
-//line sliding/sliding.gw:243
+//line sliding/sliding.gw:242
 			if curo >= maxsize {
 				boardover()
 			}
 
-//line sliding/sliding.gw:475
+//line sliding/sliding.gw:474
 		}
 	}
 
-//line sliding/sliding.gw:509
+//line sliding/sliding.gw:508
 	t = fillBoard(&board, &piece, &place)
 	fmt.Fprintf(stdout, "처음 배치:\n")
 	printBoard(&board, &piece)
@@ -872,7 +872,7 @@ func main() {
 		exit(-9)
 	}
 
-//line sliding/sliding.gw:524
+//line sliding/sliding.gw:523
 	readLine()
 	t = fillBoard(&aboard, &apiece, &aplace)
 	fmt.Fprintf(stdout, "\n마지막 배치:\n")
@@ -881,7 +881,7 @@ func main() {
 		complain(t, -10)
 	}
 
-//line sliding/sliding.gw:534
+//line sliding/sliding.gw:533
 	for j = ul; j <= lr; j++ {
 		if (board[j] < obst) != (aboard[j] < obst) {
 			fmt.Fprintf(os.Stderr, "막힌 칸(x)들의 자리가 다르다!\n")
@@ -890,7 +890,7 @@ func main() {
 		if board[j] < obst {
 			balance[piece[board[j]]]++
 			balance[apiece[aboard[j]]]--
-//line sliding/sliding.gw:541
+//line sliding/sliding.gw:540
 		}
 	}
 	for j = 0; j < 16; j++ {
@@ -900,9 +900,9 @@ func main() {
 		}
 	}
 
-//line sliding/sliding.gw:129
+//line sliding/sliding.gw:128
 
-//line sliding/sliding.gw:664
+//line sliding/sliding.gw:663
 	rng := gbflip.New(0)
 	for j = 0; j < 4; j++ {
 		for k = 1; k < 256; k++ {
@@ -910,30 +910,30 @@ func main() {
 		}
 	}
 
-//line sliding/sliding.gw:130
+//line sliding/sliding.gw:129
 
-//line sliding/sliding.gw:859
+//line sliding/sliding.gw:858
 	fmt.Fprintf(stdout, "\n(방식 %d의 이동을 쓴다)\n", style)
 
-//line sliding/sliding.gw:889
+//line sliding/sliding.gw:888
 	t = pack(&board, &piece)
 	for k = 0; k < t; k++ {
 		start[k] = config[k]
 	}
 
-//line sliding/sliding.gw:861
+//line sliding/sliding.gw:860
 restart:
 
-//line sliding/sliding.gw:880
+//line sliding/sliding.gw:879
 	t = pack(&aboard, &apiece)
 	for k, goalhash = 0, 0; k < t; k++ {
 		goal[k] = config[k]
 		goalhash ^= hashcode(config[k])
-//line sliding/sliding.gw:883
+//line sliding/sliding.gw:882
 	}
 	goalhash &= hashsize - 1
 
-//line sliding/sliding.gw:895
+//line sliding/sliding.gw:894
 	curpos, cutoff, milestone[0] = 1, 1, 1
 	source, configs, oldconfigs, d = 0, 0, 0, 0
 	maxpos = 1 << 32
@@ -946,13 +946,13 @@ restart:
 		fmt.Fprintf(stdout, ".\n")
 	}
 
-//line sliding/sliding.gw:864
+//line sliding/sliding.gw:863
 	for d = 1; d < maxmoves; d++ {
 		fmt.Fprintf(stdout, "*** 거리 %d:\n", d)
 		milestone[d] = curpos
 		oldconfigs = configs
 
-//line sliding/sliding.gw:914
+//line sliding/sliding.gw:913
 		if d > 1 {
 			cutoff = milestone[d-2]
 		}
@@ -965,7 +965,7 @@ restart:
 				nextsource &^= memsize - 1
 			}
 
-//line sliding/sliding.gw:985
+//line sliding/sliding.gw:984
 			if style < 3 {
 				for j = 0; j < 4; j++ {
 					for k = 1; k <= bcount; k++ {
@@ -977,7 +977,7 @@ restart:
 				}
 			} else {
 
-//line sliding/sliding.gw:1144
+//line sliding/sliding.gw:1143
 				for j = 0; j <= bcount; j++ {
 					head[j] = -1
 				}
@@ -989,13 +989,13 @@ restart:
 						aboard[j] = k
 						link[j] = head[k]
 						head[k] = j
-//line sliding/sliding.gw:1153
+//line sliding/sliding.gw:1152
 					} else {
 						aboard[j] = -1
 					}
 				}
 
-//line sliding/sliding.gw:1195
+//line sliding/sliding.gw:1194
 				for j = 0; j <= bcount; j++ {
 					out[j], in[j] = -1, -1
 				}
@@ -1009,14 +1009,14 @@ restart:
 					}
 				}
 
-//line sliding/sliding.gw:1422
+//line sliding/sliding.gw:1421
 				ideals(colsp)
 				if found {
 					goto hurray
 				}
 				head[0] = lr + 1
 
-//line sliding/sliding.gw:1178
+//line sliding/sliding.gw:1177
 				for j = 0; j <= bcount; j++ {
 					out[j], in[j] = -1, -1
 				}
@@ -1030,19 +1030,19 @@ restart:
 					}
 				}
 
-//line sliding/sliding.gw:1428
+//line sliding/sliding.gw:1427
 				ideals(1)
 				if found {
 					goto hurray
 				}
 
-//line sliding/sliding.gw:996
+//line sliding/sliding.gw:995
 			}
 
-//line sliding/sliding.gw:926
+//line sliding/sliding.gw:925
 		}
 
-//line sliding/sliding.gw:869
+//line sliding/sliding.gw:868
 		if configs == oldconfigs {
 			exit(0) // 답이 없다
 		}
@@ -1053,10 +1053,10 @@ restart:
 	fmt.Fprintf(stdout, "아직 답을 못 찾았다(maxmoves=%d)!\n", maxmoves)
 	exit(0)
 
-//line sliding/sliding.gw:131
+//line sliding/sliding.gw:130
 hurray:
 
-//line sliding/sliding.gw:932
+//line sliding/sliding.gw:931
 	if d == 0 {
 		fmt.Fprintf(stdout, "\n농담이겠지. 그 퍼즐은 한 수도 두지 않고 이미 풀려 있다!\n")
 		exit(0)
@@ -1066,7 +1066,7 @@ hurray:
 		exit(0)
 	}
 
-//line sliding/sliding.gw:947
+//line sliding/sliding.gw:946
 	if curpos > memsize {
 		maxpos = curpos - memsize
 	} else {
@@ -1087,7 +1087,7 @@ hurray:
 		source -= uint64(pos[k+1])
 	}
 
-//line sliding/sliding.gw:971
+//line sliding/sliding.gw:970
 	fmt.Fprintf(stdout, "(안타깝게도 수준 %d에 이르는 길을 잊어버렸다.\n", d)
 	fmt.Fprintf(stdout, " 그 부분을 다시 짜 맞춰야 하니 조금만 기다려 달라.)\n")
 	for j = 0; j < hashsize; j++ {
@@ -1097,5 +1097,5 @@ hurray:
 	found = false
 	goto restart
 
-//line sliding/sliding.gw:133
+//line sliding/sliding.gw:132
 }

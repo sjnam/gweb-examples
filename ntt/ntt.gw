@@ -9,7 +9,7 @@
 
 \def\title{NTT: 정수 위의 고속 푸리에 변환}
 
-% 그림 설명. \centerline과 달리 길면 여러 줄로 접힌다.
+% 그림 설명을 9포인트로 줄인다. ../types.gw의 \figcap을 덮어쓴다.
 \def\figcap#1{\smallskip{{\ninepoint\narrower\noindent #1}\par}\medskip}
 
 @** FFT.

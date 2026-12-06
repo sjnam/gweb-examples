@@ -1,6 +1,5 @@
 \input kotexgweb
 @i ../types.gw
-\datethis
 
 \def\title{파이프 오르간의 소리}
 

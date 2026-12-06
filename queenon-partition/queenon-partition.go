@@ -1,4 +1,4 @@
-//line queenon-partition/queenon-partition.gw:167
+//line queenon-partition/queenon-partition.gw:163
 package main
 
 import (
@@ -8,21 +8,21 @@ import (
 	"strconv"
 )
 
-//line queenon-partition/queenon-partition.gw:208
+//line queenon-partition/queenon-partition.gw:204
 const (
 	maxN = 16
 	maxn = 512
 
-//line queenon-partition/queenon-partition.gw:211
+//line queenon-partition/queenon-partition.gw:207
 )
 
-//line queenon-partition/queenon-partition.gw:371
+//line queenon-partition/queenon-partition.gw:367
 const mpUnits = `numeric h,u; u=1cm; n*h=N*u;
 primarydef x!y = (x*u,y*u) enddef;
 
 `
 
-//line queenon-partition/queenon-partition.gw:381
+//line queenon-partition/queenon-partition.gw:377
 const mpColors = `string ch;
 picture pic[];
 pic[ASCII "W"]=nullpicture;
@@ -37,7 +37,7 @@ currentpicture:=nullpicture;
 
 `
 
-//line queenon-partition/queenon-partition.gw:399
+//line queenon-partition/queenon-partition.gw:395
 const mpRowDef = `newinternal ny;
 def row expr s =
   ny:=ny+1;
@@ -51,7 +51,7 @@ beginfig(0)
 ny:=-1;
 `
 
-//line queenon-partition/queenon-partition.gw:430
+//line queenon-partition/queenon-partition.gw:426
 const mpTail = `for i=0 upto n: draw (0,i*h)--(n*h,i*h); draw (i*h,0)--(i*h,n*h); endfor
 for i=0 upto N-1:
   draw 0!i--(N-i)!N;
@@ -63,29 +63,29 @@ endfig;
 bye.
 `
 
-//line queenon-partition/queenon-partition.gw:193
+//line queenon-partition/queenon-partition.gw:189
 var out = bufio.NewWriter(os.Stdout)
 
-//line queenon-partition/queenon-partition.gw:214
+//line queenon-partition/queenon-partition.gw:210
 var (
 	N, n    int // 명령줄 인자
 	nn, Nnn int // $n+n$과 $N\cdot nn$
 )
 
-//line queenon-partition/queenon-partition.gw:251
+//line queenon-partition/queenon-partition.gw:247
 var ass [maxn][maxn]int
 
-//line queenon-partition/queenon-partition.gw:323
+//line queenon-partition/queenon-partition.gw:319
 var IJcount [2 * maxN][2 * maxN]int
 
-//line queenon-partition/queenon-partition.gw:198
+//line queenon-partition/queenon-partition.gw:194
 func die(code int, format string, a ...any) {
 	out.Flush()
 	fmt.Fprintf(os.Stderr, format, a...)
 	os.Exit(code)
 }
 
-//line queenon-partition/queenon-partition.gw:258
+//line queenon-partition/queenon-partition.gw:254
 func IJset(x, xd, y, yd, i, j int) {
 	I := (x + x + xd + y + y + yd + nn) / nn
 	J := (Nnn + y + y + yd - x - x - xd + nn) / nn
@@ -95,12 +95,12 @@ func IJset(x, xd, y, yd, i, j int) {
 	}
 }
 
-//line queenon-partition/queenon-partition.gw:289
+//line queenon-partition/queenon-partition.gw:285
 func Ipart(a int) int { return a>>16 + 1 }
 
 func Jpart(a int) int { return -a & 0xffff }
 
-//line queenon-partition/queenon-partition.gw:296
+//line queenon-partition/queenon-partition.gw:292
 func encode(t int) byte {
 	switch {
 	case t < 10:
@@ -113,10 +113,10 @@ func encode(t int) byte {
 	return '?'
 }
 
-//line queenon-partition/queenon-partition.gw:180
+//line queenon-partition/queenon-partition.gw:176
 func main() {
 
-//line queenon-partition/queenon-partition.gw:223
+//line queenon-partition/queenon-partition.gw:219
 	bad := len(os.Args) != 3
 	if !bad {
 		var e1, e2 error
@@ -139,9 +139,9 @@ func main() {
 	nn = n + n
 	Nnn = N * nn
 
-//line queenon-partition/queenon-partition.gw:182
+//line queenon-partition/queenon-partition.gw:178
 
-//line queenon-partition/queenon-partition.gw:270
+//line queenon-partition/queenon-partition.gw:266
 	for i := range n {
 		for j := range n {
 			ass[i][j] = N << 17 // $\infty$
@@ -157,9 +157,9 @@ func main() {
 		}
 	}
 
-//line queenon-partition/queenon-partition.gw:183
+//line queenon-partition/queenon-partition.gw:179
 
-//line queenon-partition/queenon-partition.gw:312
+//line queenon-partition/queenon-partition.gw:308
 	for j := n - 1; j >= 0; j-- {
 		for i := range n {
 			fmt.Fprintf(out, " %c%c",
@@ -168,9 +168,9 @@ func main() {
 		fmt.Fprintln(out)
 	}
 
-//line queenon-partition/queenon-partition.gw:184
+//line queenon-partition/queenon-partition.gw:180
 
-//line queenon-partition/queenon-partition.gw:326
+//line queenon-partition/queenon-partition.gw:322
 	for i := range n {
 		for j := range n {
 			k := ass[i][j]
@@ -184,9 +184,9 @@ func main() {
 		fmt.Fprintln(out)
 	}
 
-//line queenon-partition/queenon-partition.gw:185
+//line queenon-partition/queenon-partition.gw:181
 
-//line queenon-partition/queenon-partition.gw:344
+//line queenon-partition/queenon-partition.gw:340
 	name := fmt.Sprintf("/tmp/queenon-partition-%d-%d.mp", N, n)
 	f, err := os.Create(name)
 	if err != nil {
@@ -199,7 +199,7 @@ func main() {
 	mp.WriteString(mpColors)
 	mp.WriteString(mpRowDef)
 
-//line queenon-partition/queenon-partition.gw:417
+//line queenon-partition/queenon-partition.gw:413
 	for j := n - 1; j >= 0; j-- {
 		mp.WriteString("row \"")
 		for i := range n {
@@ -209,13 +209,13 @@ func main() {
 		mp.WriteString("\"\n")
 	}
 
-//line queenon-partition/queenon-partition.gw:356
+//line queenon-partition/queenon-partition.gw:352
 	mp.WriteString(mpTail)
 	if mp.Flush() != nil || f.Close() != nil {
 		die(5, "쓰다가 탈이 난 파일이 있다: `%s'!\n", name)
 	}
 	fmt.Fprintf(os.Stderr, "좋다, %s 파일 `%s'를 썼다.\n", "METAPOST", name)
 
-//line queenon-partition/queenon-partition.gw:186
+//line queenon-partition/queenon-partition.gw:182
 	out.Flush()
 }

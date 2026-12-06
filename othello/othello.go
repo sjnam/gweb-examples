@@ -1,4 +1,4 @@
-//line othello/othello.gw:101
+//line othello/othello.gw:100
 package main
 
 import (
@@ -8,14 +8,14 @@ import (
 	"os"
 )
 
-//line othello/othello.gw:126
+//line othello/othello.gw:125
 const (
 	m = 8 // 행의 수
 	n = 8 // 열의 수
 	p = 2 // 경기자의 수
 )
 
-//line othello/othello.gw:136
+//line othello/othello.gw:135
 var (
 	board  [m + 2][n + 2]int // 지금 판의 칸들
 	move   int               // 지금 몇 번째 수인가
@@ -26,10 +26,10 @@ var (
 	in     = bufio.NewReader(os.Stdin)
 	out    = bufio.NewWriter(os.Stdout)
 
-//line othello/othello.gw:145
+//line othello/othello.gw:144
 )
 
-//line othello/othello.gw:253
+//line othello/othello.gw:252
 func islegal(i, j, c int) bool {
 	if board[i][j] >= 0 {
 		return false // 이미 찼다
@@ -39,7 +39,7 @@ func islegal(i, j, c int) bool {
 	}
 	for k := 0; k < 8; k++ {
 
-//line othello/othello.gw:272
+//line othello/othello.gw:271
 		for ii, jj, l := i+deli[k], j+delj[k], 0; board[ii][jj] >= 0; ii, jj, l = ii+deli[k], jj+delj[k], l+1 {
 			if board[ii][jj] == c {
 				if l > 0 {
@@ -49,12 +49,12 @@ func islegal(i, j, c int) bool {
 			}
 		}
 
-//line othello/othello.gw:262
+//line othello/othello.gw:261
 	}
 	return false
 }
 
-//line othello/othello.gw:317
+//line othello/othello.gw:316
 func printBoard() {
 	for k := 0; k < p; k++ {
 		total[k] = 0
@@ -77,24 +77,24 @@ func printBoard() {
 	}
 }
 
-//line othello/othello.gw:114
+//line othello/othello.gw:113
 func main() {
 	var i, j, k, ii, jj, pass, player int
 
-//line othello/othello.gw:150
+//line othello/othello.gw:149
 	for i = 0; i <= m+1; i++ {
 		for j = 0; j <= n+1; j++ {
 			board[i][j] = -1
 		}
 	}
 
-//line othello/othello.gw:117
+//line othello/othello.gw:116
 
-//line othello/othello.gw:167
+//line othello/othello.gw:166
 	for move, player = 1-p*p, 0; ; move, player = move+1, (player+1)%p {
 		for pass = 0; pass < p; pass++ {
 
-//line othello/othello.gw:185
+//line othello/othello.gw:184
 			for i = 1; i <= m; i++ {
 				for j = 1; j <= n; j++ {
 					if islegal(i, j, player) {
@@ -103,7 +103,7 @@ func main() {
 				}
 			}
 
-//line othello/othello.gw:170
+//line othello/othello.gw:169
 			fmt.Fprintf(out, "(player %c cannot move)\n", '0'+player)
 			player = (player + 1) % p
 		}
@@ -112,7 +112,7 @@ func main() {
 		fmt.Fprintf(out, "Move %d, player %c: ", move, '0'+player)
 		out.Flush() // 사용자가 물음을 꼭 보게 한다
 
-//line othello/othello.gw:222
+//line othello/othello.gw:221
 		k = 0
 		for k < len(buffer)-1 {
 			c, err := in.ReadByte()
@@ -136,7 +136,7 @@ func main() {
 		}
 		buffer[k] = 0
 
-//line othello/othello.gw:203
+//line othello/othello.gw:202
 		j, i = int(buffer[0])-'a'+1, int(buffer[1])-'0'
 		if i < 1 || i > m || j < 1 || j > n {
 			fmt.Fprintf(os.Stderr, "Cell `%c%c' doesn't exist!\n", buffer[0], buffer[1])
@@ -150,38 +150,38 @@ func main() {
 			goto nextmove
 		}
 
-//line othello/othello.gw:178
+//line othello/othello.gw:177
 
-//line othello/othello.gw:287
+//line othello/othello.gw:286
 		board[i][j] = player
 		if move > 0 {
 			for k = 0; k < 8; k++ {
 
-//line othello/othello.gw:299
+//line othello/othello.gw:298
 				for ii, jj = i+deli[k], j+delj[k]; board[ii][jj] >= 0; ii, jj = ii+deli[k], jj+delj[k] {
 					if board[ii][jj] == player {
 
-//line othello/othello.gw:307
+//line othello/othello.gw:306
 						for ii, jj = ii-deli[k], jj-delj[k]; ii != i || jj != j; ii, jj = ii-deli[k], jj-delj[k] {
 							board[ii][jj] = player
 						}
 
-//line othello/othello.gw:302
+//line othello/othello.gw:301
 						break
 					}
 				}
 
-//line othello/othello.gw:291
+//line othello/othello.gw:290
 			}
 		}
 
-//line othello/othello.gw:179
+//line othello/othello.gw:178
 		if buffer[2] == '!' {
 			printBoard()
 		}
 	}
 
-//line othello/othello.gw:118
+//line othello/othello.gw:117
 	printBoard()
 	out.Flush()
 }

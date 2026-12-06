@@ -1,4 +1,4 @@
-//line commafree-eastman/commafree-eastman.gw:60
+//line commafree-eastman/commafree-eastman.gw:56
 package main
 
 import (
@@ -7,19 +7,19 @@ import (
 	"strconv"
 )
 
-//line commafree-eastman/commafree-eastman.gw:79
+//line commafree-eastman/commafree-eastman.gw:75
 const maxn = 105 // 열의 길이 $n$은 많아야 이만큼
 
-//line commafree-eastman/commafree-eastman.gw:86
+//line commafree-eastman/commafree-eastman.gw:82
 var (
 	x  [3 * maxn]int
 	b  [3 * maxn]int
 	bb [maxn]int
 
-//line commafree-eastman/commafree-eastman.gw:90
+//line commafree-eastman/commafree-eastman.gw:86
 )
 
-//line commafree-eastman/commafree-eastman.gw:218
+//line commafree-eastman/commafree-eastman.gw:214
 func compare(i int) bool {
 	if b[i]-b[i-1] == b[i+1]-b[i] {
 		for j := 0; b[i]+j < b[i+1]; j++ {
@@ -33,11 +33,11 @@ func compare(i int) bool {
 	return b[i]-b[i-1] > b[i+1]-b[i]
 }
 
-//line commafree-eastman/commafree-eastman.gw:72
+//line commafree-eastman/commafree-eastman.gw:68
 func main() {
 	var i, j, k, n, p, q, t, tt int
 
-//line commafree-eastman/commafree-eastman.gw:96
+//line commafree-eastman/commafree-eastman.gw:92
 	if len(os.Args) < 4 {
 		fmt.Fprintf(os.Stderr, "쓰는 법: %s x1 x2 ... xn\n", os.Args[0])
 		os.Exit(1)
@@ -61,9 +61,9 @@ func main() {
 		x[j-1] = v
 	}
 
-//line commafree-eastman/commafree-eastman.gw:75
+//line commafree-eastman/commafree-eastman.gw:71
 
-//line commafree-eastman/commafree-eastman.gw:206
+//line commafree-eastman/commafree-eastman.gw:202
 	for j = n; j < 3*n; j++ {
 		x[j] = x[j-n]
 	}
@@ -72,13 +72,13 @@ func main() {
 	}
 	t = n
 
-//line commafree-eastman/commafree-eastman.gw:201
+//line commafree-eastman/commafree-eastman.gw:197
 	for p, t = 1, n; t > 1; t, p = tt, p+1 {
 
-//line commafree-eastman/commafree-eastman.gw:235
+//line commafree-eastman/commafree-eastman.gw:231
 		tt = 0
 
-//line commafree-eastman/commafree-eastman.gw:253
+//line commafree-eastman/commafree-eastman.gw:249
 		for i = 1; i <= t; i++ {
 			if compare(i) {
 				break
@@ -92,7 +92,7 @@ func main() {
 			i++ // 첫 분지로 나아간다
 		}
 
-//line commafree-eastman/commafree-eastman.gw:237
+//line commafree-eastman/commafree-eastman.gw:233
 		for ; i <= t; i = j {
 			for q = i + 1; !compare(q + 1); q++ { // 산맥을 오른다
 			}
@@ -100,7 +100,7 @@ func main() {
 			}
 			if (j-i)&1 != 0 {
 
-//line commafree-eastman/commafree-eastman.gw:272
+//line commafree-eastman/commafree-eastman.gw:268
 				if (q-i)&1 != 0 {
 					q++
 				}
@@ -116,11 +116,11 @@ func main() {
 					bb[0] = b[q-t]
 				}
 
-//line commafree-eastman/commafree-eastman.gw:244
+//line commafree-eastman/commafree-eastman.gw:240
 			}
 		}
 
-//line commafree-eastman/commafree-eastman.gw:292
+//line commafree-eastman/commafree-eastman.gw:288
 		fmt.Printf("%d판이 남긴 경계점:", p)
 		for k = 0; k < tt; k++ {
 			b[k] = bb[k]
@@ -131,8 +131,8 @@ func main() {
 			b[k] = b[k-tt] + n
 		}
 
-//line commafree-eastman/commafree-eastman.gw:203
+//line commafree-eastman/commafree-eastman.gw:199
 	}
 
-//line commafree-eastman/commafree-eastman.gw:76
+//line commafree-eastman/commafree-eastman.gw:72
 }

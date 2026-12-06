@@ -1,12 +1,8 @@
 \input kotexgweb
 \input luamplib.sty
 @i ../types.gw
-\datethis
 
 \def\title{길이 4의 콤마 없는 부호}
-
-% 그림 설명. \centerline과 달리 길면 여러 줄로 접힌다.
-\def\figcap#1{\smallskip{\narrower\noindent #1\par}\medskip}
 
 @* 들어가며.
 이 프로그램은 되짚어 찾기(백트래킹)의 꽤 묵직한 보기다. 커누스는 기본 생각을

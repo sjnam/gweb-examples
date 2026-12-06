@@ -1,4 +1,4 @@
-//line prime-sieve/prime-sieve.gw:69
+//line prime-sieve/prime-sieve.gw:66
 package main
 
 import (
@@ -10,14 +10,14 @@ import (
 	"os"
 )
 
-//line prime-sieve/prime-sieve.gw:97
+//line prime-sieve/prime-sieve.gw:94
 const (
 	del  = 100000000  // 구간 크기 $\delta$, $128$의 배수
 	kmax = 10000      // $p_{kmax}^2>s_t$인 첨자
 	ones = ^uint64(0) // 모두 1인 낱말, 원본의 |-1|
 )
 
-//line prime-sieve/prime-sieve.gw:104
+//line prime-sieve/prime-sieve.gw:101
 var (
 	infile    *os.File
 	outfile   *bufio.Writer
@@ -34,12 +34,12 @@ var (
 	out       = bufio.NewWriter(os.Stdout) // 표준 출력의 버퍼
 )
 
-//line prime-sieve/prime-sieve.gw:83
+//line prime-sieve/prime-sieve.gw:80
 func main() {
 	var j, k, d, ii, kk int
 	var x, y, z, s, ss uint64
 
-//line prime-sieve/prime-sieve.gw:127
+//line prime-sieve/prime-sieve.gw:124
 	{
 		ok := len(os.Args) == 5
 		if ok {
@@ -55,7 +55,7 @@ func main() {
 		}
 	}
 
-//line prime-sieve/prime-sieve.gw:148
+//line prime-sieve/prime-sieve.gw:145
 	{
 		var err error
 		if infile, err = os.Open(os.Args[3]); err != nil {
@@ -70,10 +70,10 @@ func main() {
 		outfile = bufio.NewWriter(f)
 	}
 
-//line prime-sieve/prime-sieve.gw:142
+//line prime-sieve/prime-sieve.gw:139
 	st = s0 + uint64(tt)*del
 
-//line prime-sieve/prime-sieve.gw:168
+//line prime-sieve/prime-sieve.gw:165
 	if del%128 != 0 {
 		fmt.Fprintf(os.Stderr, "Oops: The sieve size %d isn't a multiple of 128!\n", del)
 		os.Exit(-4)
@@ -87,7 +87,7 @@ func main() {
 		os.Exit(-6)
 	}
 
-//line prime-sieve/prime-sieve.gw:185
+//line prime-sieve/prime-sieve.gw:182
 	for k = 0; ; k++ {
 		if k >= kmax {
 			fmt.Fprintf(os.Stderr, "Oops: Please recompile me with kmax>%d!\n", kmax)
@@ -117,12 +117,12 @@ func main() {
 	}
 	fmt.Fprintf(out, "%d primes successfully loaded from %s\n", k, os.Args[3])
 
-//line prime-sieve/prime-sieve.gw:145
+//line prime-sieve/prime-sieve.gw:142
 	fmt.Fprintf(out, "Sieving between s[0]=%d and s[t]=%d:\n", s0, st)
 
-//line prime-sieve/prime-sieve.gw:87
+//line prime-sieve/prime-sieve.gw:84
 
-//line prime-sieve/prime-sieve.gw:229
+//line prime-sieve/prime-sieve.gw:226
 	for k = 1; uint64(prime[k])*uint64(prime[k]) < s0; k++ {
 		j = int(s0 % uint64(prime[k]))
 		if j&1 != 0 {
@@ -133,7 +133,7 @@ func main() {
 	}
 	kk = k
 
-//line prime-sieve/prime-sieve.gw:245
+//line prime-sieve/prime-sieve.gw:242
 	for k = 1; prime[k] < 32 && k < kk; k++ {
 		for x, y = 0, 1<<start[k]; x != y; x, y = y, y|y<<prime[k] {
 		}
@@ -141,18 +141,18 @@ func main() {
 	}
 	d = k // |d|는 아주 작지 않은 가장 작은 소수의 첨자
 
-//line prime-sieve/prime-sieve.gw:254
+//line prime-sieve/prime-sieve.gw:251
 	ss = s0                 // 다음 구간의 바탕 주소
 	sieve[1+del/128] = ones // 파수꾼을 둔다
 
-//line prime-sieve/prime-sieve.gw:88
+//line prime-sieve/prime-sieve.gw:85
 	for ii = 0; ii < tt; ii++ {
 
-//line prime-sieve/prime-sieve.gw:258
+//line prime-sieve/prime-sieve.gw:255
 		s, ss = ss, ss+del // $s=s_i$, $|ss|=s_{i+1}$
 		fmt.Fprintf(out, "Beginning segment %d\n", s)
 
-//line prime-sieve/prime-sieve.gw:266
+//line prime-sieve/prime-sieve.gw:263
 		for j = 0; j < del/128; j++ {
 			z = 0
 			for k = 1; k < d; k++ {
@@ -162,7 +162,7 @@ func main() {
 			sieve[j] = z
 		}
 
-//line prime-sieve/prime-sieve.gw:283
+//line prime-sieve/prime-sieve.gw:280
 		for k = d; k < kk; k++ {
 			for j = start[k]; j < del/2; j += int(prime[k]) {
 				sieve[j>>6] |= 1 << (j & 0x3f)
@@ -170,7 +170,7 @@ func main() {
 			start[k] = j - del/2
 		}
 
-//line prime-sieve/prime-sieve.gw:294
+//line prime-sieve/prime-sieve.gw:291
 		for uint64(prime[k])*uint64(prime[k]) < ss {
 			for j = int((uint64(prime[k])*uint64(prime[k]) - s - 1) >> 1); j < del/2; j += int(prime[k]) {
 				sieve[j>>6] |= 1 << (j & 0x3f)
@@ -180,10 +180,10 @@ func main() {
 		}
 		kk = k
 
-//line prime-sieve/prime-sieve.gw:345
+//line prime-sieve/prime-sieve.gw:342
 		j = 0
 
-//line prime-sieve/prime-sieve.gw:373
+//line prime-sieve/prime-sieve.gw:370
 		if lastprime <= s-128 || sieve[j] == ones {
 			for ; sieve[j] == ones; j++ {
 			}
@@ -193,20 +193,20 @@ func main() {
 			x = s + uint64(j<<7) + 2*uint64(bits.TrailingZeros64(^sieve[j])) + 1 // 이 구간의 첫 소수
 			if lastprime != 0 {
 
-//line prime-sieve/prime-sieve.gw:412
+//line prime-sieve/prime-sieve.gw:409
 				if x-lastprime >= uint64(bestgap) {
 					bestgap = int(x - lastprime)
 					fmt.Fprintf(outfile, "%d is followed by a gap of length %d\n", lastprime, bestgap)
 				}
 
-//line prime-sieve/prime-sieve.gw:382
+//line prime-sieve/prime-sieve.gw:379
 			} else {
 				k = int(x - s0)
 				fmt.Fprintf(outfile, "The first prime is %d = s[0]+%d\n", x, k)
 			}
 		}
 
-//line prime-sieve/prime-sieve.gw:347
+//line prime-sieve/prime-sieve.gw:344
 		for { // 여기서 |j<del/128|이고 |sieve[j]!=-1|이다
 			for j++; sieve[j] != ones; j++ {
 			}
@@ -218,41 +218,41 @@ func main() {
 					break
 				}
 
-//line prime-sieve/prime-sieve.gw:395
+//line prime-sieve/prime-sieve.gw:392
 				if (j-k)<<7+126 >= bestgap {
 					x = s + uint64(j<<7) + 2*uint64(bits.TrailingZeros64(^sieve[j])) + 1 // 간격 뒤의 첫 소수
 
-//line prime-sieve/prime-sieve.gw:409
+//line prime-sieve/prime-sieve.gw:406
 					lastprime = s + uint64(k<<7) + 2*uint64(bits.Len64(^sieve[k])-1) + 1
 
-//line prime-sieve/prime-sieve.gw:398
+//line prime-sieve/prime-sieve.gw:395
 
-//line prime-sieve/prime-sieve.gw:412
+//line prime-sieve/prime-sieve.gw:409
 					if x-lastprime >= uint64(bestgap) {
 						bestgap = int(x - lastprime)
 						fmt.Fprintf(outfile, "%d is followed by a gap of length %d\n", lastprime, bestgap)
 					}
 
-//line prime-sieve/prime-sieve.gw:399
+//line prime-sieve/prime-sieve.gw:396
 				}
 
-//line prime-sieve/prime-sieve.gw:358
+//line prime-sieve/prime-sieve.gw:355
 			} else { // |j=1+del/128|이고 |sieve[del/128-1]!=-1|이다
 				k = del/128 - 1
 				break
 			}
 		}
 
-//line prime-sieve/prime-sieve.gw:409
+//line prime-sieve/prime-sieve.gw:406
 		lastprime = s + uint64(k<<7) + 2*uint64(bits.Len64(^sieve[k])-1) + 1
 
-//line prime-sieve/prime-sieve.gw:364
+//line prime-sieve/prime-sieve.gw:361
 	donewithseg:
 
-//line prime-sieve/prime-sieve.gw:90
+//line prime-sieve/prime-sieve.gw:87
 	}
 
-//line prime-sieve/prime-sieve.gw:418
+//line prime-sieve/prime-sieve.gw:415
 	if lastprime != 0 {
 		k = int(st - lastprime)
 		fmt.Fprintf(outfile, "The final prime is %d = s[t]-%d.\n", lastprime, k)
@@ -260,7 +260,7 @@ func main() {
 		fmt.Fprintf(outfile, "No prime numbers exist between s[0] and s[t].\n")
 	}
 
-//line prime-sieve/prime-sieve.gw:92
+//line prime-sieve/prime-sieve.gw:89
 	outfile.Flush()
 	out.Flush()
 }

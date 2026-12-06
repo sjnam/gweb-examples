@@ -1,4 +1,4 @@
-//line boj1067/boj1067.gw:75
+//line boj1067/boj1067.gw:69
 package main
 
 import (
@@ -9,15 +9,15 @@ import (
 )
 
 const (
-	mod   = 998244353 // $998244353 = 119\cdot2^{23}+1$, 소수
+	mod   = 998244353 // $119\cdot2^{23}+1$, 소수
 	proot = 3         // |mod|의 원시근
 )
 
-//line boj1067/boj1067.gw:100
+//line boj1067/boj1067.gw:93
 func maxShift(x, y []int) int {
 	N := len(x)
 
-//line boj1067/boj1067.gw:197
+//line boj1067/boj1067.gw:190
 	n := 1
 	for n < 2*N {
 		n <<= 1
@@ -36,9 +36,9 @@ func maxShift(x, y []int) int {
 	}
 	ntt(c, true)
 
-//line boj1067/boj1067.gw:103
+//line boj1067/boj1067.gw:96
 
-//line boj1067/boj1067.gw:229
+//line boj1067/boj1067.gw:221
 	best := 0
 	for k := 0; k < N; k++ {
 		if s := c[k] + c[k+N]; s > best {
@@ -46,11 +46,11 @@ func maxShift(x, y []int) int {
 		}
 	}
 
-//line boj1067/boj1067.gw:104
+//line boj1067/boj1067.gw:97
 	return best
 }
 
-//line boj1067/boj1067.gw:244
+//line boj1067/boj1067.gw:236
 func power(b, e int) int {
 	r := 1
 	b %= mod
@@ -63,11 +63,11 @@ func power(b, e int) int {
 	return r
 }
 
-//line boj1067/boj1067.gw:260
+//line boj1067/boj1067.gw:252
 func ntt(a []int, invert bool) {
 	n := len(a)
 
-//line boj1067/boj1067.gw:270
+//line boj1067/boj1067.gw:262
 	for i, j := 1, 0; i < n; i++ {
 		bit := n >> 1
 		for ; j&bit != 0; bit >>= 1 {
@@ -79,9 +79,9 @@ func ntt(a []int, invert bool) {
 		}
 	}
 
-//line boj1067/boj1067.gw:263
+//line boj1067/boj1067.gw:255
 
-//line boj1067/boj1067.gw:285
+//line boj1067/boj1067.gw:277
 	for length := 2; length <= n; length <<= 1 {
 		w := power(proot, (mod-1)/length)
 		if invert {
@@ -99,9 +99,9 @@ func ntt(a []int, invert bool) {
 		}
 	}
 
-//line boj1067/boj1067.gw:264
+//line boj1067/boj1067.gw:256
 
-//line boj1067/boj1067.gw:305
+//line boj1067/boj1067.gw:297
 	if invert {
 		ninv := power(n, mod-2)
 		for i := range a {
@@ -109,19 +109,19 @@ func ntt(a []int, invert bool) {
 		}
 	}
 
-//line boj1067/boj1067.gw:265
+//line boj1067/boj1067.gw:257
 }
 
-//line boj1067/boj1067.gw:91
+//line boj1067/boj1067.gw:85
 func main() {
 
-//line boj1067/boj1067.gw:316
+//line boj1067/boj1067.gw:308
 	sc := bufio.NewScanner(os.Stdin)
 	sc.Buffer(make([]byte, 1<<20), 1<<20)
 	sc.Split(bufio.ScanWords)
 	readInt := func() int {
 
-//line boj1067/boj1067.gw:343
+//line boj1067/boj1067.gw:335
 		if !sc.Scan() {
 			if err := sc.Err(); err != nil {
 				fmt.Fprintf(os.Stderr, "입력을 읽다가 탈이 났다: %v\n", err)
@@ -136,7 +136,7 @@ func main() {
 			os.Exit(1)
 		}
 
-//line boj1067/boj1067.gw:321
+//line boj1067/boj1067.gw:313
 		return v
 	}
 
@@ -154,6 +154,6 @@ func main() {
 		y[i] = readInt()
 	}
 
-//line boj1067/boj1067.gw:93
+//line boj1067/boj1067.gw:87
 	fmt.Println(maxShift(x, y))
 }

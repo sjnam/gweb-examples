@@ -1,3 +1,9 @@
+% 그림 설명. \centerline과 달리 길면 여러 줄로 접힌다.
+\def\figcap#1{\smallskip{\narrower\noindent #1\par}\medskip}
+
+% 범위를 나타내는 두 점. $1\dts n$처럼 쓴다.
+\def\dts{\mathinner{\ldotp\ldotp}}
+
 % constants
 @d ScanWords
 @d MinInt64

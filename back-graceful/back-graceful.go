@@ -1,4 +1,4 @@
-//line back-graceful/back-graceful.gw:49
+//line back-graceful/back-graceful.gw:48
 package main
 
 import (
@@ -16,7 +16,7 @@ const (
 	maxm = 63 // 변은 많아야 이만큼
 )
 
-//line back-graceful/back-graceful.gw:158
+//line back-graceful/back-graceful.gw:157
 const vbose = false // 일하는 모습을 보려면 참으로 둔다
 
 var (
@@ -26,7 +26,7 @@ var (
 	prespecptr    int        // 몇 개를 미리 주었나?
 )
 
-//line back-graceful/back-graceful.gw:203
+//line back-graceful/back-graceful.gw:202
 var (
 	deg       [maxn]int       // |v|의 이웃은 몇인가?
 	edges     [maxn][maxm]int // 그 이웃들
@@ -38,7 +38,7 @@ var (
 	ilist     [maxn]int       // 그 순열의 역
 )
 
-//line back-graceful/back-graceful.gw:543
+//line back-graceful/back-graceful.gw:542
 var (
 	count  int64                  // 지금까지 찾은 해의 수
 	nodes  int64                  // 지금까지 탐색 나무의 노드 수
@@ -48,13 +48,13 @@ var (
 	moves  [maxn]int              // 디버깅과 자세한 추적에만 쓴다
 )
 
-//line back-graceful/back-graceful.gw:152
+//line back-graceful/back-graceful.gw:151
 func readLabel(s string) bool {
 	_, err := fmt.Sscanf(s, "%d", &label)
 	return err == nil
 }
 
-//line back-graceful/back-graceful.gw:462
+//line back-graceful/back-graceful.gw:461
 func abs(x int) int {
 	if x < 0 {
 		return -x
@@ -62,14 +62,14 @@ func abs(x int) int {
 	return x
 }
 
-//line back-graceful/back-graceful.gw:69
+//line back-graceful/back-graceful.gw:68
 func main() {
 	var i, j, k, l, m, n, p, q, r, t, vv, ll, carry int
 	var forced bool
 	var ebits, rebits, vbits, del, bad uint64
 	var g *gbgraph.Graph
 
-//line back-graceful/back-graceful.gw:80
+//line back-graceful/back-graceful.gw:79
 	if len(os.Args) < 2 {
 		fmt.Fprintf(os.Stderr, "사용법: %s foo.gb [VERTEX=label...]\n", os.Args[0])
 		os.Exit(-1)
@@ -90,7 +90,7 @@ func main() {
 	}
 	for k = 2; k < len(os.Args); k++ {
 
-//line back-graceful/back-graceful.gw:112
+//line back-graceful/back-graceful.gw:111
 		arg := os.Args[k]
 		i = -1
 		if len(arg) > 1 {
@@ -116,7 +116,7 @@ func main() {
 			os.Exit(-6)
 		}
 
-//line back-graceful/back-graceful.gw:141
+//line back-graceful/back-graceful.gw:140
 		for p = 0; p < prespecptr; p++ {
 			if prespec[p]&0xff == label {
 				fmt.Fprintf(os.Stderr, "이름표 %d는 이미 정해졌다!\n", label)
@@ -124,29 +124,29 @@ func main() {
 			}
 		}
 
-//line back-graceful/back-graceful.gw:137
+//line back-graceful/back-graceful.gw:136
 		verttoprespec[j] = true
 		prespec[prespecptr] = j<<8 + label
 		prespecptr++
 
-//line back-graceful/back-graceful.gw:100
+//line back-graceful/back-graceful.gw:99
 	}
 	fmt.Fprintf(os.Stderr,
 		"좋다, 꼭짓점 %d개, 변 %d개, 미리 준 이름표 %d개인 그래프를 받았다.\n",
 		n, m, prespecptr)
 
-//line back-graceful/back-graceful.gw:75
+//line back-graceful/back-graceful.gw:74
 
-//line back-graceful/back-graceful.gw:217
+//line back-graceful/back-graceful.gw:216
 	for k = 0; k < n; k++ {
 		verttolab[k] = -1
 		vlist[k] = k
 		ilist[k] = k
-//line back-graceful/back-graceful.gw:219
+//line back-graceful/back-graceful.gw:218
 		for a := g.Vertices[k].Arcs; a != nil; a = a.Next {
 			edges[k][deg[k]] = int(g.Index(a.Tip))
 			deg[k]++
-//line back-graceful/back-graceful.gw:221
+//line back-graceful/back-graceful.gw:220
 		}
 	}
 	for q = 0; q <= m; q++ {
@@ -157,32 +157,32 @@ func main() {
 	}
 	ebits, rebits, vbits = 0, 0, ^uint64(0)>>(63-m)
 
-//line back-graceful/back-graceful.gw:246
+//line back-graceful/back-graceful.gw:245
 	l, carry, forced = 0, 0, false
 w2:
 	nodes++
 	if l > prespecptr {
 
-//line back-graceful/back-graceful.gw:492
+//line back-graceful/back-graceful.gw:491
 		{
 			var i, j, k, vv, ll int
 			var vvbits uint64
 			for forced, k = false, l; k < n; k++ {
 				vv, vvbits = vlist[k], vbits
 
-//line back-graceful/back-graceful.gw:535
+//line back-graceful/back-graceful.gw:534
 				for i = deg[vv] - 1; i >= 0; i-- {
 					j = edges[vv][i]
 					ll = verttolab[j]
-//line back-graceful/back-graceful.gw:537
+//line back-graceful/back-graceful.gw:536
 					if ll >= 0 { // |j|는 이름표 없는 |vv|의 이름표 있는 이웃이다
 						vvbits &^= ebits<<ll + rebits>>(m-ll)
 					}
 				}
 
-//line back-graceful/back-graceful.gw:498
+//line back-graceful/back-graceful.gw:497
 
-//line back-graceful/back-graceful.gw:514
+//line back-graceful/back-graceful.gw:513
 				i = bits.OnesCount64(vvbits)
 				if i > 1 {
 					continue
@@ -199,7 +199,7 @@ w2:
 				ll = bits.OnesCount64(vvbits - 1)
 				move[l][0], forced = vv<<8+ll, true
 
-//line back-graceful/back-graceful.gw:499
+//line back-graceful/back-graceful.gw:498
 			}
 			if forced {
 				r, moves[l] = 1, 1      // 강제된 이동
@@ -208,31 +208,31 @@ w2:
 			}
 		}
 
-//line back-graceful/back-graceful.gw:251
+//line back-graceful/back-graceful.gw:250
 	}
 	if carry != 0 {
 
-//line back-graceful/back-graceful.gw:344
+//line back-graceful/back-graceful.gw:343
 		q = target[l-1]
 		target[l] = q
-//line back-graceful/back-graceful.gw:345
+//line back-graceful/back-graceful.gw:344
 		for r, i = 0, deg[vv]-1; i >= 0; i-- {
 			t = verttolab[edges[vv][i]]
 			if t < 0 {
 				move[l][r] = edges[vv][i]<<8 + ll + q
 				r++
-//line back-graceful/back-graceful.gw:349
+//line back-graceful/back-graceful.gw:348
 			}
 		}
 
-//line back-graceful/back-graceful.gw:254
+//line back-graceful/back-graceful.gw:253
 	} else if l < prespecptr {
 		r = 1
 		move[l][0] = prespec[l]
-//line back-graceful/back-graceful.gw:256
+//line back-graceful/back-graceful.gw:255
 	} else {
 
-//line back-graceful/back-graceful.gw:314
+//line back-graceful/back-graceful.gw:313
 		if l == prespecptr {
 			q = m
 		} else {
@@ -242,7 +242,7 @@ w2:
 		}
 		if q == 0 {
 
-//line back-graceful/back-graceful.gw:327
+//line back-graceful/back-graceful.gw:326
 			count++
 			for k = 0; k <= m; k++ {
 				if labunlab[k] >= 0 {
@@ -256,13 +256,13 @@ w2:
 			fmt.Printf("#%d\n", count)
 			goto w4
 
-//line back-graceful/back-graceful.gw:323
+//line back-graceful/back-graceful.gw:322
 		}
 		target[l] = q
 
-//line back-graceful/back-graceful.gw:258
+//line back-graceful/back-graceful.gw:257
 
-//line back-graceful/back-graceful.gw:365
+//line back-graceful/back-graceful.gw:364
 		j = 0
 		if l == 2 && prespecptr == 0 {
 			j = 1
@@ -270,64 +270,64 @@ w2:
 		for r, k = 0, j+q; k <= m; j, k = j+1, k+1 {
 			if labunlab[j] > 0 && labunlab[k] < 0 {
 
-//line back-graceful/back-graceful.gw:382
+//line back-graceful/back-graceful.gw:381
 				vv = labtovert[j]
 				for i = deg[vv] - 1; i >= 0; i-- {
 					t = verttolab[edges[vv][i]]
 					if t < 0 {
 						move[l][r] = edges[vv][i]<<8 + k
 						r++
-//line back-graceful/back-graceful.gw:387
+//line back-graceful/back-graceful.gw:386
 					}
 				}
 
-//line back-graceful/back-graceful.gw:372
+//line back-graceful/back-graceful.gw:371
 			} else if labunlab[j] < 0 {
 				if labunlab[k] > 0 {
 
-//line back-graceful/back-graceful.gw:391
+//line back-graceful/back-graceful.gw:390
 					vv = labtovert[k]
 					for i = deg[vv] - 1; i >= 0; i-- {
 						t = verttolab[edges[vv][i]]
 						if t < 0 {
 							move[l][r] = edges[vv][i]<<8 + j
 							r++
-//line back-graceful/back-graceful.gw:396
+//line back-graceful/back-graceful.gw:395
 						}
 					}
 
-//line back-graceful/back-graceful.gw:375
+//line back-graceful/back-graceful.gw:374
 				} else if labunlab[k] < 0 {
 
-//line back-graceful/back-graceful.gw:402
+//line back-graceful/back-graceful.gw:401
 					for i = n - 1; i >= l; i-- {
 						vv = vlist[i]
 						if vertunlab[vv] != 0 {
 							move[l][r] = 1<<16 + vv<<8 + j
 							r++
-//line back-graceful/back-graceful.gw:406
+//line back-graceful/back-graceful.gw:405
 						}
 					}
 
-//line back-graceful/back-graceful.gw:377
+//line back-graceful/back-graceful.gw:376
 				}
 			}
 		}
 
-//line back-graceful/back-graceful.gw:259
+//line back-graceful/back-graceful.gw:258
 	}
 	moves[l] = r
 
-//line back-graceful/back-graceful.gw:271
+//line back-graceful/back-graceful.gw:270
 w3:
 	if r > 0 {
 		r--
 		t = move[l][r]
-//line back-graceful/back-graceful.gw:274
+//line back-graceful/back-graceful.gw:273
 		carry, vv, ll = t>>16, (t>>8)&0xff, t&0xff
 		if vbose {
 
-//line back-graceful/back-graceful.gw:295
+//line back-graceful/back-graceful.gw:294
 			if forced {
 				fmt.Fprintf(os.Stderr, "L%d: %s=%d (강제)\n", l, g.Vertices[vv].Name, ll)
 			} else if l < prespecptr {
@@ -343,26 +343,26 @@ w3:
 					l, g.Vertices[vv].Name, ll, moves[l]-r, moves[l], target[l])
 			}
 
-//line back-graceful/back-graceful.gw:277
+//line back-graceful/back-graceful.gw:276
 		}
 		forced = false
 
-//line back-graceful/back-graceful.gw:419
+//line back-graceful/back-graceful.gw:418
 		for p, i, bad = deg[vv], deg[vv]-1, 0; i >= 0; i-- {
 			j = edges[vv][i]
 			t = verttolab[j]
-//line back-graceful/back-graceful.gw:421
+//line back-graceful/back-graceful.gw:420
 			if t >= 0 {
 				p--
 				labunlab[t]--
 				q = abs(t - ll)
-//line back-graceful/back-graceful.gw:423
+//line back-graceful/back-graceful.gw:422
 				del = 1 << q
 				bad |= ebits & del
-//line back-graceful/back-graceful.gw:424
+//line back-graceful/back-graceful.gw:423
 				ebits += del
 				rebits += 1 << (m - q)
-//line back-graceful/back-graceful.gw:425
+//line back-graceful/back-graceful.gw:424
 			} else {
 				vertunlab[j]--
 			}
@@ -379,10 +379,10 @@ w3:
 		vlist[l], vlist[t], ilist[vv], ilist[p] = vv, p, l, t
 		vbits -= 1 << ll
 
-//line back-graceful/back-graceful.gw:280
+//line back-graceful/back-graceful.gw:279
 		x[l] = r
 		l++
-//line back-graceful/back-graceful.gw:281
+//line back-graceful/back-graceful.gw:280
 		goto w2
 	}
 w4:
@@ -392,37 +392,37 @@ w4:
 	}
 	r = x[l]
 	t = move[l][r]
-//line back-graceful/back-graceful.gw:289
+//line back-graceful/back-graceful.gw:288
 	vv, ll = (t>>8)&0xff, t&0xff
 
-//line back-graceful/back-graceful.gw:445
+//line back-graceful/back-graceful.gw:444
 	vbits += 1 << ll
 	verttolab[vv] = -1
 abort:
 	for i = deg[vv] - 1; i >= 0; i-- {
 		j = edges[vv][i]
 		t = verttolab[j]
-//line back-graceful/back-graceful.gw:450
+//line back-graceful/back-graceful.gw:449
 		if t >= 0 {
 			labunlab[t]++
 			q = abs(t - ll)
-//line back-graceful/back-graceful.gw:452
+//line back-graceful/back-graceful.gw:451
 			ebits -= 1 << q
 			rebits -= 1 << (m - q)
-//line back-graceful/back-graceful.gw:453
+//line back-graceful/back-graceful.gw:452
 		} else {
 			vertunlab[j]++
 		}
 	}
 	labunlab[ll] = -1
 
-//line back-graceful/back-graceful.gw:291
+//line back-graceful/back-graceful.gw:290
 	goto w3
 done:
 
-//line back-graceful/back-graceful.gw:76
+//line back-graceful/back-graceful.gw:75
 
-//line back-graceful/back-graceful.gw:168
+//line back-graceful/back-graceful.gw:167
 	if prespecptr == 0 {
 		fmt.Fprintf(os.Stderr, "표준형 우아한 이름표가 모두 %d개다. 노드 %d개.\n",
 			count, nodes)
@@ -435,5 +435,5 @@ done:
 		fmt.Fprintf(os.Stderr, "). 노드 %d개.\n", nodes)
 	}
 
-//line back-graceful/back-graceful.gw:77
+//line back-graceful/back-graceful.gw:76
 }

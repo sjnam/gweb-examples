@@ -1,4 +1,4 @@
-//line ziptree/ziptree.gw:563
+//line ziptree/ziptree.gw:562
 package ziptree
 
 import (
@@ -13,7 +13,7 @@ import (
 	"unsafe"
 )
 
-//line ziptree/ziptree.gw:588
+//line ziptree/ziptree.gw:587
 func insertRanked(t *zipTree, key, rank int) {
 	if t.Contains(key) {
 		return
@@ -21,7 +21,7 @@ func insertRanked(t *zipTree, key, rank int) {
 	t.root = insert(&node{key: key, rank: rank}, t.root)
 }
 
-//line ziptree/ziptree.gw:599
+//line ziptree/ziptree.gw:598
 func shape(x *node) string {
 	if x == nil {
 		return "."
@@ -29,7 +29,7 @@ func shape(x *node) string {
 	return fmt.Sprintf("%c%d(%s)(%s)", rune(x.key), x.rank, shape(x.left), shape(x.right))
 }
 
-//line ziptree/ziptree.gw:608
+//line ziptree/ziptree.gw:607
 func draw(x *node, depth int, sb *strings.Builder) {
 	if x == nil {
 		return
@@ -39,7 +39,7 @@ func draw(x *node, depth int, sb *strings.Builder) {
 	draw(x.left, depth+1, sb)
 }
 
-//line ziptree/ziptree.gw:620
+//line ziptree/ziptree.gw:619
 func checkInvariants(x *node, lo, hi, prank int, isLeft bool) string {
 	if x == nil {
 		return ""
@@ -56,7 +56,7 @@ func checkInvariants(x *node, lo, hi, prank int, isLeft bool) string {
 	return checkInvariants(x.right, x.key, hi, x.rank, false)
 }
 
-//line ziptree/ziptree.gw:824
+//line ziptree/ziptree.gw:823
 func insertRankedA(t *arenaTree, key int32, rank uint8) {
 	if t.Contains(key) {
 		return
@@ -79,7 +79,7 @@ func (t *prfTree) shape(x *pnode) string {
 	return fmt.Sprintf("%c%d(%s)(%s)", rune(x.key), t.rank(x.key), t.shape(x.left), t.shape(x.right))
 }
 
-//line ziptree/ziptree.gw:720
+//line ziptree/ziptree.gw:719
 func TestFigure1(t *testing.T) {
 	const wantBefore = "F4(D2(.)(.))(S4(H2(G0(.)(.))" +
 		"(M2(L1(J0(.)(.))(.))(.)))(X2(.)(.)))"
@@ -97,7 +97,7 @@ func TestFigure1(t *testing.T) {
 		insertRanked(zt, int(kr.key), kr.rank)
 	}
 
-//line ziptree/ziptree.gw:742
+//line ziptree/ziptree.gw:741
 	var sb strings.Builder
 	draw(zt.root, 0, &sb)
 	t.Logf("K를 넣기 전:\n%s", sb.String())
@@ -105,9 +105,9 @@ func TestFigure1(t *testing.T) {
 		t.Fatalf("그림 1 왼쪽 트리가 다름\n  got:  %s\n  want: %s", got, wantBefore)
 	}
 
-//line ziptree/ziptree.gw:737
+//line ziptree/ziptree.gw:736
 
-//line ziptree/ziptree.gw:752
+//line ziptree/ziptree.gw:751
 	insertRanked(zt, 'K', 3)
 	sb.Reset()
 	draw(zt.root, 0, &sb)
@@ -116,18 +116,18 @@ func TestFigure1(t *testing.T) {
 		t.Fatalf("그림 1 오른쪽 트리가 다름\n  got:  %s\n  want: %s", got, wantAfter)
 	}
 
-//line ziptree/ziptree.gw:738
+//line ziptree/ziptree.gw:737
 
-//line ziptree/ziptree.gw:763
+//line ziptree/ziptree.gw:762
 	zt.Delete('K')
 	if got := shape(zt.root); got != wantBefore {
 		t.Fatalf("지핑 뒤 처음 트리로 안 돌아옴\n  got:  %s\n  want: %s", got, wantBefore)
 	}
 
-//line ziptree/ziptree.gw:739
+//line ziptree/ziptree.gw:738
 }
 
-//line ziptree/ziptree.gw:773
+//line ziptree/ziptree.gw:772
 func TestInvariants(t *testing.T) {
 	zt := &zipTree{rng: rand.New(rand.NewSource(1))}
 	ref := map[int]bool{}
@@ -151,7 +151,7 @@ func TestInvariants(t *testing.T) {
 		}
 	}
 
-//line ziptree/ziptree.gw:799
+//line ziptree/ziptree.gw:798
 	var got []int
 	var walk func(*node)
 	walk = func(x *node) {
@@ -173,10 +173,10 @@ func TestInvariants(t *testing.T) {
 		t.Fatalf("내용 불일치: %d개 대 %d개", len(got), len(want))
 	}
 
-//line ziptree/ziptree.gw:796
+//line ziptree/ziptree.gw:795
 }
 
-//line ziptree/ziptree.gw:852
+//line ziptree/ziptree.gw:851
 func TestArenaMatchesPointer(t *testing.T) {
 	pt := &zipTree{}
 	at := newArenaTree(nil)
@@ -207,7 +207,7 @@ func TestArenaMatchesPointer(t *testing.T) {
 		len(live), len(at.nodes), len(at.free))
 }
 
-//line ziptree/ziptree.gw:886
+//line ziptree/ziptree.gw:885
 func TestPRFMatchesStored(t *testing.T) {
 	pt := &zipTree{}
 	rt := &prfTree{seed: 0x1234}
@@ -232,7 +232,7 @@ func TestPRFMatchesStored(t *testing.T) {
 	}
 }
 
-//line ziptree/ziptree.gw:913
+//line ziptree/ziptree.gw:912
 func TestNodeSize(t *testing.T) {
 	sn := unsafe.Sizeof(node{})  // 포인터 + 저장 랭크
 	sa := unsafe.Sizeof(anode{}) // 아레나(첨자 + 바이트 랭크)
@@ -243,7 +243,7 @@ func TestNodeSize(t *testing.T) {
 	}
 }
 
-//line ziptree/ziptree.gw:926
+//line ziptree/ziptree.gw:925
 func buildPointer(n int) *zipTree {
 	t := &zipTree{rng: rand.New(rand.NewSource(1))}
 	for k := 0; k < n; k++ {
@@ -260,7 +260,7 @@ func buildArena(n int) *arenaTree {
 	return t
 }
 
-//line ziptree/ziptree.gw:946
+//line ziptree/ziptree.gw:945
 func profile(build func() any) (mallocs uint64, gc uint32, heap uint64) {
 	runtime.GC()
 	var m0, m1, m2 runtime.MemStats
@@ -273,7 +273,7 @@ func profile(build func() any) (mallocs uint64, gc uint32, heap uint64) {
 	return m1.Mallocs - m0.Mallocs, m1.NumGC - m0.NumGC, m2.HeapAlloc - m0.HeapAlloc
 }
 
-//line ziptree/ziptree.gw:962
+//line ziptree/ziptree.gw:961
 func TestMemFootprint(t *testing.T) {
 	const n = 1 << 20 // 약 100만 노드
 
@@ -290,7 +290,7 @@ func TestMemFootprint(t *testing.T) {
 	}
 }
 
-//line ziptree/ziptree.gw:981
+//line ziptree/ziptree.gw:980
 func BenchmarkInsertPointer(b *testing.B) {
 	b.ReportAllocs()
 	t := &zipTree{rng: rand.New(rand.NewSource(1))}

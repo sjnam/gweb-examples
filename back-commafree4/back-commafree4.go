@@ -1,4 +1,4 @@
-//line back-commafree4/back-commafree4.gw:35
+//line back-commafree4/back-commafree4.gw:31
 package main
 
 import (
@@ -8,32 +8,32 @@ import (
 	"strconv"
 )
 
-//line back-commafree4/back-commafree4.gw:120
+//line back-commafree4/back-commafree4.gw:116
 const (
 	maxm       = 7 // 안타깝게도 $m=5$조차 이미 너무 느리다
 	maxmmmm    = maxm * maxm * maxm * maxm
 	maxclasses = (maxmmmm - maxm*maxm) / 4
 	ustacksize = 1000000
 
-//line back-commafree4/back-commafree4.gw:125
+//line back-commafree4/back-commafree4.gw:121
 )
 
-//line back-commafree4/back-commafree4.gw:309
+//line back-commafree4/back-commafree4.gw:305
 const (
 	green = 2
 	red   = 0
 	blue  = 1
 
-//line back-commafree4/back-commafree4.gw:313
+//line back-commafree4/back-commafree4.gw:309
 )
 
-//line back-commafree4/back-commafree4.gw:630
+//line back-commafree4/back-commafree4.gw:626
 const sanityChecking = false // 버그가 의심되면 |true|로 바꾼다
 
-//line back-commafree4/back-commafree4.gw:927
+//line back-commafree4/back-commafree4.gw:923
 const sthresh = 1 // 양수여야 한다
 
-//line back-commafree4/back-commafree4.gw:763
+//line back-commafree4/back-commafree4.gw:759
 type frame struct {
 	cls   int // 이 층에서 다룬 동치류 번호
 	x     int // 그 동치류에서 고른 낱말, 동치류를 빼면 $-1$
@@ -41,7 +41,7 @@ type frame struct {
 	uptr  int // 물러설 때 |undo|에 몇 항목을 남겨야 하나?
 }
 
-//line back-commafree4/back-commafree4.gw:131
+//line back-commafree4/back-commafree4.gw:127
 var (
 	m, goal             int                                  // 명령줄 매개변수
 	nodes               uint64                               // 찾기 나무의 크기
@@ -52,10 +52,10 @@ var (
 	vbose               int                                  // 수다의 정도
 	out                 = bufio.NewWriter(os.Stdout)
 
-//line back-commafree4/back-commafree4.gw:140
+//line back-commafree4/back-commafree4.gw:136
 )
 
-//line back-commafree4/back-commafree4.gw:237
+//line back-commafree4/back-commafree4.gw:233
 var (
 	mem      [1 << 16]int
 	undo     [ustacksize]int
@@ -63,16 +63,16 @@ var (
 	stamp    [1 << 16]uint32
 	curstamp uint32
 
-//line back-commafree4/back-commafree4.gw:243
+//line back-commafree4/back-commafree4.gw:239
 )
 
-//line back-commafree4/back-commafree4.gw:280
+//line back-commafree4/back-commafree4.gw:276
 var (
 	hexconv [1 << 16]int // 16진에서 $m$진으로 바꾸는 표
 	mconv   [maxmmmm]int // 그 거꾸로(진단에서만 쓴다)
 )
 
-//line back-commafree4/back-commafree4.gw:435
+//line back-commafree4/back-commafree4.gw:431
 var (
 	mmmm                                                                 int // $m^4$
 	maxl                                                                 int // $(m^4-m^2)/4$
@@ -83,10 +83,10 @@ var (
 	classes                                                              int             // 지금까지 찾은 동치류의 수
 )
 
-//line back-commafree4/back-commafree4.gw:729
+//line back-commafree4/back-commafree4.gw:725
 var poison int
 
-//line back-commafree4/back-commafree4.gw:775
+//line back-commafree4/back-commafree4.gw:771
 var (
 	move    [maxclasses + 1]frame // 층마다의 기본 정보
 	clfree  [maxclasses]int       // 어느 동치류가 남았나?
@@ -94,7 +94,7 @@ var (
 	ifree   [maxclasses]int       // 이 동치류는 |clfree|의 어디 있나?
 )
 
-//line back-commafree4/back-commafree4.gw:175
+//line back-commafree4/back-commafree4.gw:171
 func usage() {
 	fmt.Fprintf(os.Stderr,
 		"사용법: %s m goal [profile] [verbose] [extraverbose]\n", os.Args[0])
@@ -106,7 +106,7 @@ func confusion(s string) {
 	os.Exit(66)
 }
 
-//line back-commafree4/back-commafree4.gw:204
+//line back-commafree4/back-commafree4.gw:200
 func store(a, x int) uint64 {
 	if stamp[a] == curstamp {
 		mem[a] = x
@@ -126,25 +126,25 @@ func store(a, x int) uint64 {
 	return 5
 }
 
-//line back-commafree4/back-commafree4.gw:380
+//line back-commafree4/back-commafree4.gw:376
 func p1(x int) int { return hexconv[x&0xf000] }
 
-//line back-commafree4/back-commafree4.gw:381
+//line back-commafree4/back-commafree4.gw:377
 func p2(x int) int { return hexconv[x&0xff00] }
 
-//line back-commafree4/back-commafree4.gw:382
+//line back-commafree4/back-commafree4.gw:378
 func p3(x int) int { return hexconv[x&0xfff0] }
 
-//line back-commafree4/back-commafree4.gw:383
+//line back-commafree4/back-commafree4.gw:379
 func s1(x int) int { return hexconv[(x&0x000f)<<12] }
 
-//line back-commafree4/back-commafree4.gw:384
+//line back-commafree4/back-commafree4.gw:380
 func s2(x int) int { return hexconv[(x&0x00ff)<<8] }
 
-//line back-commafree4/back-commafree4.gw:385
+//line back-commafree4/back-commafree4.gw:381
 func s3(x int) int { return hexconv[(x&0x0fff)<<4] }
 
-//line back-commafree4/back-commafree4.gw:408
+//line back-commafree4/back-commafree4.gw:404
 func insert(x, alpha, del, off int) {
 	ploc := del + off       // 목록이 여기서 시작한다
 	p := mem[ploc+mmmm]     // |p|는 목록의 지금 포인터다
@@ -153,7 +153,7 @@ func insert(x, alpha, del, off int) {
 	mem[ploc+mmmm] = p + 1  // 목록의 길이를 늘린다
 }
 
-//line back-commafree4/back-commafree4.gw:551
+//line back-commafree4/back-commafree4.gw:547
 func decode_list(p int) {
 	alpha := p % mmmm
 	x := mconv[alpha]
@@ -177,7 +177,7 @@ func decode_list(p int) {
 	}
 }
 
-//line back-commafree4/back-commafree4.gw:584
+//line back-commafree4/back-commafree4.gw:580
 func print_list(p int) {
 	q := mem[p+mmmm]
 	fmt.Fprint(os.Stderr, "목록 ")
@@ -193,7 +193,7 @@ func print_list(p int) {
 	fmt.Fprintln(os.Stderr)
 }
 
-//line back-commafree4/back-commafree4.gw:600
+//line back-commafree4/back-commafree4.gw:596
 func print_all_lists() {
 	for a := 0; a < m; a++ {
 		print_list(p1offset + a*m*m*m)
@@ -212,7 +212,7 @@ func print_all_lists() {
 	}
 }
 
-//line back-commafree4/back-commafree4.gw:640
+//line back-commafree4/back-commafree4.gw:636
 func bluecheck(loc, off int) {
 	for p, q := loc+off, mem[loc+off+mmmm]; p < q; p++ {
 		x := mem[p]
@@ -232,7 +232,7 @@ func bluecheck(loc, off int) {
 	}
 }
 
-//line back-commafree4/back-commafree4.gw:679
+//line back-commafree4/back-commafree4.gw:675
 func appcheck(x, alpha, del, off int) {
 	p := del + off   // 목록이 여기서 시작하고
 	q := mem[p+mmmm] // 지금 여기서 끝난다
@@ -250,7 +250,7 @@ func appcheck(x, alpha, del, off int) {
 	}
 }
 
-//line back-commafree4/back-commafree4.gw:967
+//line back-commafree4/back-commafree4.gw:963
 func closelist(p int) uint64 {
 	if mem[p+mmmm] != p-1 {
 		return 1 + store(p+mmmm, p-1)
@@ -258,7 +258,7 @@ func closelist(p int) uint64 {
 	return 1
 }
 
-//line back-commafree4/back-commafree4.gw:1220
+//line back-commafree4/back-commafree4.gw:1216
 func rem(alpha, del, off int) uint64 {
 	p := del + off
 	q := mem[p+mmmm] - 1
@@ -276,7 +276,7 @@ func rem(alpha, del, off int) uint64 {
 	return c
 }
 
-//line back-commafree4/back-commafree4.gw:1241
+//line back-commafree4/back-commafree4.gw:1237
 func redden(x int) uint64 {
 	if vbose > 2 {
 		fmt.Fprintf(os.Stderr, " 빨강 %04x\n", x)
@@ -297,13 +297,13 @@ func redden(x int) uint64 {
 	return c
 }
 
-//line back-commafree4/back-commafree4.gw:49
+//line back-commafree4/back-commafree4.gw:45
 func main() {
 	var a, b, c, d, i, j, k, l, p, q, r, s, pp, x, y, yy, z, zz int
 	var alpha, cls, slack int
 	var mems uint64 // 8바이트 메모리 접근 수
 
-//line back-commafree4/back-commafree4.gw:156
+//line back-commafree4/back-commafree4.gw:152
 	if len(os.Args) < 3 {
 		usage()
 	}
@@ -319,9 +319,9 @@ func main() {
 	}
 	vbose = len(os.Args) - 3
 
-//line back-commafree4/back-commafree4.gw:54
+//line back-commafree4/back-commafree4.gw:50
 
-//line back-commafree4/back-commafree4.gw:289
+//line back-commafree4/back-commafree4.gw:285
 	for a = 0; a < m; a++ {
 		for b = 0; b < m; b++ {
 			for c = 0; c < m; c++ {
@@ -334,12 +334,12 @@ func main() {
 		}
 	}
 
-//line back-commafree4/back-commafree4.gw:530
+//line back-commafree4/back-commafree4.gw:526
 	mmmm = m * m * m * m
 	for k = 0; k < mmmm; k++ {
 		mems++
 		mem[k] = red
-//line back-commafree4/back-commafree4.gw:533
+//line back-commafree4/back-commafree4.gw:529
 	}
 	maxl = (mmmm - m*m) >> 2
 	if goal < maxl-m*(m-1) || goal > maxl {
@@ -351,85 +351,85 @@ func main() {
 	s1offset, s2offset, s3offset = 11*mmmm, 14*mmmm, 17*mmmm
 	cloffset = 20 * mmmm
 
-//line back-commafree4/back-commafree4.gw:390
+//line back-commafree4/back-commafree4.gw:386
 	for a = 0; a < m; a++ {
 		mems++
 		mem[p1offset+mmmm+a*m*m*m] = p1offset + a*m*m*m
-//line back-commafree4/back-commafree4.gw:392
+//line back-commafree4/back-commafree4.gw:388
 		mems++
 		mem[s1offset+mmmm+a*m*m*m] = s1offset + a*m*m*m
-//line back-commafree4/back-commafree4.gw:393
+//line back-commafree4/back-commafree4.gw:389
 		for b = 0; b < m; b++ {
 			mems++
 			mem[p2offset+mmmm+(a*m+b)*m*m] = p2offset + (a*m+b)*m*m
-//line back-commafree4/back-commafree4.gw:395
+//line back-commafree4/back-commafree4.gw:391
 			mems++
 			mem[s2offset+mmmm+(a*m+b)*m*m] = s2offset + (a*m+b)*m*m
-//line back-commafree4/back-commafree4.gw:396
+//line back-commafree4/back-commafree4.gw:392
 			for c = 0; c < m; c++ {
 				mems++
 				mem[p3offset+mmmm+((a*m+b)*m+c)*m] = p3offset + ((a*m+b)*m+c)*m
-//line back-commafree4/back-commafree4.gw:398
+//line back-commafree4/back-commafree4.gw:394
 				mems++
 				mem[s3offset+mmmm+((a*m+b)*m+c)*m] = s3offset + ((a*m+b)*m+c)*m
-//line back-commafree4/back-commafree4.gw:399
+//line back-commafree4/back-commafree4.gw:395
 			}
 		}
 	}
 
-//line back-commafree4/back-commafree4.gw:457
+//line back-commafree4/back-commafree4.gw:453
 	mems++
 	aa[0], j, classes = -1, 1, 0 // F1
-//line back-commafree4/back-commafree4.gw:458
+//line back-commafree4/back-commafree4.gw:454
 	for {
 		if j == 4 { // F2
 
-//line back-commafree4/back-commafree4.gw:492
+//line back-commafree4/back-commafree4.gw:488
 			for i = 0; i < 4; i++ {
 				for x, k = 0, 0; k < 4; k++ {
 					x = x<<4 + aa[1+(i+k)%4]
 				}
 				mems++
 				alpha = hexconv[x]
-//line back-commafree4/back-commafree4.gw:497
+//line back-commafree4/back-commafree4.gw:493
 				if i == 0 {
 					clrep[classes] = x
 				}
 				if x != 0x0100 && x != 0x1000 { // 위를 보라
 					mems++
 					mem[alpha] = blue
-//line back-commafree4/back-commafree4.gw:502
+//line back-commafree4/back-commafree4.gw:498
 					mems++
 					mem[i+4*classes+cloffset] = x
-//line back-commafree4/back-commafree4.gw:503
+//line back-commafree4/back-commafree4.gw:499
 					mems++
 					mem[cloffset-mmmm+alpha] = i + 4*classes + cloffset
-//line back-commafree4/back-commafree4.gw:504
+//line back-commafree4/back-commafree4.gw:500
 
-//line back-commafree4/back-commafree4.gw:420
+//line back-commafree4/back-commafree4.gw:416
 					mems += 5
 					insert(x, alpha, p1(x), p1offset)
-//line back-commafree4/back-commafree4.gw:421
+//line back-commafree4/back-commafree4.gw:417
 					mems += 5
 					insert(x, alpha, p2(x), p2offset)
-//line back-commafree4/back-commafree4.gw:422
+//line back-commafree4/back-commafree4.gw:418
 					mems += 5
 					insert(x, alpha, p3(x), p3offset)
-//line back-commafree4/back-commafree4.gw:423
+//line back-commafree4/back-commafree4.gw:419
 					mems += 5
 					insert(x, alpha, s1(x), s1offset)
-//line back-commafree4/back-commafree4.gw:424
+//line back-commafree4/back-commafree4.gw:420
 					mems += 5
 					insert(x, alpha, s2(x), s2offset)
-//line back-commafree4/back-commafree4.gw:425
+//line back-commafree4/back-commafree4.gw:421
 					mems += 5
 					insert(x, alpha, s3(x), s3offset)
 
-//line back-commafree4/back-commafree4.gw:505
+//line back-commafree4/back-commafree4.gw:501
 				}
 				mems++
 				cl[alpha] = classes
-//line back-commafree4/back-commafree4.gw:507
+//line back-commafree4/back-commafree4.gw:503
 			}
 			w := 4
 			if classes == 0 {
@@ -437,10 +437,10 @@ func main() {
 			}
 			mems++
 			mem[cloffset+mmmm+4*classes] = cloffset + 4*classes + w
-//line back-commafree4/back-commafree4.gw:513
+//line back-commafree4/back-commafree4.gw:509
 			classes++
 
-//line back-commafree4/back-commafree4.gw:461
+//line back-commafree4/back-commafree4.gw:457
 		}
 		for j = 4; ; j-- { // F3
 			mems++
@@ -453,31 +453,31 @@ func main() {
 		}
 		mems++
 		aa[j]++
-//line back-commafree4/back-commafree4.gw:472
+//line back-commafree4/back-commafree4.gw:468
 		for k = j + 1; k <= 4; k++ { // F5
 			mems += 2
 			aa[k] = aa[k-j]
-//line back-commafree4/back-commafree4.gw:474
+//line back-commafree4/back-commafree4.gw:470
 		}
 	}
 	if classes != maxl {
 		confusion("classes")
 	}
 
-//line back-commafree4/back-commafree4.gw:732
+//line back-commafree4/back-commafree4.gw:728
 	poison = 22*mmmm + 1
 	mem[poison-1] = poison // 빈 목록
 
-//line back-commafree4/back-commafree4.gw:783
+//line back-commafree4/back-commafree4.gw:779
 	for k, freeptr = 0, maxl; k < maxl; k++ {
 		mems += 2
 		clfree[k], ifree[k] = k, k
-//line back-commafree4/back-commafree4.gw:785
+//line back-commafree4/back-commafree4.gw:781
 	}
 
-//line back-commafree4/back-commafree4.gw:55
+//line back-commafree4/back-commafree4.gw:51
 
-//line back-commafree4/back-commafree4.gw:800
+//line back-commafree4/back-commafree4.gw:796
 	l = 1
 	cls, x, slack = 0, 0x0001, maxl-goal
 	nodes, profile[1] = 1, 1
@@ -487,7 +487,7 @@ enter:
 	profile[l]++
 	nodes++
 
-//line back-commafree4/back-commafree4.gw:887
+//line back-commafree4/back-commafree4.gw:883
 	if mems >= thresh {
 		thresh += 10000000000
 		fmt.Fprintf(os.Stderr, "mem %d개를 쓴 뒤:", mems)
@@ -497,10 +497,10 @@ enter:
 		fmt.Fprintln(os.Stderr)
 	}
 
-//line back-commafree4/back-commafree4.gw:809
+//line back-commafree4/back-commafree4.gw:805
 	if l > maxl {
 
-//line back-commafree4/back-commafree4.gw:1282
+//line back-commafree4/back-commafree4.gw:1278
 		count++
 		fmt.Fprintf(out, "%d:", count)
 		for i = 1; i <= maxl; i++ {
@@ -513,15 +513,15 @@ enter:
 		fmt.Fprintln(out)
 		goto backup
 
-//line back-commafree4/back-commafree4.gw:811
+//line back-commafree4/back-commafree4.gw:807
 	}
 choose:
 	if sanityChecking {
 
-//line back-commafree4/back-commafree4.gw:633
+//line back-commafree4/back-commafree4.gw:629
 		var a, b, c, k, x, alpha int
 
-//line back-commafree4/back-commafree4.gw:660
+//line back-commafree4/back-commafree4.gw:656
 		for a = 0; a < m; a++ {
 			bluecheck(a*m*m*m, p1offset)
 			bluecheck(a*m*m*m, s1offset)
@@ -538,7 +538,7 @@ choose:
 			bluecheck(4*k, cloffset)
 		}
 
-//line back-commafree4/back-commafree4.gw:697
+//line back-commafree4/back-commafree4.gw:693
 		for alpha = 0; alpha < mmmm; alpha++ {
 			if mem[alpha] == red {
 				continue
@@ -553,10 +553,10 @@ choose:
 			appcheck(x, alpha, 4*cl[alpha], cloffset)
 		}
 
-//line back-commafree4/back-commafree4.gw:815
+//line back-commafree4/back-commafree4.gw:811
 	}
 
-//line back-commafree4/back-commafree4.gw:933
+//line back-commafree4/back-commafree4.gw:929
 	if vbose > 3 {
 		fmt.Fprint(os.Stderr, " 동치류 크기")
 	}
@@ -564,7 +564,7 @@ choose:
 		c = clfree[k]
 		mems++
 		j = mem[4*c+cloffset+mmmm] - (4*c + cloffset)
-//line back-commafree4/back-commafree4.gw:939
+//line back-commafree4/back-commafree4.gw:935
 		if vbose > 3 {
 			fmt.Fprintf(os.Stderr, " %04x:%d", clrep[c], j)
 		}
@@ -579,32 +579,32 @@ choose:
 		fmt.Fprintln(os.Stderr)
 	}
 
-//line back-commafree4/back-commafree4.gw:914
+//line back-commafree4/back-commafree4.gw:910
 	if r > 1 {
 
-//line back-commafree4/back-commafree4.gw:1107
+//line back-commafree4/back-commafree4.gw:1103
 		s = 0
 		if vbose > 3 {
 			fmt.Fprint(os.Stderr, " 죽일 수")
 		}
 		mems++
 		pp = mem[poison-1] // 독 목록의 크기를 잠시 레지스터에 둔다
-//line back-commafree4/back-commafree4.gw:1112
+//line back-commafree4/back-commafree4.gw:1108
 		for p = poison; p < pp; {
 
-//line back-commafree4/back-commafree4.gw:1133
+//line back-commafree4/back-commafree4.gw:1129
 			mems++
 			y, z = mem[p], mem[p+1]
-//line back-commafree4/back-commafree4.gw:1134
+//line back-commafree4/back-commafree4.gw:1130
 			mems++
 			yy = mem[y+mmmm]
-//line back-commafree4/back-commafree4.gw:1135
+//line back-commafree4/back-commafree4.gw:1131
 			if yy == y {
 				goto deleet
 			}
 			mems++
 			zz = mem[z+mmmm]
-//line back-commafree4/back-commafree4.gw:1139
+//line back-commafree4/back-commafree4.gw:1135
 			if zz == z {
 				goto deleet
 			}
@@ -612,73 +612,73 @@ choose:
 				confusion("poison remnant")
 			}
 
-//line back-commafree4/back-commafree4.gw:1114
+//line back-commafree4/back-commafree4.gw:1110
 			if vbose > 3 {
 
-//line back-commafree4/back-commafree4.gw:1159
+//line back-commafree4/back-commafree4.gw:1155
 				fmt.Fprintf(os.Stderr, " %d", yy-y)
 				decode_list(y)
 				fmt.Fprint(os.Stderr, "|")
 				decode_list(z)
 				fmt.Fprintf(os.Stderr, "%d", zz-z)
 
-//line back-commafree4/back-commafree4.gw:1116
+//line back-commafree4/back-commafree4.gw:1112
 			}
 
-//line back-commafree4/back-commafree4.gw:1150
+//line back-commafree4/back-commafree4.gw:1146
 			if yy-y >= zz-z {
 				if yy-y > s {
 					mems++
 					s, x = yy-y, mem[z]
-//line back-commafree4/back-commafree4.gw:1153
+//line back-commafree4/back-commafree4.gw:1149
 				}
 			} else if zz-z > s {
 				mems++
 				s, x = zz-z, mem[y]
-//line back-commafree4/back-commafree4.gw:1156
+//line back-commafree4/back-commafree4.gw:1152
 			}
 
-//line back-commafree4/back-commafree4.gw:1118
+//line back-commafree4/back-commafree4.gw:1114
 			p += 2
 			continue
 		deleet:
 
-//line back-commafree4/back-commafree4.gw:740
+//line back-commafree4/back-commafree4.gw:736
 			pp -= 2
 			if p != pp {
 				mems += 1 + store(p, mem[pp])
 				mems += store(p+1, mem[pp+1])
 			}
 
-//line back-commafree4/back-commafree4.gw:1122
+//line back-commafree4/back-commafree4.gw:1118
 		}
 		if vbose > 3 {
 			fmt.Fprintln(os.Stderr)
 		}
 		mems += store(poison-1, pp)
 
-//line back-commafree4/back-commafree4.gw:916
+//line back-commafree4/back-commafree4.gw:912
 	}
 	switch {
 	case r > 1 && s >= sthresh:
 		mems += 2
 		cls = cl[hexconv[x]]
-//line back-commafree4/back-commafree4.gw:920
+//line back-commafree4/back-commafree4.gw:916
 	case r == 0:
 		x = -1
 	default:
 		mems++
 		x = mem[4*cls+cloffset]
-//line back-commafree4/back-commafree4.gw:924
+//line back-commafree4/back-commafree4.gw:920
 	}
 
-//line back-commafree4/back-commafree4.gw:817
+//line back-commafree4/back-commafree4.gw:813
 tryit:
 
-//line back-commafree4/back-commafree4.gw:842
+//line back-commafree4/back-commafree4.gw:838
 	if vbose > 1 {
 
-//line back-commafree4/back-commafree4.gw:859
+//line back-commafree4/back-commafree4.gw:855
 		if x >= 0 {
 			fmt.Fprintf(os.Stderr, "층 %d, %04x를 해 본다 (mem %d개)\n", l, x, mems)
 		} else {
@@ -686,12 +686,12 @@ tryit:
 				l, clrep[cls], mems)
 		}
 
-//line back-commafree4/back-commafree4.gw:844
+//line back-commafree4/back-commafree4.gw:840
 	}
 	mems++
 	move[l].uptr = uptr
 
-//line back-commafree4/back-commafree4.gw:257
+//line back-commafree4/back-commafree4.gw:253
 	curstamp++
 	if curstamp == 0 { // 아차, 넘쳤다! 도장을 모두 무른다
 		for k = 0; k < 1<<16; k++ {
@@ -701,13 +701,13 @@ tryit:
 		curstamp = 1
 	}
 
-//line back-commafree4/back-commafree4.gw:847
+//line back-commafree4/back-commafree4.gw:843
 	if x >= 0 {
 
-//line back-commafree4/back-commafree4.gw:980
+//line back-commafree4/back-commafree4.gw:976
 		mems++
 		alpha = hexconv[x]
-//line back-commafree4/back-commafree4.gw:981
+//line back-commafree4/back-commafree4.gw:977
 		mems += store(alpha, green)
 		mems += 1 + closelist(p1(x)+p1offset)
 		mems += 1 + closelist(p2(x)+p2offset)
@@ -717,11 +717,11 @@ tryit:
 		mems += 1 + closelist(s3(x)+s3offset)
 		mems++
 		k = cl[alpha]
-//line back-commafree4/back-commafree4.gw:989
+//line back-commafree4/back-commafree4.gw:985
 		p = 4*k + cloffset
 		mems++
 		q = mem[p+mmmm]
-//line back-commafree4/back-commafree4.gw:991
+//line back-commafree4/back-commafree4.gw:987
 		if q != p-1 {
 			mems += store(p+mmmm, p-1)
 		}
@@ -732,57 +732,57 @@ tryit:
 			}
 		}
 
-//line back-commafree4/back-commafree4.gw:958
+//line back-commafree4/back-commafree4.gw:954
 		mems++
 		pp = mem[poison-1] // 독 목록의 크기를 잠시 레지스터에 둔다
 
-//line back-commafree4/back-commafree4.gw:1006
+//line back-commafree4/back-commafree4.gw:1002
 		mems += 2
 		y, z = p1(x)+s1offset, s3(x)+p3offset
 
-//line back-commafree4/back-commafree4.gw:750
+//line back-commafree4/back-commafree4.gw:746
 		mems += store(pp, y) + store(pp+1, z) - 1
 		pp += 2
 		if pp > maxpoison {
 			maxpoison = pp
 		}
 
-//line back-commafree4/back-commafree4.gw:1008
+//line back-commafree4/back-commafree4.gw:1004
 		mems += 2
 		y, z = p2(x)+s2offset, s2(x)+p2offset
 
-//line back-commafree4/back-commafree4.gw:750
+//line back-commafree4/back-commafree4.gw:746
 		mems += store(pp, y) + store(pp+1, z) - 1
 		pp += 2
 		if pp > maxpoison {
 			maxpoison = pp
 		}
 
-//line back-commafree4/back-commafree4.gw:1010
+//line back-commafree4/back-commafree4.gw:1006
 		mems += 2
 		y, z = p3(x)+s3offset, s1(x)+p1offset
 
-//line back-commafree4/back-commafree4.gw:750
+//line back-commafree4/back-commafree4.gw:746
 		mems += store(pp, y) + store(pp+1, z) - 1
 		pp += 2
 		if pp > maxpoison {
 			maxpoison = pp
 		}
 
-//line back-commafree4/back-commafree4.gw:1035
+//line back-commafree4/back-commafree4.gw:1031
 		for p = poison; p < pp; {
 			mems++
 			y, z = mem[p], mem[p+1] // |y|와 |z|는 목록을 가리킨다
-//line back-commafree4/back-commafree4.gw:1037
+//line back-commafree4/back-commafree4.gw:1033
 			mems++
 			yy = mem[y+mmmm]
-//line back-commafree4/back-commafree4.gw:1038
+//line back-commafree4/back-commafree4.gw:1034
 			if yy == y {
 				goto delete // 빈 목록을 가리키는 항목은 지운다
 			}
 			mems++
 			zz = mem[z+mmmm]
-//line back-commafree4/back-commafree4.gw:1042
+//line back-commafree4/back-commafree4.gw:1038
 			if zz == z {
 				goto delete // 빈 목록을 가리키는 항목은 지운다
 			}
@@ -795,7 +795,7 @@ tryit:
 			}
 			if yy < y {
 
-//line back-commafree4/back-commafree4.gw:1064
+//line back-commafree4/back-commafree4.gw:1060
 				if vbose > 3 {
 					fmt.Fprint(os.Stderr, " 죽인다 ")
 					decode_list(z)
@@ -807,10 +807,10 @@ tryit:
 					mems += redden(mem[r])
 				}
 
-//line back-commafree4/back-commafree4.gw:1054
+//line back-commafree4/back-commafree4.gw:1050
 			} else {
 
-//line back-commafree4/back-commafree4.gw:1076
+//line back-commafree4/back-commafree4.gw:1072
 				if vbose > 3 {
 					fmt.Fprint(os.Stderr, " 죽인다 ")
 					decode_list(y)
@@ -822,24 +822,24 @@ tryit:
 					mems += redden(mem[r])
 				}
 
-//line back-commafree4/back-commafree4.gw:1056
+//line back-commafree4/back-commafree4.gw:1052
 			}
 		delete:
 
-//line back-commafree4/back-commafree4.gw:740
+//line back-commafree4/back-commafree4.gw:736
 			pp -= 2
 			if p != pp {
 				mems += 1 + store(p, mem[pp])
 				mems += store(p+1, mem[pp+1])
 			}
 
-//line back-commafree4/back-commafree4.gw:1059
+//line back-commafree4/back-commafree4.gw:1055
 		}
 
-//line back-commafree4/back-commafree4.gw:961
+//line back-commafree4/back-commafree4.gw:957
 		mems += store(poison-1, pp)
 
-//line back-commafree4/back-commafree4.gw:849
+//line back-commafree4/back-commafree4.gw:845
 	} else if slack == 0 || l == 1 {
 		goto backup // 첫 층에서는 동치류를 빼지 않는다
 	} else {
@@ -847,39 +847,39 @@ tryit:
 	}
 	mems++
 	move[l].x, move[l].cls = x, cls
-//line back-commafree4/back-commafree4.gw:855
+//line back-commafree4/back-commafree4.gw:851
 	mems++
 	move[l].slack = slack
 
-//line back-commafree4/back-commafree4.gw:1265
+//line back-commafree4/back-commafree4.gw:1261
 	freeptr--
 	mems++
 	p = ifree[cls]
-//line back-commafree4/back-commafree4.gw:1267
+//line back-commafree4/back-commafree4.gw:1263
 	if p != freeptr {
 		mems++
 		y = clfree[freeptr]
-//line back-commafree4/back-commafree4.gw:1269
+//line back-commafree4/back-commafree4.gw:1265
 		mems++
 		clfree[p] = y
-//line back-commafree4/back-commafree4.gw:1270
+//line back-commafree4/back-commafree4.gw:1266
 		mems++
 		ifree[y] = p
-//line back-commafree4/back-commafree4.gw:1271
+//line back-commafree4/back-commafree4.gw:1267
 		mems++
 		clfree[freeptr] = cls
-//line back-commafree4/back-commafree4.gw:1272
+//line back-commafree4/back-commafree4.gw:1268
 		mems++
 		ifree[cls] = freeptr
-//line back-commafree4/back-commafree4.gw:1273
+//line back-commafree4/back-commafree4.gw:1269
 	}
 
-//line back-commafree4/back-commafree4.gw:819
+//line back-commafree4/back-commafree4.gw:815
 	l++
 	goto enter
 try_again:
 
-//line back-commafree4/back-commafree4.gw:871
+//line back-commafree4/back-commafree4.gw:867
 	mems++
 	for uptr > move[l].uptr {
 		mems += 2
@@ -891,7 +891,7 @@ try_again:
 		fmt.Fprintf(os.Stderr, "층 %d, %04x를 금한다 (mem %d개)\n", l, x, mems)
 	}
 
-//line back-commafree4/back-commafree4.gw:257
+//line back-commafree4/back-commafree4.gw:253
 	curstamp++
 	if curstamp == 0 { // 아차, 넘쳤다! 도장을 모두 무른다
 		for k = 0; k < 1<<16; k++ {
@@ -901,22 +901,22 @@ try_again:
 		curstamp = 1
 	}
 
-//line back-commafree4/back-commafree4.gw:882
+//line back-commafree4/back-commafree4.gw:878
 	mems += redden(x)
 
-//line back-commafree4/back-commafree4.gw:823
+//line back-commafree4/back-commafree4.gw:819
 	goto choose
 backup:
 	l--
 	if l > 0 {
 		mems++
 		x, cls = move[l].x, move[l].cls
-//line back-commafree4/back-commafree4.gw:828
+//line back-commafree4/back-commafree4.gw:824
 
-//line back-commafree4/back-commafree4.gw:1276
+//line back-commafree4/back-commafree4.gw:1272
 		freeptr++
 
-//line back-commafree4/back-commafree4.gw:829
+//line back-commafree4/back-commafree4.gw:825
 		if x < 0 {
 			goto backup // 동치류를 빼는 것은 마지막 수였다
 		}
@@ -924,7 +924,7 @@ backup:
 		goto try_again
 	}
 
-//line back-commafree4/back-commafree4.gw:56
+//line back-commafree4/back-commafree4.gw:52
 	out.Flush()
 	fmt.Fprintf(os.Stderr, "모두 해 %d개 (mem %d개, 노드 %d개)\n",
 		count, mems, nodes)
@@ -932,12 +932,12 @@ backup:
 		maxstack, (maxpoison-poison)/2)
 	if vbose > 0 {
 
-//line back-commafree4/back-commafree4.gw:146
+//line back-commafree4/back-commafree4.gw:142
 		fmt.Fprintf(os.Stderr, "층별 노드 수:\n%19d\n", 1)
 		for k = 2; k <= maxl+1; k++ {
 			fmt.Fprintf(os.Stderr, "%19d\n", profile[k])
 		}
 
-//line back-commafree4/back-commafree4.gw:63
+//line back-commafree4/back-commafree4.gw:59
 	}
 }

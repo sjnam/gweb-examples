@@ -1,10 +1,8 @@
+@i ../types.gw
 \input kotexgweb
 \input luamplib.sty
 
 \def\title{완전 자릿수 불변수}
-
-% 그림 설명. \centerline과 달리 길면 여러 줄로 접힌다.
-\def\figcap#1{\smallskip{\narrower\noindent #1\par}\medskip}
 
 @* 들어가며.
 이 글은 커누스의 \.{CWEB} 프로그램 \pdfURL{\.{back-pdi.w}}%

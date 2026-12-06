@@ -1,4 +1,4 @@
-//line grayspspan/grayspspan.gw:37
+//line grayspspan/grayspspan.gw:36
 package main
 
 import (
@@ -11,7 +11,7 @@ import (
 	"github.com/sjnam/go-sgb/gbsave"
 )
 
-//line grayspspan/grayspspan.gw:178
+//line grayspspan/grayspspan.gw:177
 type Bond struct {
 	typ          int   // 직렬 결합이면 1, 병렬 결합이면 0, 지움 기록이면 2
 	val          int   // 지금 신장 나무에 들었으면 1
@@ -31,7 +31,7 @@ type Bond struct {
 	num          int   // 결합의 번호
 }
 
-//line grayspspan/grayspspan.gw:264
+//line grayspspan/grayspspan.gw:263
 type vertex struct {
 	arcs *arc    // 호 리스트의 머리 노드
 	deg  int     // 지금의 차수
@@ -48,11 +48,11 @@ type arc struct {
 	bond       *Bond   // 이 호가 나타내는 결합
 }
 
-//line grayspspan/grayspspan.gw:102
+//line grayspspan/grayspspan.gw:101
 var out = bufio.NewWriter(os.Stdout) // 표준 출력의 버퍼
 var verbose, extraverbose bool       // 자세히 찍는가? 아주 자세히 찍는가?
 
-//line grayspspan/grayspspan.gw:205
+//line grayspspan/grayspspan.gw:204
 var (
 	bondbase        []Bond // 거의 모든 |Bond| 구조체가 사는 곳
 	bondcount       int    // 지금 정의된 결합의 수
@@ -64,15 +64,15 @@ var (
 	James           Bond  // 나의 작은 농담
 )
 
-//line grayspspan/grayspspan.gw:315
+//line grayspspan/grayspspan.gw:314
 var vert []vertex // 그래프의 꼭짓점들
 
-//line grayspspan/grayspspan.gw:225
+//line grayspspan/grayspspan.gw:224
 func (b *Bond) isLeaf() bool { return b.lchild == nil }
 
 func (b *Bond) easy() bool { return b.typ == b.val }
 
-//line grayspspan/grayspspan.gw:324
+//line grayspspan/grayspspan.gw:323
 func unlink(e *arc) {
 	e.prev.next = e.next
 	e.next.prev = e.prev
@@ -83,7 +83,7 @@ func relink(e *arc) {
 	e.prev.next = e
 }
 
-//line grayspspan/grayspspan.gw:344
+//line grayspspan/grayspspan.gw:343
 func printGraph() { // 지금의 그래프를 찍는다
 	for i := range vert {
 		v := &vert[i]
@@ -97,7 +97,7 @@ func printGraph() { // 지금의 그래프를 찍는다
 	}
 }
 
-//line grayspspan/grayspspan.gw:362
+//line grayspspan/grayspspan.gw:361
 func printBond(b *Bond) {
 	var c byte
 	switch {
@@ -132,7 +132,7 @@ func printBond(b *Bond) {
 	fmt.Printf("\n")
 }
 
-//line grayspspan/grayspspan.gw:399
+//line grayspspan/grayspspan.gw:398
 func printAction() { // 지금의 작용 리스트를 찍는다
 	for b := action.right; b != action; b = b.right {
 		printBond(b)
@@ -151,7 +151,7 @@ func printLeaves() { // 잎을 모두 찍는다
 	}
 }
 
-//line grayspspan/grayspspan.gw:427
+//line grayspspan/grayspspan.gw:426
 func sanityCheck(flags int) (bugs int) {
 	var (
 		u, v *vertex
@@ -161,12 +161,12 @@ func sanityCheck(flags int) (bugs int) {
 	)
 	if flags&1 != 0 {
 
-//line grayspspan/grayspspan.gw:447
+//line grayspspan/grayspspan.gw:446
 		for i := range vert {
 			v = &vert[i]
 			if v.mark >= 0 {
 
-//line grayspspan/grayspspan.gw:461
+//line grayspspan/grayspspan.gw:460
 				n++
 				if v.mark != 0 {
 					bugs++
@@ -183,7 +183,7 @@ func sanityCheck(flags int) (bugs int) {
 					}
 					if k > 0 {
 
-//line grayspspan/grayspspan.gw:485
+//line grayspspan/grayspspan.gw:484
 						b = e.bond
 						if b == nil || b.num <= 0 || b.num > bondcount {
 							bugs++
@@ -208,7 +208,7 @@ func sanityCheck(flags int) (bugs int) {
 							fmt.Printf("Vertex %s points to deleted vertex %s\n", v.name, u.name)
 						}
 
-//line grayspspan/grayspspan.gw:477
+//line grayspspan/grayspspan.gw:476
 					}
 				}
 				if e != v.arcs {
@@ -216,15 +216,15 @@ func sanityCheck(flags int) (bugs int) {
 					fmt.Printf("Vertex %s has more than %d bonds\n", v.name, v.deg)
 				}
 
-//line grayspspan/grayspspan.gw:451
+//line grayspspan/grayspspan.gw:450
 			}
 		}
 
-//line grayspspan/grayspspan.gw:436
+//line grayspspan/grayspspan.gw:435
 	}
 	if flags&2 != 0 {
 
-//line grayspspan/grayspspan.gw:512
+//line grayspspan/grayspspan.gw:511
 		if action.left.right != action || action.right.left != action {
 			bugs++
 			fmt.Printf("Link failure at head of action list\n")
@@ -247,11 +247,11 @@ func sanityCheck(flags int) (bugs int) {
 			}
 		}
 
-//line grayspspan/grayspspan.gw:439
+//line grayspspan/grayspspan.gw:438
 	}
 	if flags&4 != 0 {
 
-//line grayspspan/grayspspan.gw:591
+//line grayspspan/grayspspan.gw:590
 		if tree.up.down != tree || tree.down.up != tree {
 			bugs++
 			fmt.Printf("Link failure at head of tree list\n")
@@ -276,12 +276,12 @@ func sanityCheck(flags int) (bugs int) {
 			}
 		}
 
-//line grayspspan/grayspspan.gw:442
+//line grayspspan/grayspspan.gw:441
 	}
 	return
 }
 
-//line grayspspan/grayspspan.gw:537
+//line grayspspan/grayspspan.gw:536
 func bondSanity(b *Bond) (bugs int) {
 	var a, extent *Bond
 	var j, k int
@@ -292,7 +292,7 @@ func bondSanity(b *Bond) (bugs int) {
 	}
 	for a, j, k = b.lchild, 0, 0; a != b.lchild || k == 0; a, k = a.rsib, k+1 {
 
-//line grayspspan/grayspspan.gw:563
+//line grayspspan/grayspspan.gw:562
 		if a == nil || a.num <= 0 || a.num > bondcount {
 			bugs++
 			fmt.Printf("Bond %d has a child out of range\n", b.num)
@@ -318,7 +318,7 @@ func bondSanity(b *Bond) (bugs int) {
 			extent = a.scope
 		}
 
-//line grayspspan/grayspspan.gw:547
+//line grayspspan/grayspspan.gw:546
 	}
 	if j == 0 {
 		bugs++
@@ -334,7 +334,7 @@ func bondSanity(b *Bond) (bugs int) {
 	return
 }
 
-//line grayspspan/grayspspan.gw:1223
+//line grayspspan/grayspspan.gw:1222
 func buildBond(t int, aa, bb *arc) (mems float64) {
 	var a, b, c, d *Bond
 	var at, av, bt, bv int
@@ -350,7 +350,7 @@ func buildBond(t int, aa, bb *arc) (mems float64) {
 	av, at, bv, bt = a.val, a.typ, b.val, b.typ
 	if t != 0 {
 
-//line grayspspan/grayspspan.gw:1309
+//line grayspspan/grayspspan.gw:1308
 		if extraverbose {
 			fmt.Fprintf(out, " %d=series(%d,%d) between %s and %s\n",
 				c.num, a.num, b.num, aa.tip.name, bb.tip.name)
@@ -364,10 +364,10 @@ func buildBond(t int, aa, bb *arc) (mems float64) {
 		mems += 2
 		aa.mate.tip = bb.tip
 
-//line grayspspan/grayspspan.gw:1238
+//line grayspspan/grayspspan.gw:1237
 	} else {
 
-//line grayspspan/grayspspan.gw:1326
+//line grayspspan/grayspspan.gw:1325
 		mems += 2
 		u, v = aa.tip, aa.mate.tip
 		if extraverbose {
@@ -380,18 +380,18 @@ func buildBond(t int, aa, bb *arc) (mems float64) {
 		u.deg--
 		v.deg--
 
-//line grayspspan/grayspspan.gw:1240
+//line grayspspan/grayspspan.gw:1239
 	}
 	mems += 2
 	bb.mate.bond = aa.bond // 없어질 결합을 기억해 둔다
 	mems += 2
 	aa.bond, aa.mate.bond = c, c // |c.lhist.bond|가 |c|를 가리킨다
 
-//line grayspspan/grayspspan.gw:1253
+//line grayspspan/grayspspan.gw:1252
 	if a.isLeaf() {
 		if b.isLeaf() {
 
-//line grayspspan/grayspspan.gw:1339
+//line grayspspan/grayspspan.gw:1338
 			mems += 4
 			a.lsib, a.rsib, b.lsib, b.rsib = b, b, a, a
 			mems++
@@ -405,10 +405,10 @@ func buildBond(t int, aa, bb *arc) (mems float64) {
 			mems++
 			c.scope = c
 
-//line grayspspan/grayspspan.gw:1256
+//line grayspspan/grayspspan.gw:1255
 		} else {
 
-//line grayspspan/grayspspan.gw:1358
+//line grayspspan/grayspspan.gw:1357
 			if bt != t {
 				mems += 4
 				a.lsib, a.rsib, b.lsib, b.rsib = b, b, a, a
@@ -436,11 +436,11 @@ func buildBond(t int, aa, bb *arc) (mems float64) {
 			c.right.left = c
 			c.left.right = c
 
-//line grayspspan/grayspspan.gw:1258
+//line grayspspan/grayspspan.gw:1257
 		}
 	} else if b.isLeaf() {
 
-//line grayspspan/grayspspan.gw:1386
+//line grayspspan/grayspspan.gw:1385
 		if at != t {
 			mems += 4
 			a.lsib, a.rsib, b.lsib, b.rsib = b, b, a, a
@@ -469,10 +469,10 @@ func buildBond(t int, aa, bb *arc) (mems float64) {
 		c.right.left = c
 		c.left.right = c
 
-//line grayspspan/grayspspan.gw:1261
+//line grayspspan/grayspspan.gw:1260
 	} else {
 
-//line grayspspan/grayspspan.gw:1419
+//line grayspspan/grayspspan.gw:1418
 		mems += 3
 		d = a.scope
 		c.rsave = d.right
@@ -484,7 +484,7 @@ func buildBond(t int, aa, bb *arc) (mems float64) {
 		c.left.right = c
 		if at != t {
 
-//line grayspspan/grayspspan.gw:1437
+//line grayspspan/grayspspan.gw:1436
 			mems += 2
 			c.lsave = a.left
 			mems += 3
@@ -513,10 +513,10 @@ func buildBond(t int, aa, bb *arc) (mems float64) {
 				}
 			}
 
-//line grayspspan/grayspspan.gw:1430
+//line grayspspan/grayspspan.gw:1429
 		} else if bt != t {
 
-//line grayspspan/grayspspan.gw:1466
+//line grayspspan/grayspspan.gw:1465
 			mems += 3
 			b.rsib = a.lchild
 			c.lchild = b.rsib
@@ -537,10 +537,10 @@ func buildBond(t int, aa, bb *arc) (mems float64) {
 			mems += 2
 			c.scope = b.scope
 
-//line grayspspan/grayspspan.gw:1432
+//line grayspspan/grayspspan.gw:1431
 		} else {
 
-//line grayspspan/grayspspan.gw:1490
+//line grayspspan/grayspspan.gw:1489
 			if d == a {
 				mems += 2
 				c.right = b.right
@@ -570,15 +570,15 @@ func buildBond(t int, aa, bb *arc) (mems float64) {
 				c.scope = c
 			}
 
-//line grayspspan/grayspspan.gw:1434
+//line grayspspan/grayspspan.gw:1433
 		}
 
-//line grayspspan/grayspspan.gw:1263
+//line grayspspan/grayspspan.gw:1262
 	}
 
-//line grayspspan/grayspspan.gw:1246
+//line grayspspan/grayspspan.gw:1245
 
-//line grayspspan/grayspspan.gw:1270
+//line grayspspan/grayspspan.gw:1269
 	if av != 0 {
 		mems += 4
 		a.up.down = a.down
@@ -614,11 +614,11 @@ func buildBond(t int, aa, bb *arc) (mems float64) {
 		c.down = tree
 	}
 
-//line grayspspan/grayspspan.gw:1247
+//line grayspspan/grayspspan.gw:1246
 	return
 }
 
-//line grayspspan/grayspspan.gw:1523
+//line grayspspan/grayspspan.gw:1522
 func deleteBonds(aa, bb *arc) (mems float64) {
 	var a, c *Bond
 	var u, v *vertex
@@ -649,7 +649,7 @@ func deleteBonds(aa, bb *arc) (mems float64) {
 	return
 }
 
-//line grayspspan/grayspspan.gw:1557
+//line grayspspan/grayspspan.gw:1556
 func endpoint(bb *arc) string {
 	if bb == nil {
 		return "endpoint "
@@ -657,10 +657,10 @@ func endpoint(bb *arc) string {
 	return ""
 }
 
-//line grayspspan/grayspspan.gw:53
+//line grayspspan/grayspspan.gw:52
 func main() {
 
-//line grayspspan/grayspspan.gw:81
+//line grayspspan/grayspspan.gw:80
 	var (
 		mems     float64 // 메모리 참조의 수
 		count    float64 // 찾은 나무의 수
@@ -673,25 +673,25 @@ func main() {
 		b        *Bond   // 지금 관심을 받는 결합
 	)
 
-//line grayspspan/grayspspan.gw:636
+//line grayspspan/grayspspan.gw:635
 	var stack []*vertex // 스택
 
-//line grayspspan/grayspspan.gw:768
+//line grayspspan/grayspspan.gw:767
 	var (
 		bonds  []int  // 수준 |l|에 들어설 때의 |bondcount|
 		shrunk []*arc // 수준 |l|에서 줄인 결합 $a_l$의 변
 	)
 
-//line grayspspan/grayspspan.gw:1585
+//line grayspspan/grayspspan.gw:1584
 	var (
 		a, c, d   *Bond // 허무는 결합 |c|와 그 두 자식, 그리고 도우미
 		t, at, bt int   // |c|, |a|, |b|의 종류
 		aa, bb    *arc  // 결합 |c|를 낳은 변들
 	)
 
-//line grayspspan/grayspspan.gw:55
+//line grayspspan/grayspspan.gw:54
 
-//line grayspspan/grayspspan.gw:109
+//line grayspspan/grayspspan.gw:108
 	if len(os.Args) < 2 {
 		fmt.Fprintf(os.Stderr, "Usage: %s foo.gb [[gory] details]\n", os.Args[0])
 		os.Exit(-11)
@@ -707,7 +707,7 @@ func main() {
 		os.Exit(-2)
 	}
 
-//line grayspspan/grayspspan.gw:295
+//line grayspspan/grayspspan.gw:294
 	all := make([]vertex, g.N+1)
 	vert = all[:g.N]
 	ours := make(map[*gbgraph.Arc]*arc)
@@ -724,7 +724,7 @@ func main() {
 		}
 	}
 
-//line grayspspan/grayspspan.gw:236
+//line grayspspan/grayspspan.gw:235
 	m = int(g.M / 2)
 	bondbase = make([]Bond, 3*m+1)
 	for i := range bondbase {
@@ -735,7 +735,7 @@ func main() {
 	// 작용 리스트는 비어서 시작한다
 	tree.up, tree.down = tree, tree // 나무 리스트도 그렇다
 
-//line grayspspan/grayspspan.gw:639
+//line grayspspan/grayspspan.gw:638
 	stack = make([]*vertex, len(all))
 	if verbose {
 		fmt.Fprintf(out, "Graph %s has the following edges:\n", g.ID)
@@ -747,7 +747,7 @@ func main() {
 		k--
 		v = stack[k]
 
-//line grayspspan/grayspspan.gw:665
+//line grayspspan/grayspspan.gw:664
 		f = new(arc) // 새 머리 노드
 		f.next = v.arcs
 		e, v.arcs, v.deg = v.arcs, f, 0
@@ -760,7 +760,7 @@ func main() {
 			}
 			e.prev = f
 
-//line grayspspan/grayspspan.gw:689
+//line grayspspan/grayspspan.gw:688
 			if e.mate == nil || e.mate.tip != v {
 				out.Flush()
 				fmt.Fprintf(os.Stderr, "Graph %s has an arc from %s to %s,\n",
@@ -769,9 +769,9 @@ func main() {
 				os.Exit(-3)
 			}
 
-//line grayspspan/grayspspan.gw:677
+//line grayspspan/grayspspan.gw:676
 
-//line grayspspan/grayspspan.gw:700
+//line grayspspan/grayspspan.gw:699
 			mems++
 			if e.bond == nil {
 				mems += 3
@@ -784,9 +784,9 @@ func main() {
 				}
 			}
 
-//line grayspspan/grayspspan.gw:678
+//line grayspspan/grayspspan.gw:677
 
-//line grayspspan/grayspspan.gw:716
+//line grayspspan/grayspspan.gw:715
 			mems++
 			if u.mark == 0 {
 				mems += 3
@@ -803,13 +803,13 @@ func main() {
 				b.down = tree
 			}
 
-//line grayspspan/grayspspan.gw:679
+//line grayspspan/grayspspan.gw:678
 			v.deg++
 			f, e = e, e.next
 		}
 		v.arcs.prev, f.next = f, v.arcs // 이중 연결을 마무리한다
 
-//line grayspspan/grayspspan.gw:650
+//line grayspspan/grayspspan.gw:649
 	}
 	if int64(n) < g.N {
 		out.Flush()
@@ -819,10 +819,10 @@ func main() {
 	mems++
 	topleaf, bondcount = m, m
 
-//line grayspspan/grayspspan.gw:56
+//line grayspspan/grayspspan.gw:55
 	if n > 1 {
 
-//line grayspspan/grayspspan.gw:1000
+//line grayspspan/grayspspan.gw:999
 		bonds = make([]int, n+1)
 		shrunk = make([]*arc, n+1)
 		for k = 0; k < n; k++ {
@@ -844,7 +844,7 @@ func main() {
 		}
 		l = 0
 
-//line grayspspan/grayspspan.gw:777
+//line grayspspan/grayspspan.gw:776
 	reduce:
 		for k > 0 {
 			mems++
@@ -853,7 +853,7 @@ func main() {
 			mems++
 			if v.mark > 1 {
 
-//line grayspspan/grayspspan.gw:815
+//line grayspspan/grayspspan.gw:814
 				mems += 2
 				for e = v.arcs.next; ; e = e.next {
 					mems++
@@ -887,16 +887,16 @@ func main() {
 					mems++
 				}
 
-//line grayspspan/grayspspan.gw:785
+//line grayspspan/grayspspan.gw:784
 			}
 			mems++
 			if v.deg < 3 {
 
-//line grayspspan/grayspspan.gw:851
+//line grayspspan/grayspspan.gw:850
 				v.mark = -1
 				if v.deg == 2 {
 
-//line grayspspan/grayspspan.gw:900
+//line grayspspan/grayspspan.gw:899
 					mems += 6
 					e = v.arcs.next
 					f = e.next
@@ -918,7 +918,7 @@ func main() {
 					}
 					mems += buildBond(1, e, f) // 새 직렬 결합을 짓는다
 
-//line grayspspan/grayspspan.gw:925
+//line grayspspan/grayspspan.gw:924
 					mems++
 					if u.mark != 0 {
 						mems++
@@ -940,10 +940,10 @@ func main() {
 						k++
 					}
 
-//line grayspspan/grayspspan.gw:854
+//line grayspspan/grayspspan.gw:853
 				} else if v.deg == 1 {
 
-//line grayspspan/grayspspan.gw:867
+//line grayspspan/grayspspan.gw:866
 					mems += 3
 					e = v.arcs.next
 					b = e.bond
@@ -971,13 +971,13 @@ func main() {
 						k++
 					}
 
-//line grayspspan/grayspspan.gw:856
+//line grayspspan/grayspspan.gw:855
 				} else {
 					v.mark = 0        // 마지막 꼭짓점은 없어지지 않는다
 					goto trivialgraph // |v.deg==0|이니 다른 꼭짓점은 남지 않았다
 				}
 
-//line grayspspan/grayspspan.gw:789
+//line grayspspan/grayspspan.gw:788
 			} else {
 				mems++
 				v.mark = 0
@@ -998,7 +998,7 @@ func main() {
 		e = b.lhist // |b.lhist.bond==b|다
 		shrunk[l] = e
 
-//line grayspspan/grayspspan.gw:952
+//line grayspspan/grayspspan.gw:951
 		mems += 2
 		u, v = e.tip, e.mate.tip
 		mems += 2
@@ -1023,7 +1023,7 @@ func main() {
 		mems++
 		ee = v.arcs // 이제 |f==u.arcs|다
 
-//line grayspspan/grayspspan.gw:978
+//line grayspspan/grayspspan.gw:977
 		mems += 4
 		f.prev.next = ee.next
 		ee.next.prev = f.prev
@@ -1038,13 +1038,13 @@ func main() {
 		u.mark, v.mark = -1, 2
 		k, stack[0] = 1, v
 
-//line grayspspan/grayspspan.gw:809
+//line grayspspan/grayspspan.gw:808
 		goto reduce
 
-//line grayspspan/grayspspan.gw:1021
+//line grayspspan/grayspspan.gw:1020
 	trivialgraph:
 
-//line grayspspan/grayspspan.gw:1155
+//line grayspspan/grayspspan.gw:1154
 		count++
 		if verbose {
 			fmt.Fprintf(out, "%.15g:", count)
@@ -1078,7 +1078,7 @@ func main() {
 		if verbose {
 			fmt.Fprintf(out, "+%d", b.num)
 
-//line grayspspan/grayspspan.gw:1194
+//line grayspspan/grayspspan.gw:1193
 			if extraverbose {
 				fmt.Fprint(out, " (")
 				for i := 1; i <= topleaf; i++ {
@@ -1091,11 +1091,11 @@ func main() {
 				fmt.Fprint(out, "\n")
 			}
 
-//line grayspspan/grayspspan.gw:1188
+//line grayspspan/grayspspan.gw:1187
 		}
 		inbond, outbond = nil, nil
 
-//line grayspspan/grayspspan.gw:1907
+//line grayspspan/grayspspan.gw:1906
 		for {
 			var q, l, r *Bond
 			mems++
@@ -1112,7 +1112,7 @@ func main() {
 				break
 			}
 
-//line grayspspan/grayspspan.gw:1950
+//line grayspspan/grayspspan.gw:1949
 			count++
 			mems += 2
 			l, r = b.des, b.des.rsib
@@ -1140,7 +1140,7 @@ func main() {
 			if verbose {
 				fmt.Fprintf(out, "%c%d", "-+"[k], q.num)
 
-//line grayspspan/grayspspan.gw:1194
+//line grayspspan/grayspspan.gw:1193
 				if extraverbose {
 					fmt.Fprint(out, " (")
 					for i := 1; i <= topleaf; i++ {
@@ -1153,16 +1153,16 @@ func main() {
 					fmt.Fprint(out, "\n")
 				}
 
-//line grayspspan/grayspspan.gw:1977
+//line grayspspan/grayspspan.gw:1976
 			}
 			mems++
 			b.des = r // ``방문''
 
-//line grayspspan/grayspspan.gw:1923
+//line grayspspan/grayspspan.gw:1922
 			mems++
 			if b.des == b.done {
 
-//line grayspspan/grayspspan.gw:1933
+//line grayspspan/grayspspan.gw:1932
 				mems++
 				b.done = l
 				mems++
@@ -1176,25 +1176,25 @@ func main() {
 				mems += 3
 				b.focus, l.focus = l.focus, l
 
-//line grayspspan/grayspspan.gw:1926
+//line grayspspan/grayspspan.gw:1925
 			}
 		}
 
-//line grayspspan/grayspspan.gw:1024
+//line grayspspan/grayspspan.gw:1023
 		for l > 0 {
 
-//line grayspspan/grayspspan.gw:1139
+//line grayspspan/grayspspan.gw:1138
 			mems++
 			for bondcount > bonds[l] {
 
-//line grayspspan/grayspspan.gw:1592
+//line grayspspan/grayspspan.gw:1591
 				c = &bondbase[bondcount]
 				bondcount--
 				mems += 3
 				t, aa, bb = c.typ, c.lhist, c.rhist
 				if t > 1 {
 
-//line grayspspan/grayspspan.gw:1865
+//line grayspspan/grayspspan.gw:1864
 					mems += 2
 					u, a = aa.mate.tip, aa.bond
 					mems++
@@ -1225,7 +1225,7 @@ func main() {
 						a.down = tree
 					}
 
-//line grayspspan/grayspspan.gw:1598
+//line grayspspan/grayspspan.gw:1597
 					continue
 				}
 				mems += 2
@@ -1238,7 +1238,7 @@ func main() {
 				at, bt = a.typ, b.typ
 				if t != 0 {
 
-//line grayspspan/grayspspan.gw:1655
+//line grayspspan/grayspspan.gw:1654
 					mems += 4
 					relink(bb.mate)
 					mems += 2
@@ -1251,10 +1251,10 @@ func main() {
 							c.num, a.num, b.num, aa.tip.name, bb.tip.name)
 					}
 
-//line grayspspan/grayspspan.gw:1610
+//line grayspspan/grayspspan.gw:1609
 				} else {
 
-//line grayspspan/grayspspan.gw:1671
+//line grayspspan/grayspspan.gw:1670
 					mems += 2
 					u, v = aa.tip, aa.mate.tip
 					mems += 12
@@ -1267,30 +1267,30 @@ func main() {
 							c.num, a.num, b.num, u.name, v.name)
 					}
 
-//line grayspspan/grayspspan.gw:1612
+//line grayspspan/grayspspan.gw:1611
 				}
 
-//line grayspspan/grayspspan.gw:1617
+//line grayspspan/grayspspan.gw:1616
 				if a.isLeaf() {
 					if b.isLeaf() {
 
-//line grayspspan/grayspspan.gw:1688
+//line grayspspan/grayspspan.gw:1687
 						a.lsib, a.rsib, b.lsib, b.rsib = nil, nil, nil, nil
 						mems += 3
 						action.right = c.right
 						action.right.left = action
 
-//line grayspspan/grayspspan.gw:1620
+//line grayspspan/grayspspan.gw:1619
 					} else {
 
-//line grayspspan/grayspspan.gw:1699
+//line grayspspan/grayspspan.gw:1698
 						if bt != t {
 							a.lsib, a.rsib, b.lsib, b.rsib = nil, nil, nil, nil
 							mems += 2
 							b.left = c.left
 						} else {
 
-//line grayspspan/grayspspan.gw:1721
+//line grayspspan/grayspspan.gw:1720
 							mems++
 							if c.des == a {
 								mems++
@@ -1303,7 +1303,7 @@ func main() {
 								b.des = c.des // 메모리 참조는 아래에서 센다
 							}
 
-//line grayspspan/grayspspan.gw:1705
+//line grayspspan/grayspspan.gw:1704
 							mems += 4
 							b.lchild.lsib = a.lsib
 							a.lsib.rsib = b.lchild
@@ -1316,18 +1316,18 @@ func main() {
 						mems += 2
 						b.left.right = b
 
-//line grayspspan/grayspspan.gw:1622
+//line grayspspan/grayspspan.gw:1621
 					}
 				} else if b.isLeaf() {
 
-//line grayspspan/grayspspan.gw:1734
+//line grayspspan/grayspspan.gw:1733
 					if at != t {
 						a.lsib, a.rsib, b.lsib, b.rsib = nil, nil, nil, nil
 						mems += 2
 						a.left = c.left
 					} else {
 
-//line grayspspan/grayspspan.gw:1753
+//line grayspspan/grayspspan.gw:1752
 						mems++
 						if c.des == b {
 							mems++
@@ -1340,7 +1340,7 @@ func main() {
 							a.des = c.des
 						}
 
-//line grayspspan/grayspspan.gw:1740
+//line grayspspan/grayspspan.gw:1739
 						mems += 4
 						a.lchild.lsib = b.lsib
 						b.lsib.rsib = a.lchild
@@ -1353,16 +1353,16 @@ func main() {
 					mems += 2
 					a.left.right = a
 
-//line grayspspan/grayspspan.gw:1625
+//line grayspspan/grayspspan.gw:1624
 				} else {
 
-//line grayspspan/grayspspan.gw:1769
+//line grayspspan/grayspspan.gw:1768
 					mems += 3
 					d = a.scope
 					d.right = c.rsave
 					if at != t {
 
-//line grayspspan/grayspspan.gw:1790
+//line grayspspan/grayspspan.gw:1789
 						mems += 2
 						a.left = c.lsave
 						if bt != t {
@@ -1372,7 +1372,7 @@ func main() {
 							b.left.right = b
 						} else {
 
-//line grayspspan/grayspspan.gw:1721
+//line grayspspan/grayspspan.gw:1720
 							mems++
 							if c.des == a {
 								mems++
@@ -1385,7 +1385,7 @@ func main() {
 								b.des = c.des // 메모리 참조는 아래에서 센다
 							}
 
-//line grayspspan/grayspspan.gw:1799
+//line grayspspan/grayspspan.gw:1798
 							mems += 4
 							b.lchild.lsib = a.lsib
 							a.lsib.rsib = b.lchild
@@ -1397,7 +1397,7 @@ func main() {
 							a.lsib, a.rsib = nil, nil
 						}
 
-//line grayspspan/grayspspan.gw:1774
+//line grayspspan/grayspspan.gw:1773
 					} else {
 						if d != a {
 							mems += 2
@@ -1405,7 +1405,7 @@ func main() {
 						}
 						if bt != t {
 
-//line grayspspan/grayspspan.gw:1753
+//line grayspspan/grayspspan.gw:1752
 							mems++
 							if c.des == b {
 								mems++
@@ -1418,7 +1418,7 @@ func main() {
 								a.des = c.des
 							}
 
-//line grayspspan/grayspspan.gw:1812
+//line grayspspan/grayspspan.gw:1811
 							mems += 4
 							a.lchild.lsib = b.lsib
 							b.lsib.rsib = a.lchild
@@ -1429,16 +1429,16 @@ func main() {
 							b.left.right = b
 							b.lsib, b.rsib = nil, nil
 
-//line grayspspan/grayspspan.gw:1781
+//line grayspspan/grayspspan.gw:1780
 						} else {
 
-//line grayspspan/grayspspan.gw:1827
+//line grayspspan/grayspspan.gw:1826
 							if c.val == t {
 								mems += 2
 								a.val, b.val = t, t
 							} else {
 
-//line grayspspan/grayspspan.gw:1848
+//line grayspspan/grayspspan.gw:1847
 								mems += 3
 								for d = c.des; ; d = d.lsib {
 									if d == a.lchild {
@@ -1453,7 +1453,7 @@ func main() {
 									mems++
 								}
 
-//line grayspspan/grayspspan.gw:1832
+//line grayspspan/grayspspan.gw:1831
 							}
 							mems += 6
 							d = a.lchild.lsib
@@ -1469,17 +1469,17 @@ func main() {
 							b.right.left = b
 							b.left.right = b
 
-//line grayspspan/grayspspan.gw:1783
+//line grayspspan/grayspspan.gw:1782
 						}
 					}
 					mems += 4
 					a.left.right = a
 					d.right.left = d
 
-//line grayspspan/grayspspan.gw:1627
+//line grayspspan/grayspspan.gw:1626
 				}
 
-//line grayspspan/grayspspan.gw:1630
+//line grayspspan/grayspspan.gw:1629
 				if c.val != 0 {
 					mems += 4
 					c.up.down = c.down
@@ -1500,14 +1500,14 @@ func main() {
 					b.down = tree
 				}
 
-//line grayspspan/grayspspan.gw:1142
+//line grayspspan/grayspspan.gw:1141
 			}
 
-//line grayspspan/grayspspan.gw:1026
+//line grayspspan/grayspspan.gw:1025
 			mems++
 			e = shrunk[l]
 
-//line grayspspan/grayspspan.gw:1043
+//line grayspspan/grayspspan.gw:1042
 			mems += 5
 			u, v = e.tip, e.mate.tip
 			v.deg -= u.deg - 2
@@ -1538,10 +1538,10 @@ func main() {
 			}
 			u.mark = 0 // $-1$이었다
 
-//line grayspspan/grayspspan.gw:1029
+//line grayspspan/grayspspan.gw:1028
 			l--
 
-//line grayspspan/grayspspan.gw:1078
+//line grayspspan/grayspspan.gw:1077
 			mems += 2
 			u, v = e.tip, e.mate.tip
 			mems++
@@ -1554,13 +1554,13 @@ func main() {
 						break
 					}
 
-//line grayspspan/grayspspan.gw:1102
+//line grayspspan/grayspspan.gw:1101
 					mems++
 					if f.tip.bfs == nil {
 						if f.tip == v {
 							if f != e.mate {
 
-//line grayspspan/grayspspan.gw:1117
+//line grayspspan/grayspspan.gw:1116
 								mems++
 								for u = e.tip; u != v; u = w {
 									mems++
@@ -1569,7 +1569,7 @@ func main() {
 									u.bfs = nil
 								}
 
-//line grayspspan/grayspspan.gw:1129
+//line grayspspan/grayspspan.gw:1128
 								outbond = e.bond
 								mems += deleteBonds(e, e.mate)
 								mems += 4
@@ -1579,7 +1579,7 @@ func main() {
 								e.tip.mark, e.mate.tip.mark = 1, 1
 								goto reduce
 
-//line grayspspan/grayspspan.gw:1107
+//line grayspspan/grayspspan.gw:1106
 							}
 						} else {
 							mems += 2
@@ -1589,7 +1589,7 @@ func main() {
 						}
 					}
 
-//line grayspspan/grayspspan.gw:1090
+//line grayspspan/grayspspan.gw:1089
 					mems++
 				}
 				mems++
@@ -1598,7 +1598,7 @@ func main() {
 				fmt.Fprintf(out, "Leaving level %d: %d is a bridge\n", l+1, e.bond.num)
 			}
 
-//line grayspspan/grayspspan.gw:1117
+//line grayspspan/grayspspan.gw:1116
 			mems++
 			for u = e.tip; u != v; u = w {
 				mems++
@@ -1607,7 +1607,7 @@ func main() {
 				u.bfs = nil
 			}
 
-//line grayspspan/grayspspan.gw:1031
+//line grayspspan/grayspspan.gw:1030
 			mems += 6
 			b = e.bond
 			b.up = tree.up
@@ -1616,7 +1616,7 @@ func main() {
 			b.down = tree
 		}
 
-//line grayspspan/grayspspan.gw:58
+//line grayspspan/grayspspan.gw:57
 	}
 	fmt.Fprintf(out, "Altogether %.15g spanning trees, using %.15g mems.\n",
 		count, mems)

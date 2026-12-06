@@ -1,4 +1,4 @@
-//line pipe-organ/pipe-organ.gw:42
+//line pipe-organ/pipe-organ.gw:41
 package main
 
 import (
@@ -9,16 +9,16 @@ import (
 	"strings"
 )
 
-//line pipe-organ/pipe-organ.gw:96
+//line pipe-organ/pipe-organ.gw:95
 const (
 	nkeys  = 144     // 건반과 페달의 수
 	nslots = 16 * 56 // 파이프 자리의 수
 )
 
-//line pipe-organ/pipe-organ.gw:104
+//line pipe-organ/pipe-organ.gw:103
 type Bits [nslots / 64]uint64
 
-//line pipe-organ/pipe-organ.gw:335
+//line pipe-organ/pipe-organ.gw:334
 type division struct {
 	name     string
 	switches []int
@@ -30,10 +30,10 @@ type division struct {
 	perK     []poly
 }
 
-//line pipe-organ/pipe-organ.gw:490
+//line pipe-organ/pipe-organ.gw:489
 type poly []*big.Int // $z^e$의 계수가 |p[e]|
 
-//line pipe-organ/pipe-organ.gw:110
+//line pipe-organ/pipe-organ.gw:109
 func organ(c uint32, key *[nkeys]bool) (b Bits) {
 	C := func(i int) bool { return c>>i&1 == 1 }
 	p := func(j int) bool { return 0 <= j && j < 32 && key[112+j] }
@@ -43,7 +43,7 @@ func organ(c uint32, key *[nkeys]bool) (b Bits) {
 		for i := 0; i < 16; i++ {
 			var v bool
 
-//line pipe-organ/pipe-organ.gw:130
+//line pipe-organ/pipe-organ.gw:129
 			switch {
 			case i <= 1:
 				v = C(i) && p(j) || C(i+15) && p(j-12)
@@ -65,7 +65,7 @@ func organ(c uint32, key *[nkeys]bool) (b Bits) {
 				v = C(14) && gs
 			}
 
-//line pipe-organ/pipe-organ.gw:119
+//line pipe-organ/pipe-organ.gw:118
 			if v {
 				b.set(i, j)
 			}
@@ -74,14 +74,14 @@ func organ(c uint32, key *[nkeys]bool) (b Bits) {
 	return
 }
 
-//line pipe-organ/pipe-organ.gw:156
+//line pipe-organ/pipe-organ.gw:155
 func single(c uint32, k int) Bits {
 	var key [nkeys]bool
 	key[k] = true
 	return organ(c, &key)
 }
 
-//line pipe-organ/pipe-organ.gw:165
+//line pipe-organ/pipe-organ.gw:164
 func (b *Bits) set(i, j int) { x := 56*i + j; b[x>>6] |= 1 << (x & 63) }
 
 func (b Bits) count() (n int) {
@@ -91,7 +91,7 @@ func (b Bits) count() (n int) {
 	return
 }
 
-//line pipe-organ/pipe-organ.gw:180
+//line pipe-organ/pipe-organ.gw:179
 func (b Bits) or(o Bits) (r Bits) {
 	for t := range b {
 		r[t] = b[t] | o[t]
@@ -117,7 +117,7 @@ func (b Bits) list() (r []int) {
 	return
 }
 
-//line pipe-organ/pipe-organ.gw:210
+//line pipe-organ/pipe-organ.gw:209
 func soundID(b Bits) (u uint64) {
 	for t, w := range b {
 		for ; w != 0; w &= w - 1 {
@@ -127,7 +127,7 @@ func soundID(b Bits) (u uint64) {
 	return
 }
 
-//line pipe-organ/pipe-organ.gw:222
+//line pipe-organ/pipe-organ.gw:221
 func verdict(ok bool) string {
 	if ok {
 		return "같다"
@@ -135,7 +135,7 @@ func verdict(ok bool) string {
 	return "다르다"
 }
 
-//line pipe-organ/pipe-organ.gw:349
+//line pipe-organ/pipe-organ.gw:348
 func (d *division) setting(k int) (c uint32) {
 	for t, sw := range d.switches {
 		if k>>t&1 == 1 {
@@ -145,7 +145,7 @@ func (d *division) setting(k int) (c uint32) {
 	return
 }
 
-//line pipe-organ/pipe-organ.gw:496
+//line pipe-organ/pipe-organ.gw:495
 func unit() poly { return poly{big.NewInt(1)} }
 
 func onePlus(n, m int) (r poly) {
@@ -155,7 +155,7 @@ func onePlus(n, m int) (r poly) {
 	return
 }
 
-//line pipe-organ/pipe-organ.gw:509
+//line pipe-organ/pipe-organ.gw:508
 func (a poly) addTerm(c *big.Int, e int) poly {
 	for len(a) <= e {
 		a = append(a, new(big.Int))
@@ -173,7 +173,7 @@ func (a poly) addShift(b poly, s int) poly {
 	return a
 }
 
-//line pipe-organ/pipe-organ.gw:529
+//line pipe-organ/pipe-organ.gw:528
 func (a poly) plus(s int64, b poly) (r poly) {
 	r = r.addShift(a, 0)
 	for e, c := range b {
@@ -193,7 +193,7 @@ func (a poly) mul(b poly) (r poly) {
 	return
 }
 
-//line pipe-organ/pipe-organ.gw:551
+//line pipe-organ/pipe-organ.gw:550
 func (a poly) pow(n int) poly {
 	r := unit()
 	for ; n > 0; n-- {
@@ -202,7 +202,7 @@ func (a poly) pow(n int) poly {
 	return r
 }
 
-//line pipe-organ/pipe-organ.gw:562
+//line pipe-organ/pipe-organ.gw:561
 func (a poly) coef(e int) *big.Int {
 	if e < len(a) {
 		return a[e]
@@ -219,13 +219,13 @@ func (a poly) equal(b poly) bool {
 	return true
 }
 
-//line pipe-organ/pipe-organ.gw:699
+//line pipe-organ/pipe-organ.gw:698
 func f(n int) poly { return onePlus(n, 56).plus(-1, unit()) }
 
-//line pipe-organ/pipe-organ.gw:700
+//line pipe-organ/pipe-organ.gw:699
 func g(m, n int) poly { return onePlus(n, 12).mul(onePlus(m, 44).plus(-1, unit())) }
 
-//line pipe-organ/pipe-organ.gw:790
+//line pipe-organ/pipe-organ.gw:789
 func chains(a, b int) (long, short poly) {
 	long = unit().addTerm(big.NewInt(3), a+2*b).addTerm(big.NewInt(2), 2*a+3*b).
 		addTerm(big.NewInt(1), 2*a+4*b).addTerm(big.NewInt(1), 3*a+4*b)
@@ -243,10 +243,10 @@ func hFixed(a, b int) poly {
 	return long.pow(8).mul(short.pow(4)).plus(-1, unit())
 }
 
-//line pipe-organ/pipe-organ.gw:56
+//line pipe-organ/pipe-organ.gw:55
 func main() {
 
-//line pipe-organ/pipe-organ.gw:235
+//line pipe-organ/pipe-organ.gw:234
 	var allKeys [nkeys]bool
 	for k := range allKeys {
 		allKeys[k] = true
@@ -265,9 +265,9 @@ func main() {
 		all.count(), verdict(all.count()+off.count() == nslots &&
 			all.or(off).count() == nslots))
 
-//line pipe-organ/pipe-organ.gw:58
+//line pipe-organ/pipe-organ.gw:57
 
-//line pipe-organ/pipe-organ.gw:270
+//line pipe-organ/pipe-organ.gw:269
 	var cands []uint32
 	for c := uint32(0); c < 1<<20; c++ {
 		if organ(c, &allKeys).count() >= 811 {
@@ -275,7 +275,7 @@ func main() {
 		}
 	}
 
-//line pipe-organ/pipe-organ.gw:293
+//line pipe-organ/pipe-organ.gw:292
 	masks := make([][nkeys]Bits, len(cands))
 	for ci, c := range cands {
 		for k := 0; k < nkeys; k++ {
@@ -283,13 +283,13 @@ func main() {
 		}
 	}
 
-//line pipe-organ/pipe-organ.gw:277
+//line pipe-organ/pipe-organ.gw:276
 	var lack []string
 	for _, x := range all.list() {
 		S := all
 		S[x>>6] &^= 1 << (x & 63)
 
-//line pipe-organ/pipe-organ.gw:301
+//line pipe-organ/pipe-organ.gw:300
 		for ci, c := range cands {
 			var key [nkeys]bool
 			for k := range key {
@@ -301,15 +301,15 @@ func main() {
 			}
 		}
 
-//line pipe-organ/pipe-organ.gw:282
+//line pipe-organ/pipe-organ.gw:281
 	}
 	fmt.Printf("(g) 파이프를 811개 이상 울릴 수 있는 설정은 %d가지다.\n", len(cands))
 	fmt.Printf("    Q_811 = %d (책에는 12): %s 하나가 빠진 소리\n",
 		len(lack), strings.Join(lack, " "))
 
-//line pipe-organ/pipe-organ.gw:59
+//line pipe-organ/pipe-organ.gw:58
 
-//line pipe-organ/pipe-organ.gw:362
+//line pipe-organ/pipe-organ.gw:361
 	pedal := &division{name: "P", switches: []int{0, 1, 2, 15, 16}, limit: 6}
 	for j := 0; j < 32; j++ {
 		pedal.keys = append(pedal.keys, 112+j)
@@ -322,7 +322,7 @@ func main() {
 		pedal.blocks = append(pedal.blocks, chain)
 	}
 
-//line pipe-organ/pipe-organ.gw:377
+//line pipe-organ/pipe-organ.gw:376
 	swell := &division{name: "S", switches: []int{3, 4, 5, 6, 7, 8}, limit: 4}
 	great := &division{name: "G", switches: []int{9, 10, 11, 12, 13, 14}, limit: 4}
 	for j := 0; j < 56; j++ {
@@ -332,13 +332,13 @@ func main() {
 		great.blocks = append(great.blocks, []int{56 + j})
 	}
 
-//line pipe-organ/pipe-organ.gw:374
+//line pipe-organ/pipe-organ.gw:373
 	divs := []*division{pedal, swell, great}
 
-//line pipe-organ/pipe-organ.gw:60
+//line pipe-organ/pipe-organ.gw:59
 	for _, d := range divs {
 
-//line pipe-organ/pipe-organ.gw:393
+//line pipe-organ/pipe-organ.gw:392
 		d.sounds = map[uint64]int{}
 		for k := 0; k < 1<<len(d.switches); k++ {
 			c := d.setting(k)
@@ -349,7 +349,7 @@ func main() {
 				}
 			}
 
-//line pipe-organ/pipe-organ.gw:409
+//line pipe-organ/pipe-organ.gw:408
 			var grow func(start int, u Bits)
 			grow = func(start int, u Bits) {
 				id := soundID(u)
@@ -364,12 +364,12 @@ func main() {
 			}
 			grow(0, Bits{})
 
-//line pipe-organ/pipe-organ.gw:403
+//line pipe-organ/pipe-organ.gw:402
 		}
 
-//line pipe-organ/pipe-organ.gw:62
+//line pipe-organ/pipe-organ.gw:61
 
-//line pipe-organ/pipe-organ.gw:433
+//line pipe-organ/pipe-organ.gw:432
 		nset := 1 << len(d.switches)
 		tabs := make([]map[Bits]uint64, len(d.blocks))
 		for bi, blk := range d.blocks {
@@ -386,7 +386,7 @@ func main() {
 			}
 		}
 
-//line pipe-organ/pipe-organ.gw:458
+//line pipe-organ/pipe-organ.gw:457
 		full := uint64(1)<<nset - 1
 		dp := map[uint64]poly{full: unit()}
 		for _, t := range tabs {
@@ -403,7 +403,7 @@ func main() {
 			dp = next
 		}
 
-//line pipe-organ/pipe-organ.gw:479
+//line pipe-organ/pipe-organ.gw:478
 		d.gf, d.perK = poly{}, make([]poly, nset)
 		for m, p := range dp {
 			k := bits.TrailingZeros64(m)
@@ -411,9 +411,9 @@ func main() {
 			d.perK[k] = d.perK[k].addShift(p, 0)
 		}
 
-//line pipe-organ/pipe-organ.gw:63
+//line pipe-organ/pipe-organ.gw:62
 
-//line pipe-organ/pipe-organ.gw:583
+//line pipe-organ/pipe-organ.gw:582
 		nk := 1 << len(d.switches)
 		small := make([][]int64, nk)
 		for k := range small {
@@ -431,16 +431,16 @@ func main() {
 		fmt.Printf("%s: 늘어놓은 작은 소리(%d파이프까지)가 동적 계획과 설정마다 %s.\n",
 			d.name, d.limit, verdict(ok))
 
-//line pipe-organ/pipe-organ.gw:64
+//line pipe-organ/pipe-organ.gw:63
 	}
 
-//line pipe-organ/pipe-organ.gw:604
+//line pipe-organ/pipe-organ.gw:603
 	P, S, G := pedal.gf, swell.gf, great.gf
 	Q := P.mul(S).mul(G)
 
-//line pipe-organ/pipe-organ.gw:66
+//line pipe-organ/pipe-organ.gw:65
 
-//line pipe-organ/pipe-organ.gw:612
+//line pipe-organ/pipe-organ.gw:611
 	type term struct {
 		e int
 		c string
@@ -457,16 +457,16 @@ func main() {
 		{"G", G, []term{{0, "1"}, {1, "268"}, {2, "8146"}, {3, "139452"},
 			{10, "178087336020"}, {374, "12"}, {380, "1"}}},
 
-//line pipe-organ/pipe-organ.gw:635
+//line pipe-organ/pipe-organ.gw:634
 		{"Q", Q, []term{{0, "1"}, {1, "700"}, {2, "173010"}, {3, "18838948"},
 			{4, "1054376915"}, {5, "38386611728"}, {6, "1039287557076"},
 			{7, "22560539157160"}, {8, "410723052356833"}, {9, "6457608682396156"},
 			{10, "89490036797524716"}, {811, "12"}, {812, "1"}}},
 
-//line pipe-organ/pipe-organ.gw:628
+//line pipe-organ/pipe-organ.gw:627
 	} {
 
-//line pipe-organ/pipe-organ.gw:643
+//line pipe-organ/pipe-organ.gw:642
 		var diff []string
 		for _, t := range row.terms {
 			if got := row.p.coef(t.e).String(); got != t.c {
@@ -485,10 +485,10 @@ func main() {
 		}
 		fmt.Printf("%s(z): %s\n", row.name, strings.Join(diff, "; "))
 
-//line pipe-organ/pipe-organ.gw:630
+//line pipe-organ/pipe-organ.gw:629
 	}
 
-//line pipe-organ/pipe-organ.gw:666
+//line pipe-organ/pipe-organ.gw:665
 	book := []string{".5", ".2", ".06", ".01", ".003", ".0005", ".00009", ".00002",
 		".000003"}
 	okr := true
@@ -500,7 +500,7 @@ func main() {
 	}
 	fmt.Printf("Q_n/C(812,n)의 비율은 책과 %s.\n", verdict(okr))
 
-//line pipe-organ/pipe-organ.gw:680
+//line pipe-organ/pipe-organ.gw:679
 	m := 0
 	for S.coef(m+1).Cmp(G.coef(m+1)) > 0 {
 		m++
@@ -512,9 +512,9 @@ func main() {
 	fmt.Printf("S_n > G_n은 1 <= n <= %d에서 성립하고, n = %d에서는 S_n %s G_n이다.\n",
 		m, m+1, rel)
 
-//line pipe-organ/pipe-organ.gw:67
+//line pipe-organ/pipe-organ.gw:66
 
-//line pipe-organ/pipe-organ.gw:731
+//line pipe-organ/pipe-organ.gw:730
 	var badG []int
 	for k := 0; k < 64; k++ {
 		c9, c10, c11, c12, c13, c14 := k&1, k>>1&1, k>>2&1, k>>3&1, k>>4&1, k>>5&1
@@ -535,7 +535,7 @@ func main() {
 	}
 	fmt.Printf("G_k: 공식이 동적 계획과 다른 k = %v\n", badG)
 
-//line pipe-organ/pipe-organ.gw:756
+//line pipe-organ/pipe-organ.gw:755
 	var badS []int
 	for k := 0; k < 64; k++ {
 		c3, c4, c5, c6, c7, c8 := k&1, k>>1&1, k>>2&1, k>>3&1, k>>4&1, k>>5&1
@@ -555,7 +555,7 @@ func main() {
 	}
 	fmt.Printf("S_k: 공식이 동적 계획과 다른 k = %v\n", badS)
 
-//line pipe-organ/pipe-organ.gw:708
+//line pipe-organ/pipe-organ.gw:707
 	for _, v := range []struct {
 		name string
 		h    func(a, b int) poly
@@ -564,7 +564,7 @@ func main() {
 		total := poly{}
 		for k := 0; k < 32; k++ {
 
-//line pipe-organ/pipe-organ.gw:816
+//line pipe-organ/pipe-organ.gw:815
 			c0, c1, c2, c15, c16 := k&1, k>>1&1, k>>2&1, k>>3&1, k>>4&1
 			e := c15 + c16
 			F, kind := unit(), "0"
@@ -578,7 +578,7 @@ func main() {
 				F, kind = onePlus(c0+c1+c2+e, 32).plus(-1, unit()), "첫째"
 			case c0 == c15 && c1 == c16 && c2 == 0:
 
-//line pipe-organ/pipe-organ.gw:839
+//line pipe-organ/pipe-organ.gw:838
 				a := c0 + c1
 				X := unit().addTerm(big.NewInt(3), 2*a).addTerm(big.NewInt(2), 3*a).
 					addTerm(big.NewInt(1), 4*a)
@@ -586,13 +586,13 @@ func main() {
 				Z := onePlus(2*a, 1)
 				F = X.pow(8).mul(Y.pow(4)).plus(-2, Y.pow(8).mul(Z.pow(4))).plus(1, Z.pow(8))
 
-//line pipe-organ/pipe-organ.gw:829
+//line pipe-organ/pipe-organ.gw:828
 				kind = "둘째"
 			default:
 				F, kind = v.h(c0+c1+c2+e-2, 1), "나머지"
 			}
 
-//line pipe-organ/pipe-organ.gw:716
+//line pipe-organ/pipe-organ.gw:715
 			total = total.plus(1, F)
 			if !F.equal(pedal.perK[k]) {
 				bad = append(bad, fmt.Sprintf("%d(%s)", k, kind))
@@ -602,9 +602,9 @@ func main() {
 			strings.Join(bad, " "), total.coef(3), total.coef(10))
 	}
 
-//line pipe-organ/pipe-organ.gw:68
+//line pipe-organ/pipe-organ.gw:67
 
-//line pipe-organ/pipe-organ.gw:855
+//line pipe-organ/pipe-organ.gw:854
 	var alone Bits
 	for _, d := range divs {
 		for id := range d.sounds {
@@ -621,7 +621,7 @@ func main() {
 	fmt.Printf("(f) Q_1 = %d이고, 혼자 울릴 수 없는 파이프는 줄 14와 15라는 것이 책과 %s.\n",
 		alone.count(), verdict(alone.or(deep) == all && alone.count()+deep.count() == 812))
 
-//line pipe-organ/pipe-organ.gw:878
+//line pipe-organ/pipe-organ.gw:877
 	okE := true
 	for i := 0; i < 16; i++ {
 		for i2 := 0; i2 < 16; i2++ {
@@ -629,7 +629,7 @@ func main() {
 				i != i2 && (3 <= i && i <= 8 && 3 <= i2 && i2 <= 8 ||
 					9 <= i && 9 <= i2))
 
-//line pipe-organ/pipe-organ.gw:893
+//line pipe-organ/pipe-organ.gw:892
 			can := true
 			for t, d := range divs {
 				var part Bits
@@ -643,11 +643,11 @@ func main() {
 				}
 			}
 
-//line pipe-organ/pipe-organ.gw:885
+//line pipe-organ/pipe-organ.gw:884
 			okE = okE && can == book
 		}
 	}
 	fmt.Printf("(e) 256가지 쌍의 판정이 책과 %s.\n", verdict(okE))
 
-//line pipe-organ/pipe-organ.gw:69
+//line pipe-organ/pipe-organ.gw:68
 }

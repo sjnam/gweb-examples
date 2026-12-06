@@ -1,16 +1,12 @@
 \input kotexgweb
 \input luamplib.sty
 @i ../types.gw
-\datethis
 
 \def\title{소머즈의 N 여왕}
 
 % 지수 안의 식별자. 본문의 |half|처럼 상자에 넣은 본문 이탤릭으로 짜되 첨자 크기로.
 % 수식의 \it는 글자마다 이탤릭 보정이 붙어 벌어지고, 첨자 글꼴도 없어 죽는다.
 \font\sevenit=cmti7
-
-% 그림 설명. \centerline과 달리 길면 여러 줄로 접힌다.
-\def\figcap#1{\smallskip{\narrower\noindent #1\par}\medskip}
 
 % 그림들이 함께 쓰는 정의. 뒤따르는 \mplibcode 토막이 물려받도록
 % \mplibcodeinherit 을 켜 둔다.

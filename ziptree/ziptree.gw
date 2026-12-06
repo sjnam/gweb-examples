@@ -6,7 +6,6 @@
 \input luamplib.sty
 
 \def\title{ZIP TREE}
-\datethis
 
 @** 들어가며.
 {\it 짚트리\/}({\it zip tree\/})는 Tarjan, Levy, Timmel이 소개한 {\it 무작위 이진

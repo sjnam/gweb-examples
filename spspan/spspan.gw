@@ -2,7 +2,6 @@
 \input luamplib.sty
 \everymplib{input spspan;} % 그림 둘은 spspan.mp 안에 있다.
 @i ../types.gw
-\datethis
 
 \def\title{직병렬 그래프의 신장 나무}
 \def\adj{\mathrel{\!\mathrel-\mkern-8mu\mathrel-\mkern-8mu\mathrel-\!}}

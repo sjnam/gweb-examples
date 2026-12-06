@@ -1,3 +1,4 @@
+@i ../types.gw
 \input kotexgweb
 \input luamplib.sty
 
@@ -81,11 +82,7 @@ sheet := "DCEABEBCEABEAEDBDABB"; wrongq := 19;
 \endmplibcode
 
 \def\title{스무 문제}
-\datethis
 
-% 그림 설명. \centerline과 달리 길면 여러 줄로 접힌다.
-\def\figcap#1{\smallskip{\narrower\noindent #1\par}\medskip}
-\def\dts{\mathinner{\ldotp\ldotp}}
 \def\opt#1{\hbox{(#1)}}
 
 % 표 666을 커누스의 책과 같은 모양으로 짠다. 문제 줄은 폭 전체를 쓰고 보기

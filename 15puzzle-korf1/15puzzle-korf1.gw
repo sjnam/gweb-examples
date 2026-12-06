@@ -1,6 +1,5 @@
 \input kotexgweb
 @i ../types.gw
-\datethis
 
 \def\title{15 퍼즐 (코르프 1)}
 

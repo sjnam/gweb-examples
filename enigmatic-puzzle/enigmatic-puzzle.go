@@ -1,4 +1,4 @@
-//line enigmatic-puzzle/enigmatic-puzzle.gw:50
+//line enigmatic-puzzle/enigmatic-puzzle.gw:47
 package main
 
 import (
@@ -10,57 +10,57 @@ import (
 	"sync/atomic"
 )
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:504
+//line enigmatic-puzzle/enigmatic-puzzle.gw:501
 const (
 	nn    = 351 // 글자 짝의 수
 	maxm  = 25  // 크립의 최대 길이
 	maxmc = 150 // 암호문의 최대 길이
 )
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:951
+//line enigmatic-puzzle/enigmatic-puzzle.gw:948
 const (
 	memsize    = 4000
 	clausesize = 6000
 	maxsols    = 10000
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:955
+//line enigmatic-puzzle/enigmatic-puzzle.gw:952
 )
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:1205
+//line enigmatic-puzzle/enigmatic-puzzle.gw:1202
 const maxsetups = 500
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:1353
+//line enigmatic-puzzle/enigmatic-puzzle.gw:1350
 const maxscore = 10000
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:100
+//line enigmatic-puzzle/enigmatic-puzzle.gw:97
 type worker struct {
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:276
+//line enigmatic-puzzle/enigmatic-puzzle.gw:273
 	perm  [3][26]int // 고른 회전자 셋의 치환
 	iperm [3][26]int // 그 역치환
 	pos   [3]int     // 느린 것, 가운데 것, 빠른 것의 자리
 	off   [3]int     // 링 설정을 뺀 회전량
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:451
+//line enigmatic-puzzle/enigmatic-puzzle.gw:448
 	enc [26][26][26][26]uint8 // 지금 로터로 만든 치환들
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:564
+//line enigmatic-puzzle/enigmatic-puzzle.gw:561
 	rep  [nn]int // 이 원소가 든 류의 대표
 	size [nn]int // 대표가 이끄는 류의 크기
 	bits [nn]int // 류에 나오는 글자들. 겹치면 $-1$
 	link [nn]int // 같은 류의 다음 원소
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:612
+//line enigmatic-puzzle/enigmatic-puzzle.gw:609
 	fullswap [maxm][26]int // 지금 다루는 치환들
 	used     [26]int       // 지금 다루는 글자들에 몇 번 나오는가
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:885
+//line enigmatic-puzzle/enigmatic-puzzle.gw:882
 	klass      [nn]int
 	kbits      [nn]int
 	konstraint [26]uint64
 	nvars      int
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:964
+//line enigmatic-puzzle/enigmatic-puzzle.gw:961
 	mem     [memsize]uint32 // 리터럴 번호를 담는 칸들
 	cmem    [clausesize]clauseRec
 	nonspec int         // 진짜 절이 시작하는 자리
@@ -68,7 +68,7 @@ type worker struct {
 	sols    int         // 찾은 해의 수
 	plugs   [maxsols][27]int
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:1208
+//line enigmatic-puzzle/enigmatic-puzzle.gw:1205
 	startpos [maxsetups][3]int
 	rings    [maxsetups][3]int
 	start    [3]int
@@ -77,21 +77,21 @@ type worker struct {
 	prefix   int
 	setups   int
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:1362
+//line enigmatic-puzzle/enigmatic-puzzle.gw:1359
 	bestscore int
 	plntxt    [maxmc]int
 	plugboard [26]int
 	tally     [maxscore]int
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:1579
+//line enigmatic-puzzle/enigmatic-puzzle.gw:1576
 	cases, fails, hardcases, hardfails  int
 	varsmax, clausesmax, cellsmax       int
 	solsmax, setupsmax, solsbysetupsmax int
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:102
+//line enigmatic-puzzle/enigmatic-puzzle.gw:99
 }
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:113
+//line enigmatic-puzzle/enigmatic-puzzle.gw:110
 type unit struct {
 	r0, r1, r2 int      // 이 칸이 맡은 회전자 배치
 	p0         int      // 이 칸이 맡은 느린 회전자의 회전량
@@ -101,26 +101,26 @@ type unit struct {
 	hits       []cand   // 찍힐 수 있는 후보들
 }
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:127
+//line enigmatic-puzzle/enigmatic-puzzle.gw:124
 type cand struct {
 	idx   int    // 이 칸 안에서 몇 번째 평문인가
 	score int    // 다섯 글자 빈도로 매긴 점수
 	line  string // 일련번호를 뺀 나머지
 }
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:386
+//line enigmatic-puzzle/enigmatic-puzzle.gw:383
 type node struct {
 	parent, sibling int    // 색인. 없으면 $-1$
 	del             [3]int // 세 회전량이 늘어난 양
 }
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:958
+//line enigmatic-puzzle/enigmatic-puzzle.gw:955
 type clauseRec struct {
 	start uint32 // 이 절의 칸이 시작하는 |mem| 안의 주소
 	wlink uint32 // 감시 목록의 다음 절
 }
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:244
+//line enigmatic-puzzle/enigmatic-puzzle.gw:241
 var (
 	rotorName = [5]string{"I", "II", "III", "IV", "V"}
 	rotorPerm = [5]string{
@@ -132,38 +132,38 @@ var (
 	reflector = "YRUHQSLDPXNGOKMIEBFZCWVJAT" // 반사판 \.B
 )
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:270
+//line enigmatic-puzzle/enigmatic-puzzle.gw:267
 var (
 	refl  [26]int // 반사판 치환
 	mod26 [26 + 26]int
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:273
+//line enigmatic-puzzle/enigmatic-puzzle.gw:270
 )
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:392
+//line enigmatic-puzzle/enigmatic-puzzle.gw:389
 var (
 	delta [676]node // $1+3+5+\cdots+51=676$
 	level [26]int   // 각 층의 노드를 잇는 목록의 머리
 )
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:511
+//line enigmatic-puzzle/enigmatic-puzzle.gw:508
 var rowadd = [26]int{0, 25, 49, 72, 94, 115, 135, 154, 172, 189, 205, 220,
 	234, 247, 259, 270, 280, 289, 297, 304, 310, 315, 319, 322, 324, 325}
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:519
+//line enigmatic-puzzle/enigmatic-puzzle.gw:516
 var (
 	self  [nn]int // $v\mapsto v$
 	ones  [nn]int // 모두 $1$
 	bits0 [nn]int // 짝 하나만 든 류의 비트
 )
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:549
+//line enigmatic-puzzle/enigmatic-puzzle.gw:546
 var locTab [26][26]int
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:561
+//line enigmatic-puzzle/enigmatic-puzzle.gw:558
 var name [nn]string
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:602
+//line enigmatic-puzzle/enigmatic-puzzle.gw:599
 var (
 	plaintext  [maxm]int  // 주어진 크립
 	ciphertext [maxmc]int // 주어진 암호문
@@ -172,31 +172,31 @@ var (
 	pused      [26]int // 크립에 이 글자가 몇 번 나오는가
 	corpusFile = "VOL1TEXT"
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:609
+//line enigmatic-puzzle/enigmatic-puzzle.gw:606
 )
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:1356
+//line enigmatic-puzzle/enigmatic-puzzle.gw:1353
 var (
 	score [26][26][26][26][26]int32
 	tally [maxscore]int
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:1359
+//line enigmatic-puzzle/enigmatic-puzzle.gw:1356
 )
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:1569
+//line enigmatic-puzzle/enigmatic-puzzle.gw:1566
 var (
 	count                               int
 	cases, fails, hardcases, hardfails  int
 	varsmax, clausesmax, cellsmax       int
 	solsmax, setupsmax, solsbysetupsmax int
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:1574
+//line enigmatic-puzzle/enigmatic-puzzle.gw:1571
 )
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:552
+//line enigmatic-puzzle/enigmatic-puzzle.gw:549
 func loc(i, j int) int { return locTab[i][j] }
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:574
+//line enigmatic-puzzle/enigmatic-puzzle.gw:571
 func (w *worker) yewnion(u, v int) int {
 	rep, size, bits, link := &w.rep, &w.size, &w.bits, &w.link
 	s, t := rep[u], rep[v]
@@ -220,17 +220,17 @@ func (w *worker) yewnion(u, v int) int {
 	return s
 }
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:673
+//line enigmatic-puzzle/enigmatic-puzzle.gw:670
 func (w *worker) scan(un *unit) {
 	perm, iperm, pos, off, enc := &w.perm, &w.iperm, &w.pos, &w.off, &w.enc
 	var k, jj, kk, p1, p2, pp int
 	r0, r1, r2, p0 := un.r0, un.r1, un.r2, un.p0
 	w.bestscore = 0 // 칸마다 새로 센다. 그래야 되풀 때 빠뜨리는 것이 없다
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:697
+//line enigmatic-puzzle/enigmatic-puzzle.gw:694
 	k, jj = 0, r0
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:689
+//line enigmatic-puzzle/enigmatic-puzzle.gw:686
 	for i := 0; i < 26; i++ {
 		perm[k][i] = int(rotorPerm[jj][i] - 'A')
 	}
@@ -238,12 +238,12 @@ func (w *worker) scan(un *unit) {
 		iperm[k][perm[k][i]] = i
 	}
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:679
+//line enigmatic-puzzle/enigmatic-puzzle.gw:676
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:701
+//line enigmatic-puzzle/enigmatic-puzzle.gw:698
 	k, jj = 1, r1
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:689
+//line enigmatic-puzzle/enigmatic-puzzle.gw:686
 	for i := 0; i < 26; i++ {
 		perm[k][i] = int(rotorPerm[jj][i] - 'A')
 	}
@@ -251,12 +251,12 @@ func (w *worker) scan(un *unit) {
 		iperm[k][perm[k][i]] = i
 	}
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:680
+//line enigmatic-puzzle/enigmatic-puzzle.gw:677
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:705
+//line enigmatic-puzzle/enigmatic-puzzle.gw:702
 	k, jj = 2, r2
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:689
+//line enigmatic-puzzle/enigmatic-puzzle.gw:686
 	for i := 0; i < 26; i++ {
 		perm[k][i] = int(rotorPerm[jj][i] - 'A')
 	}
@@ -264,16 +264,16 @@ func (w *worker) scan(un *unit) {
 		iperm[k][perm[k][i]] = i
 	}
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:681
+//line enigmatic-puzzle/enigmatic-puzzle.gw:678
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:454
+//line enigmatic-puzzle/enigmatic-puzzle.gw:451
 	for off[0] = 0; off[0] < 26; off[0]++ {
 		for off[1] = 0; off[1] < 26; off[1]++ {
 			for off[2] = 0; off[2] < 26; off[2]++ {
 				for j := 0; j < 26; j++ {
 					c := j
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:286
+//line enigmatic-puzzle/enigmatic-puzzle.gw:283
 					c = mod26[perm[2][mod26[c+off[2]]]+26-off[2]]
 					c = mod26[perm[1][mod26[c+off[1]]]+26-off[1]]
 					c = mod26[perm[0][mod26[c+off[0]]]+26-off[0]]
@@ -282,23 +282,23 @@ func (w *worker) scan(un *unit) {
 					c = mod26[iperm[1][mod26[c+off[1]]]+26-off[1]]
 					c = mod26[iperm[2][mod26[c+off[2]]]+26-off[2]]
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:460
+//line enigmatic-puzzle/enigmatic-puzzle.gw:457
 					enc[off[0]][off[1]][off[2]][j] = uint8(c)
 				}
 			}
 		}
 	}
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:682
+//line enigmatic-puzzle/enigmatic-puzzle.gw:679
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:711
+//line enigmatic-puzzle/enigmatic-puzzle.gw:708
 	for p1 = 0; p1 < 26; p1++ {
 		for p2 = 0; p2 < 26; p2++ {
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:722
+//line enigmatic-puzzle/enigmatic-puzzle.gw:719
 			for pp = level[plainsize-1]; pp >= 0; pp = delta[pp].sibling {
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:737
+//line enigmatic-puzzle/enigmatic-puzzle.gw:734
 				for k, q := plainsize-1, pp; k >= 0; k, q = k-1, delta[q].parent {
 					d := delta[q].del
 					e := &enc[mod26[p0+d[0]]][mod26[p1+d[1]]][mod26[p2+d[2]]]
@@ -307,11 +307,11 @@ func (w *worker) scan(un *unit) {
 					}
 				}
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:724
+//line enigmatic-puzzle/enigmatic-puzzle.gw:721
 			nextkk:
 				for kk = 0; kk+plainsize <= ciphersize; kk++ {
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:749
+//line enigmatic-puzzle/enigmatic-puzzle.gw:746
 					clash := false
 					for i := 0; i < plainsize; i++ {
 						if plaintext[i] == ciphertext[kk+i] {
@@ -323,17 +323,17 @@ func (w *worker) scan(un *unit) {
 						continue
 					}
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:727
+//line enigmatic-puzzle/enigmatic-puzzle.gw:724
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:761
+//line enigmatic-puzzle/enigmatic-puzzle.gw:758
 					w.used = pused
 					for i := 0; i < plainsize; i++ {
 						w.used[ciphertext[kk+i]]++
 					}
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:728
+//line enigmatic-puzzle/enigmatic-puzzle.gw:725
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:775
+//line enigmatic-puzzle/enigmatic-puzzle.gw:772
 					copy(w.rep[:], self[:])
 					copy(w.link[:], self[:])
 					copy(w.size[:], ones[:])
@@ -344,16 +344,16 @@ func (w *worker) scan(un *unit) {
 						}
 					}
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:729
+//line enigmatic-puzzle/enigmatic-puzzle.gw:726
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:802
+//line enigmatic-puzzle/enigmatic-puzzle.gw:799
 					giant, hit := -1, 0
 					for i := 0; i < 26; i++ {
 						if w.used[i] == 0 {
 							continue
 						}
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:828
+//line enigmatic-puzzle/enigmatic-puzzle.gw:825
 						c := 0
 						for j := 0; j < 26; j++ {
 							if s := w.rep[loc(i, j)]; w.bits[s] >= 0 {
@@ -361,7 +361,7 @@ func (w *worker) scan(un *unit) {
 							}
 						}
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:808
+//line enigmatic-puzzle/enigmatic-puzzle.gw:805
 						if c == 0 {
 							continue nextkk // 글자 |i|가 지워졌으니 해가 아니다
 						}
@@ -378,7 +378,7 @@ func (w *worker) scan(un *unit) {
 					}
 					if giant >= 0 {
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:843
+//line enigmatic-puzzle/enigmatic-puzzle.gw:840
 						for {
 							change := false
 							for k := 0; k < nn; k++ {
@@ -390,13 +390,13 @@ func (w *worker) scan(un *unit) {
 								break
 							}
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:857
+//line enigmatic-puzzle/enigmatic-puzzle.gw:854
 							for i := 0; i < 26; i++ {
 								if w.used[i] == 0 || (1<<i)&w.bits[giant] != 0 {
 									continue
 								}
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:828
+//line enigmatic-puzzle/enigmatic-puzzle.gw:825
 								c := 0
 								for j := 0; j < 26; j++ {
 									if s := w.rep[loc(i, j)]; w.bits[s] >= 0 {
@@ -404,7 +404,7 @@ func (w *worker) scan(un *unit) {
 									}
 								}
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:862
+//line enigmatic-puzzle/enigmatic-puzzle.gw:859
 								if c == 0 {
 									continue nextkk
 								}
@@ -416,13 +416,13 @@ func (w *worker) scan(un *unit) {
 								}
 							}
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:854
+//line enigmatic-puzzle/enigmatic-puzzle.gw:851
 						}
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:824
+//line enigmatic-puzzle/enigmatic-puzzle.gw:821
 					}
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:891
+//line enigmatic-puzzle/enigmatic-puzzle.gw:888
 					w.cases++
 					w.nvars = 0
 					for k := 0; k < nn; k++ {
@@ -442,14 +442,14 @@ func (w *worker) scan(un *unit) {
 						}
 					} else {
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:1221
+//line enigmatic-puzzle/enigmatic-puzzle.gw:1218
 						w.setups, w.prefix = 0, kk
 						w.root[0], w.root[1], w.root[2] = p0, p1, p2
 						d := delta[pp].del
 						switch {
 						case d[0] != 0:
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:1237
+//line enigmatic-puzzle/enigmatic-puzzle.gw:1234
 							if d[1] == 1 {
 								w.outbig(w.prefix + 1)
 							} else {
@@ -460,35 +460,35 @@ func (w *worker) scan(un *unit) {
 								w.outbig(w.prefix + 1 + delta[q].del[2])
 							}
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:1227
+//line enigmatic-puzzle/enigmatic-puzzle.gw:1224
 						case d[1] != 0:
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:1248
+//line enigmatic-puzzle/enigmatic-puzzle.gw:1245
 							q := delta[pp].parent
 							for delta[q].del[1] != 0 {
 								q = delta[q].parent
 							}
 							w.outmedium((w.prefix + 1 + delta[q].del[2]) % 26)
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:1229
+//line enigmatic-puzzle/enigmatic-puzzle.gw:1226
 						default:
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:1258
+//line enigmatic-puzzle/enigmatic-puzzle.gw:1255
 							for k := (w.prefix + plainsize) % 26; k != (w.prefix+1)%26; k = (k + 1) % 26 {
 								w.outmedium(k)
 							}
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:1231
+//line enigmatic-puzzle/enigmatic-puzzle.gw:1228
 						}
 						if w.sols*w.setups > w.solsbysetupsmax {
 							w.solsbysetupsmax = w.sols * w.setups
 						}
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:1408
+//line enigmatic-puzzle/enigmatic-puzzle.gw:1405
 						for i := 0; i < w.setups; i++ {
 							for j := 0; j < w.sols; j++ {
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:1415
+//line enigmatic-puzzle/enigmatic-puzzle.gw:1412
 								un.nplain++
 								un.pcode = append(un.pcode, uint16((p0*26+p1)*26+p2))
 								for k := 0; k < 3; k++ {
@@ -496,18 +496,18 @@ func (w *worker) scan(un *unit) {
 									off[k] = mod26[pos[k]+26-w.rings[i][k]]
 								}
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:1435
+//line enigmatic-puzzle/enigmatic-puzzle.gw:1432
 								for k := 0; w.plugs[j][k] >= 0; k++ {
 									nm := name[w.plugs[j][k]]
 									u, v := int(nm[0]-'A'), int(nm[1]-'A')
 									w.plugboard[u], w.plugboard[v] = v, u
 								}
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:1422
+//line enigmatic-puzzle/enigmatic-puzzle.gw:1419
 								for k := 0; k < ciphersize; k++ {
 									c := ciphertext[k]
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:302
+//line enigmatic-puzzle/enigmatic-puzzle.gw:299
 									switch {
 									case pos[1] == 25: // 큰 자리올림: 셋이 함께 돈다
 										pos[0], off[0] = mod26[pos[0]+1], mod26[off[0]+1]
@@ -519,10 +519,10 @@ func (w *worker) scan(un *unit) {
 										pos[2], off[2] = mod26[pos[2]+1], mod26[off[2]+1]
 									}
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:1425
+//line enigmatic-puzzle/enigmatic-puzzle.gw:1422
 									c = w.plugboard[c]
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:286
+//line enigmatic-puzzle/enigmatic-puzzle.gw:283
 									c = mod26[perm[2][mod26[c+off[2]]]+26-off[2]]
 									c = mod26[perm[1][mod26[c+off[1]]]+26-off[1]]
 									c = mod26[perm[0][mod26[c+off[0]]]+26-off[0]]
@@ -531,18 +531,18 @@ func (w *worker) scan(un *unit) {
 									c = mod26[iperm[1][mod26[c+off[1]]]+26-off[1]]
 									c = mod26[iperm[2][mod26[c+off[2]]]+26-off[2]]
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:1427
+//line enigmatic-puzzle/enigmatic-puzzle.gw:1424
 									w.plntxt[k] = w.plugboard[c]
 								}
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:1445
+//line enigmatic-puzzle/enigmatic-puzzle.gw:1442
 								for k := 0; k < plainsize; k++ {
 									if w.plntxt[k+w.prefix] != plaintext[k] {
 										fmt.Fprintln(os.Stderr, "이런, 내가 뭔가 잘못했다.")
 									}
 								}
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:1461
+//line enigmatic-puzzle/enigmatic-puzzle.gw:1458
 								s := 0
 								for k := 4; k < ciphersize; k++ {
 									s += int(score[w.plntxt[k-4]][w.plntxt[k-3]][w.plntxt[k-2]][w.plntxt[k-1]][w.plntxt[k]])
@@ -552,7 +552,7 @@ func (w *worker) scan(un *unit) {
 								}
 								if s >= w.bestscore || s >= 6000 {
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:1474
+//line enigmatic-puzzle/enigmatic-puzzle.gw:1471
 									var b strings.Builder
 									for k := 0; k < ciphersize; k++ {
 										b.WriteByte(byte('A' + w.plntxt[k]))
@@ -569,29 +569,29 @@ func (w *worker) scan(un *unit) {
 									fmt.Fprintf(&b, " (%c%c%c) %6d", p0+'A', p1+'A', p2+'A', s)
 									un.hits = append(un.hits, cand{un.nplain, s, b.String()})
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:1470
+//line enigmatic-puzzle/enigmatic-puzzle.gw:1467
 									w.bestscore = s
 								}
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:1411
+//line enigmatic-puzzle/enigmatic-puzzle.gw:1408
 							}
 						}
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:910
+//line enigmatic-puzzle/enigmatic-puzzle.gw:907
 					}
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:730
+//line enigmatic-puzzle/enigmatic-puzzle.gw:727
 				}
 			}
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:714
+//line enigmatic-puzzle/enigmatic-puzzle.gw:711
 		}
 	}
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:683
+//line enigmatic-puzzle/enigmatic-puzzle.gw:680
 }
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:927
+//line enigmatic-puzzle/enigmatic-puzzle.gw:924
 func (wk *worker) satSolve() {
 	mem, cmem, move := &wk.mem, &wk.cmem, &wk.move
 	klass, kbits, konstraint := &wk.klass, &wk.kbits, &wk.konstraint
@@ -603,26 +603,26 @@ func (wk *worker) satSolve() {
 	defer func() {
 		wk.sols = sols
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:1191
+//line enigmatic-puzzle/enigmatic-puzzle.gw:1188
 		for c := 0; c <= clauses; c++ {
 			cmem[c] = clauseRec{}
 		}
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:938
+//line enigmatic-puzzle/enigmatic-puzzle.gw:935
 	}()
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:984
+//line enigmatic-puzzle/enigmatic-puzzle.gw:981
 	for j := 0; j < nvars; j++ {
 		for k := j + 1; k < nvars; k++ {
 			if kbits[j]&kbits[k] != 0 {
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:1014
+//line enigmatic-puzzle/enigmatic-puzzle.gw:1011
 				st := cells
 				mem[cells] = uint32(j + j + 3)   // $\bar x_j$
 				mem[cells+1] = uint32(k + k + 3) // $\bar x_k$
 				cells += 2
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:1004
+//line enigmatic-puzzle/enigmatic-puzzle.gw:1001
 				if cells == st {
 					return // 빈 절이 나왔다---풀 수 없다
 				}
@@ -632,13 +632,13 @@ func (wk *worker) satSolve() {
 				clauses++
 				cmem[clauses].start = uint32(cells)
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:988
+//line enigmatic-puzzle/enigmatic-puzzle.gw:985
 			}
 		}
 	}
 	if nvars > 64 {
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:1070
+//line enigmatic-puzzle/enigmatic-puzzle.gw:1067
 		wk.hardcases++
 		for i := 0; i < 26; i++ {
 			st := cells
@@ -649,7 +649,7 @@ func (wk *worker) satSolve() {
 				}
 			}
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:1004
+//line enigmatic-puzzle/enigmatic-puzzle.gw:1001
 			if cells == st {
 				return // 빈 절이 나왔다---풀 수 없다
 			}
@@ -659,13 +659,13 @@ func (wk *worker) satSolve() {
 			clauses++
 			cmem[clauses].start = uint32(cells)
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:1080
+//line enigmatic-puzzle/enigmatic-puzzle.gw:1077
 		}
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:993
+//line enigmatic-puzzle/enigmatic-puzzle.gw:990
 	} else {
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:1021
+//line enigmatic-puzzle/enigmatic-puzzle.gw:1018
 		mk := 0
 		for i := 0; i < 26; i++ {
 			var bb uint64
@@ -675,7 +675,7 @@ func (wk *worker) satSolve() {
 				}
 			}
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:1039
+//line enigmatic-puzzle/enigmatic-puzzle.gw:1036
 			k := 0
 			for k < mk {
 				if konstraint[k]&bb == konstraint[k] {
@@ -693,11 +693,11 @@ func (wk *worker) satSolve() {
 				mk++
 			}
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:1030
+//line enigmatic-puzzle/enigmatic-puzzle.gw:1027
 		}
 		for j := 0; j < mk; j++ {
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:1057
+//line enigmatic-puzzle/enigmatic-puzzle.gw:1054
 			st := cells
 			for k, bb := 0, uint64(1); bb != 0 && bb <= konstraint[j]; k, bb = k+1, bb<<1 {
 				if bb&konstraint[j] != 0 {
@@ -706,7 +706,7 @@ func (wk *worker) satSolve() {
 				}
 			}
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:1004
+//line enigmatic-puzzle/enigmatic-puzzle.gw:1001
 			if cells == st {
 				return // 빈 절이 나왔다---풀 수 없다
 			}
@@ -716,22 +716,22 @@ func (wk *worker) satSolve() {
 			clauses++
 			cmem[clauses].start = uint32(cells)
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:1033
+//line enigmatic-puzzle/enigmatic-puzzle.gw:1030
 		}
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:995
+//line enigmatic-puzzle/enigmatic-puzzle.gw:992
 	}
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:940
+//line enigmatic-puzzle/enigmatic-puzzle.gw:937
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:1092
+//line enigmatic-puzzle/enigmatic-puzzle.gw:1089
 	var c, i, j, k, p, q, w uint32
 	var level, parity int
 	level = 1
 newlevel:
 	if level > vars {
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:1156
+//line enigmatic-puzzle/enigmatic-puzzle.gw:1153
 		jj := 0
 		for k := 1; k < level; k++ {
 			if move[k]&1 != 0 {
@@ -761,23 +761,23 @@ newlevel:
 			wk.clausesmax = clauses
 		}
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:1098
+//line enigmatic-puzzle/enigmatic-puzzle.gw:1095
 		goto backtrack
 	}
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:1121
+//line enigmatic-puzzle/enigmatic-puzzle.gw:1118
 	if cmem[level+level+1].wlink != 0 || cmem[level+level].wlink == 0 {
 		move[level] = 1
 	} else {
 		move[level] = 0
 	}
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:1101
+//line enigmatic-puzzle/enigmatic-puzzle.gw:1098
 tryit:
 	parity = move[level] & 1
 	w = uint32(level + level + 1 - parity)
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:1131
+//line enigmatic-puzzle/enigmatic-puzzle.gw:1128
 	for c = cmem[w].wlink; c != 0; c = q {
 		i, q, j = cmem[c].start, cmem[c].wlink, cmem[c+1].start
 		for p = i + 1; p < j; p++ {
@@ -795,7 +795,7 @@ tryit:
 	}
 	cmem[w].wlink = 0
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:1105
+//line enigmatic-puzzle/enigmatic-puzzle.gw:1102
 	level++
 	goto newlevel
 tryagain:
@@ -809,10 +809,10 @@ backtrack:
 		goto tryagain
 	}
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:941
+//line enigmatic-puzzle/enigmatic-puzzle.gw:938
 }
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:1266
+//line enigmatic-puzzle/enigmatic-puzzle.gw:1263
 func (w *worker) outbig(bigcarry int) {
 	start, now, root := &w.start, &w.now, &w.root
 	startpos, rings, prefix := &w.startpos, &w.rings, w.prefix
@@ -827,7 +827,7 @@ func (w *worker) outbig(bigcarry int) {
 	now[2] = (start[2] + prefix + 1) % 26
 	now[1] = start[1] + (start[2]+prefix+1)/26 - 25*now[0]
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:1283
+//line enigmatic-puzzle/enigmatic-puzzle.gw:1280
 	for i := 0; i < 3; i++ {
 		startpos[w.setups][i] = start[i]
 		rings[w.setups][i] = (now[i] + 26 - root[i]) % 26
@@ -841,22 +841,22 @@ func (w *worker) outbig(bigcarry int) {
 		w.setupsmax = w.setups
 	}
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:1280
+//line enigmatic-puzzle/enigmatic-puzzle.gw:1277
 }
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:1310
+//line enigmatic-puzzle/enigmatic-puzzle.gw:1307
 func (w *worker) outmedium(carry int) {
 	start, now, root := &w.start, &w.now, &w.root
 	startpos, rings, prefix := &w.startpos, &w.rings, w.prefix
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:1322
+//line enigmatic-puzzle/enigmatic-puzzle.gw:1319
 	start[2] = 25 - carry
 	start[1] = 0
 	now[2] = (start[2] + prefix + 1) % 26
 	now[1] = (start[2] + prefix + 1) / 26
 	now[0] = 0
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:1283
+//line enigmatic-puzzle/enigmatic-puzzle.gw:1280
 	for i := 0; i < 3; i++ {
 		startpos[w.setups][i] = start[i]
 		rings[w.setups][i] = (now[i] + 26 - root[i]) % 26
@@ -870,7 +870,7 @@ func (w *worker) outmedium(carry int) {
 		w.setupsmax = w.setups
 	}
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:1314
+//line enigmatic-puzzle/enigmatic-puzzle.gw:1311
 	for bigcarry := carry + 1; bigcarry < ciphersize; bigcarry += 26 {
 		if bigcarry <= prefix || bigcarry >= prefix+plainsize {
 			w.outbig(bigcarry)
@@ -878,15 +878,15 @@ func (w *worker) outmedium(carry int) {
 	}
 }
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:66
+//line enigmatic-puzzle/enigmatic-puzzle.gw:63
 func main() {
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:1600
+//line enigmatic-puzzle/enigmatic-puzzle.gw:1597
 	var k int
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:68
+//line enigmatic-puzzle/enigmatic-puzzle.gw:65
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:616
+//line enigmatic-puzzle/enigmatic-puzzle.gw:613
 	args := os.Args[1:]
 	if len(args) >= 3 {
 		corpusFile, args = args[2], args[:2]
@@ -897,7 +897,7 @@ func main() {
 	}
 	crib, cipher := args[0], args[1]
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:630
+//line enigmatic-puzzle/enigmatic-puzzle.gw:627
 	plainsize, ciphersize = len(crib), len(cipher)
 	if plainsize > maxm || ciphersize > maxmc || plainsize > ciphersize {
 		fmt.Fprintf(os.Stderr, "크립은 %d글자까지, 암호문은 %d글자까지, 그리고 크립이 더 짧아야 한다!\n",
@@ -918,15 +918,15 @@ func main() {
 	}
 	fmt.Fprintf(os.Stderr, "크립 %d글자, 암호문 %d글자로 시작한다.\n", plainsize, ciphersize)
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:69
+//line enigmatic-puzzle/enigmatic-puzzle.gw:66
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:651
+//line enigmatic-puzzle/enigmatic-puzzle.gw:648
 	for i := 0; i < 26; i++ {
 		mod26[i], mod26[i+26] = i, i
 		refl[i] = int(reflector[i] - 'A')
 	}
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:526
+//line enigmatic-puzzle/enigmatic-puzzle.gw:523
 	for i := 0; i < 26; i++ {
 		for j := 0; j < 26; j++ {
 			if i <= j {
@@ -945,14 +945,14 @@ func main() {
 		}
 	}
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:403
+//line enigmatic-puzzle/enigmatic-puzzle.gw:400
 	for k := range level {
 		level[k] = -1
 	}
 	delta[0].parent, delta[0].sibling = -1, -1
 	j, p := 1, 0
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:418
+//line enigmatic-puzzle/enigmatic-puzzle.gw:415
 	k = 1
 	newnode := func(a, b, c int) {
 		delta[j].parent, delta[j].sibling = p, level[k]
@@ -961,12 +961,12 @@ func main() {
 		j++
 	}
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:409
+//line enigmatic-puzzle/enigmatic-puzzle.gw:406
 	newnode(0, 0, 1)
 	newnode(0, 1, 1)
 	newnode(1, 1, 1)
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:427
+//line enigmatic-puzzle/enigmatic-puzzle.gw:424
 	for k = 2; k < 26; k++ {
 		for p = level[k-1]; p >= 0; p = delta[p].sibling {
 			d := delta[p].del
@@ -985,14 +985,14 @@ func main() {
 		}
 	}
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:657
+//line enigmatic-puzzle/enigmatic-puzzle.gw:654
 	for i := 0; i < 26; i++ {
 		for j := i; j < 26; j++ {
 			name[loc(i, j)] = string([]byte{byte('A' + i), byte('A' + j)})
 		}
 	}
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:1371
+//line enigmatic-puzzle/enigmatic-puzzle.gw:1368
 	text, err := os.ReadFile(corpusFile)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "원문 파일을 열 수 없다: %v\n", err)
@@ -1009,7 +1009,7 @@ func main() {
 		os.Exit(1)
 	}
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:1393
+//line enigmatic-puzzle/enigmatic-puzzle.gw:1390
 	var w [5]int
 	for i := 0; i < 4; i++ {
 		w[i+1] = int(text[i] - 'A')
@@ -1019,12 +1019,12 @@ func main() {
 		score[w[0]][w[1]][w[2]][w[3]][w[4]]++
 	}
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:1387
+//line enigmatic-puzzle/enigmatic-puzzle.gw:1384
 	fmt.Fprintf(os.Stderr, "원문 %s에서 대문자 %d개를 읽었다.\n", corpusFile, len(text))
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:70
+//line enigmatic-puzzle/enigmatic-puzzle.gw:67
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:137
+//line enigmatic-puzzle/enigmatic-puzzle.gw:134
 	var units []unit
 	for r0 := 0; r0 < 5; r0++ {
 		for r1 := 0; r1 < 5; r1++ {
@@ -1042,7 +1042,7 @@ func main() {
 		}
 	}
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:163
+//line enigmatic-puzzle/enigmatic-puzzle.gw:160
 	nw := runtime.NumCPU()
 	if nw > len(units) {
 		nw = len(units)
@@ -1064,12 +1064,12 @@ func main() {
 				}
 				w.scan(&units[n])
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:1509
+//line enigmatic-puzzle/enigmatic-puzzle.gw:1506
 				emit.Lock()
 				units[n].done = true
 				for ndone < len(units) && units[ndone].done {
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:1524
+//line enigmatic-puzzle/enigmatic-puzzle.gw:1521
 					u := &units[ndone]
 					for _, h := range u.hits {
 						if h.score >= best || h.score >= 6000 {
@@ -1078,7 +1078,7 @@ func main() {
 						}
 					}
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:1541
+//line enigmatic-puzzle/enigmatic-puzzle.gw:1538
 					for m := (base/250000 + 1) * 250000; m <= base+u.nplain; m += 250000 {
 						pc := int(u.pcode[m-base-1])
 						fmt.Fprintf(os.Stderr, "... 여기까지 평문 %d개, %s %s %s %c%c%c\n", m,
@@ -1086,25 +1086,25 @@ func main() {
 							pc/676+'A', pc/26%26+'A', pc%26+'A')
 					}
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:1532
+//line enigmatic-puzzle/enigmatic-puzzle.gw:1529
 					base += u.nplain
 					u.hits, u.pcode = nil, nil
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:1513
+//line enigmatic-puzzle/enigmatic-puzzle.gw:1510
 					ndone++
 				}
 				emit.Unlock()
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:184
+//line enigmatic-puzzle/enigmatic-puzzle.gw:181
 			}
 		}(workers[t])
 	}
 	wg.Wait()
 	count = base
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:71
+//line enigmatic-puzzle/enigmatic-puzzle.gw:68
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:1552
+//line enigmatic-puzzle/enigmatic-puzzle.gw:1549
 	for _, w := range workers {
 		for s := 0; s < maxscore; s++ {
 			tally[s] += w.tally[s]
@@ -1117,9 +1117,9 @@ func main() {
 		solsbysetupsmax = max(solsbysetupsmax, w.solsbysetupsmax)
 	}
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:72
+//line enigmatic-puzzle/enigmatic-puzzle.gw:69
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:1584
+//line enigmatic-puzzle/enigmatic-puzzle.gw:1581
 	for s := 0; s < maxscore; s++ {
 		if tally[s] != 0 {
 			fmt.Printf("%10d:%10d\n", s, tally[s])
@@ -1132,5 +1132,5 @@ func main() {
 	fmt.Fprintf(os.Stderr, " 최대 해 %d개, 설정 %d개, 해 곱하기 설정 %d개.\n",
 		solsmax, setupsmax, solsbysetupsmax)
 
-//line enigmatic-puzzle/enigmatic-puzzle.gw:73
+//line enigmatic-puzzle/enigmatic-puzzle.gw:70
 }

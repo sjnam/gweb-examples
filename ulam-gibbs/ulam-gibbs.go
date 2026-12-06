@@ -1,4 +1,4 @@
-//line ulam-gibbs/ulam-gibbs.gw:126
+//line ulam-gibbs/ulam-gibbs.gw:125
 package main
 
 import (
@@ -9,7 +9,7 @@ import (
 	"unsafe"
 )
 
-//line ulam-gibbs/ulam-gibbs.gw:104
+//line ulam-gibbs/ulam-gibbs.gw:103
 const (
 	showUsageStats       = 1    // 시간과 공간 쓰임을 알린다
 	showCompressionStats = 2    // |isUlam| 부호화를 자세히 알린다
@@ -24,28 +24,28 @@ const (
 	showInlierAnchors    = 1024 // 두 안값이 울람 수를 이룰 때 알린다
 )
 
-//line ulam-gibbs/ulam-gibbs.gw:738
+//line ulam-gibbs/ulam-gibbs.gw:737
 const (
 	loOut = 0 // 잉여가 작은 목록의 머리
 	hiOut = 1 // 잉여가 큰 목록의 머리
 )
 
-//line ulam-gibbs/ulam-gibbs.gw:771
+//line ulam-gibbs/ulam-gibbs.gw:770
 const (
 	null   = 0 // 목록의 끝
 	danger = 1 // 잘라 낸 목록의 끝
 )
 
-//line ulam-gibbs/ulam-gibbs.gw:899
+//line ulam-gibbs/ulam-gibbs.gw:898
 const flag = 0x80000000 // |next| 밭에 잠시 얹는 표시
 
-//line ulam-gibbs/ulam-gibbs.gw:1063
+//line ulam-gibbs/ulam-gibbs.gw:1062
 const (
 	bincolors = 16  // 그림에 쓰는 색의 수
 	binsize   = 128 // 잉여의 범위를 나눈 칸의 수
 )
 
-//line ulam-gibbs/ulam-gibbs.gw:265
+//line ulam-gibbs/ulam-gibbs.gw:264
 type stat struct {
 	n    uint64  // 표본의 수
 	mean float32 // 경험적 평균
@@ -53,14 +53,14 @@ type stat struct {
 	ex   uint64  // |max|를 낳은 극단적인 보기
 }
 
-//line ulam-gibbs/ulam-gibbs.gw:722
+//line ulam-gibbs/ulam-gibbs.gw:721
 type node struct {
 	u    uint64 // 울람 수
 	r    int32  // 그 잉여
 	next int32  // |r|의 차례로 다음 노드를 가리킨다
 }
 
-//line ulam-gibbs/ulam-gibbs.gw:192
+//line ulam-gibbs/ulam-gibbs.gw:191
 var (
 	maxn                  uint64                                        // 셈하려는 울람 수의 개수
 	vbose                                              = showUsageStats // 수다스러움의 정도
@@ -84,7 +84,7 @@ var (
 	out                   = bufio.NewWriter(os.Stdout)                  // 표준 출력
 )
 
-//line ulam-gibbs/ulam-gibbs.gw:601
+//line ulam-gibbs/ulam-gibbs.gw:600
 var (
 	isUlam, isUm         []byte      // 울람 수인지 가리는 주 배열
 	curSl                uint64      // |isUm|의 앞쪽 이만큼 바이트는 제대로 채워졌다
@@ -96,7 +96,7 @@ var (
 	codeUse, codeExample [256]uint64 // |code|의 통계
 )
 
-//line ulam-gibbs/ulam-gibbs.gw:749
+//line ulam-gibbs/ulam-gibbs.gw:748
 var (
 	window   []uint64    // 최근 울람 수를 기억하는 고리 버퍼
 	nw       int         // $n\mod|windowSize|$
@@ -107,7 +107,7 @@ var (
 	insStats [2]stat     // 두 목록에 넣을 때의 통계
 )
 
-//line ulam-gibbs/ulam-gibbs.gw:1069
+//line ulam-gibbs/ulam-gibbs.gw:1068
 var (
 	windowStats     stat                       // 창 고리를 돈 횟수
 	yesBin, missBin [bincolors][binsize]uint64 // 히스토그램
@@ -115,7 +115,7 @@ var (
 	beta            int                        // 둘째 첨자의 축척
 )
 
-//line ulam-gibbs/ulam-gibbs.gw:1218
+//line ulam-gibbs/ulam-gibbs.gw:1217
 var (
 	lampthresh                    float64   // |lamp*thresh|
 	lowestOutlier, highestOutlier int       // 가장 멀리 나간 바깥값
@@ -132,20 +132,20 @@ var (
 	ulamness                      int       // |u|가 울람 수인가
 )
 
-//line ulam-gibbs/ulam-gibbs.gw:1470
+//line ulam-gibbs/ulam-gibbs.gw:1469
 var (
 	acc    [binsize]uint64 // 누적한 히스토그램 자료
 	prev   [binsize]int    // 앞서 내놓은, 반올림한 히스토그램 자료
 	factor float64         // \MP\ 출력에서 히스토그램 자료의 축척
 )
 
-//line ulam-gibbs/ulam-gibbs.gw:186
+//line ulam-gibbs/ulam-gibbs.gw:185
 func sscan(s string, p any) int {
 	n, _ := fmt.Sscan(s, p)
 	return n - 1
 }
 
-//line ulam-gibbs/ulam-gibbs.gw:273
+//line ulam-gibbs/ulam-gibbs.gw:272
 func recordStat(s *stat, datum int, u uint64) {
 	if s.n == 0 {
 		s.n, s.mean, s.max, s.ex = 1, float32(datum), datum, u
@@ -158,7 +158,7 @@ func recordStat(s *stat, datum int, u uint64) {
 	}
 }
 
-//line ulam-gibbs/ulam-gibbs.gw:644
+//line ulam-gibbs/ulam-gibbs.gw:643
 func ulamq(x uint64) bool { // |x|가 울람 수인가
 	if x >= curSlot {
 		return curCode&(1<<(x-curSlot)) != 0
@@ -169,30 +169,30 @@ func ulamq(x uint64) bool { // |x|가 울람 수인가
 	q, r := x/uint64(bitsPerCompressedByte), x%uint64(bitsPerCompressedByte)
 	mems++
 	c := isUm[q]
-//line ulam-gibbs/ulam-gibbs.gw:653
+//line ulam-gibbs/ulam-gibbs.gw:652
 	mems++
 	t := code[c]
-//line ulam-gibbs/ulam-gibbs.gw:654
+//line ulam-gibbs/ulam-gibbs.gw:653
 	return t&(1<<r) != 0
 }
 
-//line ulam-gibbs/ulam-gibbs.gw:744
+//line ulam-gibbs/ulam-gibbs.gw:743
 func bar(r int) int {
 	return lamp - r
 }
 
-//line ulam-gibbs/ulam-gibbs.gw:796
+//line ulam-gibbs/ulam-gibbs.gw:795
 func ins(head int, u uint64, r int) bool {
 	var j, x, y, z, count int
 	if avail != 0 {
 		mems++
 		z = avail
 		avail = int(nmem[avail].next) // 되살린 노드를 다시 쓴다
-//line ulam-gibbs/ulam-gibbs.gw:800
+//line ulam-gibbs/ulam-gibbs.gw:799
 	} else if nodePtr < 2+outliers {
 		z = nodePtr
 		nodePtr++
-//line ulam-gibbs/ulam-gibbs.gw:802
+//line ulam-gibbs/ulam-gibbs.gw:801
 	} else {
 		fmt.Fprintf(os.Stderr, "어이쿠, 바깥값 자리가 넘친다(크기=%d)!\n", outliers)
 		return false // 더 둘 자리가 없다
@@ -200,20 +200,20 @@ func ins(head int, u uint64, r int) bool {
 	mems += 2
 	nmem[z].u = u
 	nmem[z].r = int32(r)
-//line ulam-gibbs/ulam-gibbs.gw:807
+//line ulam-gibbs/ulam-gibbs.gw:806
 	if vbose&showOutlierDetails != 0 {
 		fmt.Fprintf(os.Stderr, " (%s %d 기억, %s=%d)\n",
 			nearName(r), u, keyName(head), r)
 	}
 
-//line ulam-gibbs/ulam-gibbs.gw:828
+//line ulam-gibbs/ulam-gibbs.gw:827
 	j = int(uint64(r) * uint64(isize) / uint64(lamp))
 	mems++
 	x = int(inx[head][j])
-//line ulam-gibbs/ulam-gibbs.gw:830
+//line ulam-gibbs/ulam-gibbs.gw:829
 	mems++
 	y = int(nmem[x].next)
-//line ulam-gibbs/ulam-gibbs.gw:831
+//line ulam-gibbs/ulam-gibbs.gw:830
 	for count = 1; y > danger; count++ {
 		mems++
 		if int(nmem[y].r) > r {
@@ -222,14 +222,14 @@ func ins(head int, u uint64, r int) bool {
 		mems++
 		x = y
 		y = int(nmem[x].next)
-//line ulam-gibbs/ulam-gibbs.gw:837
+//line ulam-gibbs/ulam-gibbs.gw:836
 	}
 
-//line ulam-gibbs/ulam-gibbs.gw:812
+//line ulam-gibbs/ulam-gibbs.gw:811
 	mems += 2
 	nmem[x].next = int32(z)
 	nmem[z].next = int32(y)
-//line ulam-gibbs/ulam-gibbs.gw:813
+//line ulam-gibbs/ulam-gibbs.gw:812
 	for j++; j <= isize/2; j, count = j+1, count+1 {
 		mems += 2
 		if int(nmem[inx[head][j]].r) > r {
@@ -237,13 +237,13 @@ func ins(head int, u uint64, r int) bool {
 		}
 		mems++
 		inx[head][j] = uint32(z)
-//line ulam-gibbs/ulam-gibbs.gw:819
+//line ulam-gibbs/ulam-gibbs.gw:818
 	}
 	recordStat(&insStats[head], count, u)
 	return true
 }
 
-//line ulam-gibbs/ulam-gibbs.gw:842
+//line ulam-gibbs/ulam-gibbs.gw:841
 func nearName(r int) string {
 	if r > lamp/3 {
 		return "준바깥값"
@@ -258,18 +258,18 @@ func keyName(head int) string {
 	return "r"
 }
 
-//line ulam-gibbs/ulam-gibbs.gw:869
+//line ulam-gibbs/ulam-gibbs.gw:868
 func forget(head int, u uint64, r int) {
 	var j, x, y, count int
 
-//line ulam-gibbs/ulam-gibbs.gw:828
+//line ulam-gibbs/ulam-gibbs.gw:827
 	j = int(uint64(r) * uint64(isize) / uint64(lamp))
 	mems++
 	x = int(inx[head][j])
-//line ulam-gibbs/ulam-gibbs.gw:830
+//line ulam-gibbs/ulam-gibbs.gw:829
 	mems++
 	y = int(nmem[x].next)
-//line ulam-gibbs/ulam-gibbs.gw:831
+//line ulam-gibbs/ulam-gibbs.gw:830
 	for count = 1; y > danger; count++ {
 		mems++
 		if int(nmem[y].r) > r {
@@ -278,13 +278,13 @@ func forget(head int, u uint64, r int) {
 		mems++
 		x = y
 		y = int(nmem[x].next)
-//line ulam-gibbs/ulam-gibbs.gw:837
+//line ulam-gibbs/ulam-gibbs.gw:836
 	}
 
-//line ulam-gibbs/ulam-gibbs.gw:872
+//line ulam-gibbs/ulam-gibbs.gw:871
 	mems++
 	nmem[x].next = danger // 뒤따르는 것을 모두 잘라 낸다
-//line ulam-gibbs/ulam-gibbs.gw:873
+//line ulam-gibbs/ulam-gibbs.gw:872
 	if y > danger {
 		for x = y; ; count++ {
 			mems++
@@ -300,12 +300,12 @@ func forget(head int, u uint64, r int) {
 		mems++
 		nmem[y].next = int32(avail)
 		avail = x
-//line ulam-gibbs/ulam-gibbs.gw:886
+//line ulam-gibbs/ulam-gibbs.gw:885
 	}
 	recordStat(&insStats[head], count, u)
 }
 
-//line ulam-gibbs/ulam-gibbs.gw:902
+//line ulam-gibbs/ulam-gibbs.gw:901
 func sanity() {
 	var h, j, nextj, x, y, r, lastr int
 	var u, lastu uint64
@@ -340,7 +340,7 @@ func sanity() {
 	}
 }
 
-//line ulam-gibbs/ulam-gibbs.gw:1051
+//line ulam-gibbs/ulam-gibbs.gw:1050
 func ulamName(hit bool) string {
 	if hit {
 		return "울람 수"
@@ -348,20 +348,20 @@ func ulamName(hit bool) string {
 	return "울람 헛수"
 }
 
-//line ulam-gibbs/ulam-gibbs.gw:1405
+//line ulam-gibbs/ulam-gibbs.gw:1404
 func dumpStats(s stat) {
 	fmt.Fprintf(os.Stderr, "n %d, 평균 %.6g, 최대 %d (%d)\n",
 		s.n, float64(s.mean), s.max, s.ex)
 }
 
-//line ulam-gibbs/ulam-gibbs.gw:141
+//line ulam-gibbs/ulam-gibbs.gw:140
 func main() {
 	var i, j, k, r, rp, t, x, count int
 	var n, u, up uint64
 	var hits bool
 	var g float64
 
-//line ulam-gibbs/ulam-gibbs.gw:162
+//line ulam-gibbs/ulam-gibbs.gw:161
 	if len(os.Args) == 1 {
 		k = 1
 	} else {
@@ -374,7 +374,7 @@ func main() {
 			}
 			switch c {
 
-//line ulam-gibbs/ulam-gibbs.gw:216
+//line ulam-gibbs/ulam-gibbs.gw:215
 			case 'v':
 				k |= sscan(a[1:], &vbose)
 			case 'p':
@@ -406,14 +406,14 @@ func main() {
 					fmt.Fprintf(os.Stderr, "미안하지만 파일 %s에 쓸 수 없다!\n", mpName)
 				}
 
-//line ulam-gibbs/ulam-gibbs.gw:174
+//line ulam-gibbs/ulam-gibbs.gw:173
 			default:
 				k = 1 // 알 수 없는 옵션
 			}
 		}
 	}
 
-//line ulam-gibbs/ulam-gibbs.gw:252
+//line ulam-gibbs/ulam-gibbs.gw:251
 	if k != 0 || maxn == 0 || uncompressedBytes < 3 ||
 		bitsPerCompressedByte <= 0 || bitsPerCompressedByte > 32 ||
 		uncompressedBytes%bitsPerCompressedByte != 0 ||
@@ -424,9 +424,9 @@ func main() {
 		os.Exit(1)
 	}
 
-//line ulam-gibbs/ulam-gibbs.gw:147
+//line ulam-gibbs/ulam-gibbs.gw:146
 
-//line ulam-gibbs/ulam-gibbs.gw:625
+//line ulam-gibbs/ulam-gibbs.gw:624
 	isUlam = make([]byte, uncompressedBytes)
 	bytes += uint64(uncompressedBytes) * uint64(unsafe.Sizeof(isUlam[0]))
 	u = (14*maxn-1)/uint64(bitsPerCompressedByte) + 1
@@ -436,53 +436,53 @@ func main() {
 	bytes += (1 << bitsPerCompressedByte) * uint64(unsafe.Sizeof(invCode[0]))
 	bytes += uint64(unsafe.Sizeof(code)) // 미리 잡아 둔 |code| 표
 
-//line ulam-gibbs/ulam-gibbs.gw:701
+//line ulam-gibbs/ulam-gibbs.gw:700
 	window = make([]uint64, windowSize)
 	bytes += uint64(windowSize) * uint64(unsafe.Sizeof(window[0]))
 
-//line ulam-gibbs/ulam-gibbs.gw:760
+//line ulam-gibbs/ulam-gibbs.gw:759
 	nmem = make([]node, 2+outliers)
 	bytes += uint64(2+outliers) * uint64(unsafe.Sizeof(node{}))
 	inx[0] = make([]uint32, isize/2+1)
 	inx[1] = make([]uint32, isize/2+1)
 	bytes += uint64(isize+2) * uint64(unsafe.Sizeof(inx[0][0]))
 
-//line ulam-gibbs/ulam-gibbs.gw:1239
+//line ulam-gibbs/ulam-gibbs.gw:1238
 	gapcount = make([]uint64, maxgap+2)
 	bytes += uint64(maxgap+2) * uint64(unsafe.Sizeof(gapcount[0]))
 
-//line ulam-gibbs/ulam-gibbs.gw:148
+//line ulam-gibbs/ulam-gibbs.gw:147
 
-//line ulam-gibbs/ulam-gibbs.gw:637
+//line ulam-gibbs/ulam-gibbs.gw:636
 	mems += 3
 	isUlam[0] = 0
 	isUlam[1], isUlam[2] = 1, 1
-//line ulam-gibbs/ulam-gibbs.gw:638
+//line ulam-gibbs/ulam-gibbs.gw:637
 	curSlot = uint64(uncompressedBytes)
 	curSl = curSlot / uint64(bitsPerCompressedByte)
 
-//line ulam-gibbs/ulam-gibbs.gw:777
+//line ulam-gibbs/ulam-gibbs.gw:776
 	mems += 2
 	nmem[loOut].next = null
 	nmem[loOut].r = 0
-//line ulam-gibbs/ulam-gibbs.gw:778
+//line ulam-gibbs/ulam-gibbs.gw:777
 	mems += 2
 	nmem[hiOut].next = null
 	nmem[hiOut].r = 0
-//line ulam-gibbs/ulam-gibbs.gw:779
+//line ulam-gibbs/ulam-gibbs.gw:778
 	for i = 0; i <= isize/2; i++ {
 		mems += 2
 		inx[0][i] = loOut
 		inx[1][i] = hiOut
-//line ulam-gibbs/ulam-gibbs.gw:781
+//line ulam-gibbs/ulam-gibbs.gw:780
 	}
 	avail = 0
 
-//line ulam-gibbs/ulam-gibbs.gw:943
+//line ulam-gibbs/ulam-gibbs.gw:942
 	mems += 2
 	window[1] = 1
 	window[2] = 2
-//line ulam-gibbs/ulam-gibbs.gw:944
+//line ulam-gibbs/ulam-gibbs.gw:943
 	n, nw, misses = 2, 2, 2
 	if !ins(loOut, 1, lamq) || !ins(hiOut, 2, bar(2*lamq)) {
 		goto finishUp
@@ -494,34 +494,34 @@ func main() {
 		fmt.Fprintf(out, "U2=2\n")
 	}
 
-//line ulam-gibbs/ulam-gibbs.gw:1077
+//line ulam-gibbs/ulam-gibbs.gw:1076
 	alpha, beta = (maxn-1)/bincolors+1, (lamp-1)/binsize+1
 	yesBin[0/alpha][lamq/beta], missBin[0/alpha][lamq/beta] = 1, 1
 	yesBin[1/alpha][(2*lamq)/beta], missBin[1/alpha][(2*lamq)/beta] = 1, 1
 
-//line ulam-gibbs/ulam-gibbs.gw:1245
+//line ulam-gibbs/ulam-gibbs.gw:1244
 	lampthresh = float64(lamp) * thresh
 	lowestOutlier, loRBound, hiRBound = lamp, lamp, lamp
 	highestOutlier = 2 * lamq
 	gapcount[1] = 1
 	prevu = 2
 
-//line ulam-gibbs/ulam-gibbs.gw:149
+//line ulam-gibbs/ulam-gibbs.gw:148
 	for u = 3; n < maxn; u++ {
 
-//line ulam-gibbs/ulam-gibbs.gw:1012
+//line ulam-gibbs/ulam-gibbs.gw:1011
 		r = int(u % uint64(lamp))
 		r = int(uint64(lamq) * uint64(r) % uint64(lamp))
 
-//line ulam-gibbs/ulam-gibbs.gw:991
+//line ulam-gibbs/ulam-gibbs.gw:990
 		hits = false // $u=u'+u''$의 풀이를 찾았는가
 		if r <= lamp>>2 || bar(r) <= lamp>>2 {
 
-//line ulam-gibbs/ulam-gibbs.gw:1021
+//line ulam-gibbs/ulam-gibbs.gw:1020
 			x = nw
 			mems++
 			up = window[x]
-//line ulam-gibbs/ulam-gibbs.gw:1023
+//line ulam-gibbs/ulam-gibbs.gw:1022
 			for count = 1; up > u>>1; {
 				if ulamq(u - up) { // $u=u'+u''$의 새 풀이를 찾았다
 					if hits { // |u|를 나타내는 길이 하나가 아니다
@@ -541,7 +541,7 @@ func main() {
 				}
 				mems++
 				up = window[x]
-//line ulam-gibbs/ulam-gibbs.gw:1041
+//line ulam-gibbs/ulam-gibbs.gw:1040
 			}
 			recordStat(&windowStats, count, u)
 			if vbose&showBruteWinners != 0 {
@@ -551,14 +551,14 @@ func main() {
 				goto ulamYes
 			}
 
-//line ulam-gibbs/ulam-gibbs.gw:994
+//line ulam-gibbs/ulam-gibbs.gw:993
 		} else {
 
-//line ulam-gibbs/ulam-gibbs.gw:1277
+//line ulam-gibbs/ulam-gibbs.gw:1276
 			rbound, ubound = r>>1, (u-1)>>1
 			mems++
 			x = int(nmem[loOut].next)
-//line ulam-gibbs/ulam-gibbs.gw:1279
+//line ulam-gibbs/ulam-gibbs.gw:1278
 			for count = 1; ; count++ {
 				if x <= danger {
 					break
@@ -566,13 +566,13 @@ func main() {
 				mems += 2
 				rp = int(nmem[x].r)
 				up = nmem[x].u
-//line ulam-gibbs/ulam-gibbs.gw:1284
+//line ulam-gibbs/ulam-gibbs.gw:1283
 				if rp >= rbound && (rp > rbound || (rp+rp == r && up > ubound)) {
 					break
 				}
 				mems++
 				up = nmem[x].u
-//line ulam-gibbs/ulam-gibbs.gw:1288
+//line ulam-gibbs/ulam-gibbs.gw:1287
 				if ulamq(u - up) { // $u=u'+u''$의 새 풀이를 찾았다
 					if hits {
 						recordStat(&loOutStats, count, u)
@@ -582,7 +582,7 @@ func main() {
 				}
 				mems++
 				x = int(nmem[x].next)
-//line ulam-gibbs/ulam-gibbs.gw:1296
+//line ulam-gibbs/ulam-gibbs.gw:1295
 			}
 			recordStat(&loOutStats, count, u)
 			if x == danger {
@@ -591,11 +591,11 @@ func main() {
 				goto finishUp
 			}
 
-//line ulam-gibbs/ulam-gibbs.gw:1307
+//line ulam-gibbs/ulam-gibbs.gw:1306
 			rbarbound = bar(r) >> 1
 			mems++
 			x = int(nmem[hiOut].next)
-//line ulam-gibbs/ulam-gibbs.gw:1309
+//line ulam-gibbs/ulam-gibbs.gw:1308
 			for count = 1; ; count++ {
 				if x <= danger {
 					break
@@ -603,7 +603,7 @@ func main() {
 				mems += 2
 				rp = int(nmem[x].r)
 				up = nmem[x].u
-//line ulam-gibbs/ulam-gibbs.gw:1314
+//line ulam-gibbs/ulam-gibbs.gw:1313
 				if rp >= rbarbound && (rp > rbarbound || (rp+rp == bar(r) && up > ubound)) {
 					break
 				}
@@ -616,7 +616,7 @@ func main() {
 				}
 				mems++
 				x = int(nmem[x].next)
-//line ulam-gibbs/ulam-gibbs.gw:1325
+//line ulam-gibbs/ulam-gibbs.gw:1324
 			}
 			recordStat(&hiOutStats, count, u)
 			if x == danger {
@@ -625,7 +625,7 @@ func main() {
 				goto finishUp
 			}
 
-//line ulam-gibbs/ulam-gibbs.gw:1260
+//line ulam-gibbs/ulam-gibbs.gw:1259
 			if hits {
 				if int(nmem[anchorx].r) > lamp/3 && vbose&showInlierAnchors != 0 {
 					fmt.Fprintf(os.Stderr, " (안값 닻 U%d=%d+%d)\n",
@@ -634,7 +634,7 @@ func main() {
 				goto ulamYes
 			}
 
-//line ulam-gibbs/ulam-gibbs.gw:996
+//line ulam-gibbs/ulam-gibbs.gw:995
 		}
 		misses++
 		missBin[n/alpha][r/beta]++
@@ -644,22 +644,22 @@ func main() {
 	ulamYes:
 		yesBin[n/alpha][r/beta]++
 
-//line ulam-gibbs/ulam-gibbs.gw:1087
+//line ulam-gibbs/ulam-gibbs.gw:1086
 		n++
 		nw++
-//line ulam-gibbs/ulam-gibbs.gw:1088
+//line ulam-gibbs/ulam-gibbs.gw:1087
 		if nw == windowSize {
 			nw = 0
 		}
 
-//line ulam-gibbs/ulam-gibbs.gw:707
+//line ulam-gibbs/ulam-gibbs.gw:706
 		mems++
 		window[nw] = u
 
-//line ulam-gibbs/ulam-gibbs.gw:1096
+//line ulam-gibbs/ulam-gibbs.gw:1095
 		if r <= lamp/3 {
 
-//line ulam-gibbs/ulam-gibbs.gw:1107
+//line ulam-gibbs/ulam-gibbs.gw:1106
 			if r <= lowestOutlier {
 				lowestOutlier = r
 				if vbose&showRecordOutliers != 0 {
@@ -670,10 +670,10 @@ func main() {
 				goto finishUp
 			}
 
-//line ulam-gibbs/ulam-gibbs.gw:1098
+//line ulam-gibbs/ulam-gibbs.gw:1097
 		} else if r <= lamp/2 {
 
-//line ulam-gibbs/ulam-gibbs.gw:1144
+//line ulam-gibbs/ulam-gibbs.gw:1143
 			g = lampthresh / float64(3*r-lamp)
 			if float64(u) >= g*g { // 가깝지 {\it 않으니\/} 버린다
 				if vbose&showOmittedInliers != 0 {
@@ -691,10 +691,10 @@ func main() {
 				goto finishUp
 			}
 
-//line ulam-gibbs/ulam-gibbs.gw:1100
+//line ulam-gibbs/ulam-gibbs.gw:1099
 		} else if bar(r) <= lamp/3 {
 
-//line ulam-gibbs/ulam-gibbs.gw:1118
+//line ulam-gibbs/ulam-gibbs.gw:1117
 			if r >= highestOutlier {
 				highestOutlier = r
 				if vbose&showRecordOutliers != 0 {
@@ -705,10 +705,10 @@ func main() {
 				goto finishUp
 			}
 
-//line ulam-gibbs/ulam-gibbs.gw:1102
+//line ulam-gibbs/ulam-gibbs.gw:1101
 		} else {
 
-//line ulam-gibbs/ulam-gibbs.gw:1162
+//line ulam-gibbs/ulam-gibbs.gw:1161
 			g = lampthresh / float64(3*bar(r)-lamp)
 			if float64(u) >= g*g { // 가깝지 {\it 않으니\/} 버린다
 				if vbose&showOmittedInliers != 0 {
@@ -727,10 +727,10 @@ func main() {
 				goto finishUp
 			}
 
-//line ulam-gibbs/ulam-gibbs.gw:1104
+//line ulam-gibbs/ulam-gibbs.gw:1103
 		}
 
-//line ulam-gibbs/ulam-gibbs.gw:1183
+//line ulam-gibbs/ulam-gibbs.gw:1182
 		j = int(u - prevu)
 		if j > maxgap {
 			gapcount[maxgap+1]++
@@ -745,7 +745,7 @@ func main() {
 		}
 		prevu = u
 
-//line ulam-gibbs/ulam-gibbs.gw:1205
+//line ulam-gibbs/ulam-gibbs.gw:1204
 		if spacing != 0 && n%spacing == 0 {
 			now := time.Now()
 			fmt.Fprintf(out, "U%d=%d\n", n, u)
@@ -756,25 +756,25 @@ func main() {
 			prevmisses, prevmems, prevclock = misses, mems, now
 		}
 
-//line ulam-gibbs/ulam-gibbs.gw:1005
+//line ulam-gibbs/ulam-gibbs.gw:1004
 		ulamness = 1
 	finish:
 
-//line ulam-gibbs/ulam-gibbs.gw:660
+//line ulam-gibbs/ulam-gibbs.gw:659
 		if u < curSlot {
 			mems++
 			isUlam[u] = byte(ulamness)
-//line ulam-gibbs/ulam-gibbs.gw:662
+//line ulam-gibbs/ulam-gibbs.gw:661
 		} else if u == curSlot+uint64(bitsPerCompressedByte) {
 
-//line ulam-gibbs/ulam-gibbs.gw:671
+//line ulam-gibbs/ulam-gibbs.gw:670
 			mems++
 			t = int(invCode[curCode])
-//line ulam-gibbs/ulam-gibbs.gw:672
+//line ulam-gibbs/ulam-gibbs.gw:671
 			if t == 0 {
 				if curCode != 0 {
 
-//line ulam-gibbs/ulam-gibbs.gw:685
+//line ulam-gibbs/ulam-gibbs.gw:684
 					if codePtr == 256 {
 						fmt.Fprintf(os.Stderr, "이런, 부호가 256개로는 모자란다! b를 줄여야 한다.\n")
 						goto finishUp
@@ -782,39 +782,39 @@ func main() {
 					mems++
 					t = codePtr
 					invCode[curCode] = byte(codePtr)
-//line ulam-gibbs/ulam-gibbs.gw:690
+//line ulam-gibbs/ulam-gibbs.gw:689
 					codeExample[codePtr] = curSlot // mem을 치지 않는다
 					mems++
 					code[codePtr] = curCode
 					codePtr++
 
-//line ulam-gibbs/ulam-gibbs.gw:675
+//line ulam-gibbs/ulam-gibbs.gw:674
 				} else if codeExample[0] == 0 {
 					codeExample[0] = curSlot
 				}
 			}
 			mems++
 			isUm[curSl] = byte(t)
-//line ulam-gibbs/ulam-gibbs.gw:680
+//line ulam-gibbs/ulam-gibbs.gw:679
 			codeUse[t]++ // 진단용 통계라 mem을 치지 않는다
 			curSl++
 			curSlot += uint64(bitsPerCompressedByte)
-//line ulam-gibbs/ulam-gibbs.gw:682
+//line ulam-gibbs/ulam-gibbs.gw:681
 			curCode = uint32(ulamness)
 
-//line ulam-gibbs/ulam-gibbs.gw:664
+//line ulam-gibbs/ulam-gibbs.gw:663
 		} else if ulamness != 0 {
 			curCode += 1 << (u - curSlot)
 		}
 
-//line ulam-gibbs/ulam-gibbs.gw:151
+//line ulam-gibbs/ulam-gibbs.gw:150
 	}
 	if mpFile != nil {
 
-//line ulam-gibbs/ulam-gibbs.gw:1434
+//line ulam-gibbs/ulam-gibbs.gw:1433
 		fmt.Fprintf(mpFile, "%% ulam-gibbs가 N=%d로 만들었다\n", maxn)
 
-//line ulam-gibbs/ulam-gibbs.gw:1477
+//line ulam-gibbs/ulam-gibbs.gw:1476
 		fmt.Fprintf(mpFile, "newinternal n; numeric a[];\n\n")
 		fmt.Fprintf(mpFile, "def init =\n  draw (1,0)--(%d,0);\n", binsize)
 		fmt.Fprintf(mpFile, "  for j=1 upto %d: a[j]:=0; endfor\n", binsize)
@@ -827,7 +827,7 @@ func main() {
 		fmt.Fprintf(mpFile, "   n:=n+1;\n")
 		fmt.Fprintf(mpFile, "  endfor\nenddef;\n")
 
-//line ulam-gibbs/ulam-gibbs.gw:1436
+//line ulam-gibbs/ulam-gibbs.gw:1435
 		factor = float64(binsize*binsize) / (9 * float64(maxn))
 		for f, bins := range [2]*[bincolors][binsize]uint64{&yesBin, &missBin} {
 			fmt.Fprintf(mpFile, "\nbeginfig(%d) init; %% %s의 분포\n", 1-f, ulamName(f == 0))
@@ -836,7 +836,7 @@ func main() {
 			}
 			for i = bincolors - 1; i >= 0; i-- {
 
-//line ulam-gibbs/ulam-gibbs.gw:1455
+//line ulam-gibbs/ulam-gibbs.gw:1454
 				fmt.Fprintf(mpFile, "doit(%d)\n  ", i)
 				for j = 0; j < binsize; j++ {
 					acc[j] += bins[i][j]
@@ -851,7 +851,7 @@ func main() {
 					prev[j] = t
 				}
 
-//line ulam-gibbs/ulam-gibbs.gw:1444
+//line ulam-gibbs/ulam-gibbs.gw:1443
 			}
 			fmt.Fprintf(mpFile, "endfig;\n")
 		}
@@ -859,11 +859,11 @@ func main() {
 		mpFile.Close()
 		fmt.Fprintf(os.Stderr, "METAPOST 코드를 파일 %s에 썼다.\n", mpName)
 
-//line ulam-gibbs/ulam-gibbs.gw:154
+//line ulam-gibbs/ulam-gibbs.gw:153
 	}
 finishUp:
 
-//line ulam-gibbs/ulam-gibbs.gw:1338
+//line ulam-gibbs/ulam-gibbs.gw:1337
 	if n == maxn && !(spacing != 0 && n%spacing == 0) {
 		fmt.Fprintf(out, "U%d=%d\n", n, u-1) // 마지막 답을 아직 찍지 않았으면 찍는다
 	}
@@ -873,7 +873,7 @@ finishUp:
 	fmt.Fprintf(os.Stderr, "%d 미만인 울람 헛수 %d개를 찾았다.\n", u, misses)
 	if vbose&showGapStats != 0 {
 
-//line ulam-gibbs/ulam-gibbs.gw:1360
+//line ulam-gibbs/ulam-gibbs.gw:1359
 		fmt.Fprintf(os.Stderr, "****** U%d까지의 간격 통계 ******\n", n)
 		for j = 1; j <= maxgap; j++ {
 			if gapcount[j] != 0 {
@@ -884,11 +884,11 @@ finishUp:
 			fmt.Fprintf(os.Stderr, ">%4d:%14d\n", maxgap, gapcount[maxgap+1])
 		}
 
-//line ulam-gibbs/ulam-gibbs.gw:1347
+//line ulam-gibbs/ulam-gibbs.gw:1346
 	}
 	if vbose&showHistograms != 0 {
 
-//line ulam-gibbs/ulam-gibbs.gw:1374
+//line ulam-gibbs/ulam-gibbs.gw:1373
 		fmt.Fprintf(os.Stderr, "****** U%d까지의 히스토그램 ******\n", n)
 		for f, bins := range [2]*[bincolors][binsize]uint64{&yesBin, &missBin} {
 			fmt.Fprintf(os.Stderr, " %s:\n", ulamName(f == 0))
@@ -903,11 +903,11 @@ finishUp:
 			}
 		}
 
-//line ulam-gibbs/ulam-gibbs.gw:1350
+//line ulam-gibbs/ulam-gibbs.gw:1349
 	}
 	if vbose&showCompressionStats != 0 {
 
-//line ulam-gibbs/ulam-gibbs.gw:1389
+//line ulam-gibbs/ulam-gibbs.gw:1388
 		fmt.Fprintf(os.Stderr, "****** 압축 요약: ******\n")
 		j = 1
 		if codeUse[0] != 0 {
@@ -921,11 +921,11 @@ finishUp:
 			fmt.Fprintf(os.Stderr, "%14d%14d\n", codeUse[j], codeExample[j])
 		}
 
-//line ulam-gibbs/ulam-gibbs.gw:1353
+//line ulam-gibbs/ulam-gibbs.gw:1352
 	}
 	if vbose&showUsageStats != 0 {
 
-//line ulam-gibbs/ulam-gibbs.gw:1411
+//line ulam-gibbs/ulam-gibbs.gw:1410
 		fmt.Fprintf(os.Stderr, "\n무차별 탐색 고리 통계: ")
 		dumpStats(windowStats)
 		fmt.Fprintf(os.Stderr, "낮은 바깥값 넣기 통계: ")
@@ -940,9 +940,9 @@ finishUp:
 		fmt.Fprintf(os.Stderr, "모두 %d바이트, mem %d개, %.2f초.\n",
 			bytes, mems, time.Since(started).Seconds())
 
-//line ulam-gibbs/ulam-gibbs.gw:1356
+//line ulam-gibbs/ulam-gibbs.gw:1355
 	}
 	out.Flush()
 
-//line ulam-gibbs/ulam-gibbs.gw:157
+//line ulam-gibbs/ulam-gibbs.gw:156
 }

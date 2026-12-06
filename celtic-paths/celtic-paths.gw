@@ -1,7 +1,6 @@
 \input kotexgweb
 \input luamplib.sty
 @i ../types.gw
-\datethis
 
 \font\celtica=celtica13 \font\celticb=celticb13
 

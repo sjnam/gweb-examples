@@ -1,3 +1,4 @@
+@i ../types.gw
 \input kotexgweb
 \input luamplib.sty
 
@@ -15,10 +16,6 @@
 
 % 커누스가 원본에서 쓴 화살. 유향그래프의 호를 뜻한다.
 \def\dadj{\mathrel{\!\mathrel-\mkern-8mu\mathrel-\mkern-12mu\to\!}}
-
-% 그림 설명. \centerline과 달리 길면 여러 줄로 접힌다.
-\def\figcap#1{\smallskip{\narrower\noindent #1\par}\medskip}
-\def\dts{\mathinner{\ldotp\ldotp}}
 
 @* 들어가며.
 바로 앞에서 우리는 커누스의 \.{tarjan-strong.w}를 옮기며 타잔의 강한 성분

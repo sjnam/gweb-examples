@@ -1,4 +1,4 @@
-//line spgraph/spgraph.gw:47
+//line spgraph/spgraph.gw:46
 package main
 
 import (
@@ -9,20 +9,20 @@ import (
 	"github.com/sjnam/go-sgb/gbsave"
 )
 
-//line spgraph/spgraph.gw:107
+//line spgraph/spgraph.gw:106
 var (
 	llink, rlink []int          // 이진 부분 나무들
 	jj           int            // 아직 번호를 매기지 않은 가운데 꼭짓점의 수
 	g            *gbgraph.Graph // 지을 그래프
 )
 
-//line spgraph/spgraph.gw:117
+//line spgraph/spgraph.gw:116
 func abort(f string, i int, mess string) {
 	fmt.Fprintf(os.Stderr, "Parsing error: %s|%s, %s!\n", f[:i], f[i:], mess)
 	os.Exit(-1)
 }
 
-//line spgraph/spgraph.gw:177
+//line spgraph/spgraph.gw:176
 func build(item, lft, rt int) {
 	if item == 0 {
 		g.NewEdge(&g.Vertices[lft], &g.Vertices[rt], 0)
@@ -40,7 +40,7 @@ func build(item, lft, rt int) {
 	}
 }
 
-//line spgraph/spgraph.gw:60
+//line spgraph/spgraph.gw:59
 func main() {
 	var j, k int
 	if len(os.Args) != 3 {
@@ -48,7 +48,7 @@ func main() {
 		os.Exit(0)
 	}
 
-//line spgraph/spgraph.gw:84
+//line spgraph/spgraph.gw:83
 	f := os.Args[1]
 	stack := make([]int, len(f)) // 파싱에 쓰는 스택
 	llink = make([]int, len(f)+1)
@@ -57,14 +57,14 @@ func main() {
 		switch f[i] {
 		case '-':
 
-//line spgraph/spgraph.gw:123
+//line spgraph/spgraph.gw:122
 			stack[k] = 0
 			k++
 
-//line spgraph/spgraph.gw:92
+//line spgraph/spgraph.gw:91
 		case 's', 'p':
 
-//line spgraph/spgraph.gw:127
+//line spgraph/spgraph.gw:126
 			if k < 2 {
 				abort(f, i, "missing operand")
 			}
@@ -79,7 +79,7 @@ func main() {
 			llink[j] = stack[k-1]
 			stack[k-1] = 2*j + t
 
-//line spgraph/spgraph.gw:94
+//line spgraph/spgraph.gw:93
 		default:
 			abort(f, i, "bad symbol")
 		}
@@ -88,9 +88,9 @@ func main() {
 		abort(f, len(f), "disconnected graph")
 	}
 
-//line spgraph/spgraph.gw:67
+//line spgraph/spgraph.gw:66
 
-//line spgraph/spgraph.gw:157
+//line spgraph/spgraph.gw:156
 	g = gbgraph.NewGraph(int64(jj + 2))
 	if len(f) > 152 {
 		f = f[:152]
@@ -101,9 +101,9 @@ func main() {
 	}
 	build(stack[0], 0, 1)
 
-//line spgraph/spgraph.gw:68
+//line spgraph/spgraph.gw:67
 
-//line spgraph/spgraph.gw:206
+//line spgraph/spgraph.gw:205
 	k = 0
 	if gbsave.SaveGraph(g, os.Args[2]) != nil {
 		k = -2 // 원본의 |save_graph|가 파일을 열지 못할 때 돌려주는 값
@@ -115,5 +115,5 @@ func main() {
 		fmt.Printf("Graph %s saved successfully in %s.\n", g.ID, os.Args[2])
 	}
 
-//line spgraph/spgraph.gw:69
+//line spgraph/spgraph.gw:68
 }

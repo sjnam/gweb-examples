@@ -1,6 +1,5 @@
 \input kotexgweb
 @i ../types.gw
-\datethis
 
 \def\title{바른스도르프 나무}
 \def\given{\!\mid\!}

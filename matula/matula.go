@@ -1,4 +1,4 @@
-//line matula/matula.gw:183
+//line matula/matula.gw:181
 package main
 
 import (
@@ -6,7 +6,7 @@ import (
 	"os"
 )
 
-//line matula/matula.gw:209
+//line matula/matula.gw:207
 const (
 	maxn        = 62          // 입력 방식을 바꾸면 훨씬 키울 수 있다
 	maxg        = 2 * maxn    // 소녀 수의 상한
@@ -14,7 +14,7 @@ const (
 	suboverhead = 10          // 함수 부름마다 매기는 mem
 )
 
-//line matula/matula.gw:272
+//line matula/matula.gw:270
 type node struct {
 	child int // 내 첫 아들은 누구인가
 	sib   int // 부모의 다음 아들은 누구인가
@@ -22,22 +22,22 @@ type node struct {
 	arc   int // 나에게서 부모로 가는 이음줄은 몇 번 호인가
 }
 
-//line matula/matula.gw:217
+//line matula/matula.gw:215
 var (
 	mems  int64 // 메모리를 짚은 횟수
 	imems int64 // 그 가운데 입력에 든 것
 )
 
-//line matula/matula.gw:263
+//line matula/matula.gw:261
 var sarg, targ string // 명령줄에서 받은 두 나무
 
-//line matula/matula.gw:280
+//line matula/matula.gw:278
 var (
 	snode [maxn]node // $S$의 마디 $m$개
 	tnode [maxn]node // $T$의 마디 $n$개
 )
 
-//line matula/matula.gw:492
+//line matula/matula.gw:490
 var (
 	head   [maxn]int        // 차수별 목록의 머리
 	maxdeg int              // 보아 온 최대 차수
@@ -48,10 +48,10 @@ var (
 	emax   int              // 호의 총수
 )
 
-//line matula/matula.gw:630
+//line matula/matula.gw:628
 var sol [maxn][maxg]int // 지휘부의 행렬
 
-//line matula/matula.gw:794
+//line matula/matula.gw:792
 var (
 	blink  [maxn]int // 소년마다 dag에서 나가는 첫 화살
 	glink  [maxg]int // 소녀마다 짝 후보 목록의 머리
@@ -67,16 +67,16 @@ var (
 	boy    [maxn]int // 깊이 우선 탐색에서 훑고 있는 소년들
 )
 
-//line matula/matula.gw:949
+//line matula/matula.gw:947
 var (
 	solx [maxn][maxg]int // 이분 짝짓기의 |imate| 정보
 	soly [maxn][maxg]int // 마지막 dag의 정보
 )
 
-//line matula/matula.gw:1076
+//line matula/matula.gw:1074
 var solarc [maxn]int // 답에서 열쇠가 되는 호들
 
-//line matula/matula.gw:226
+//line matula/matula.gw:224
 func decode(c byte) int {
 	switch {
 	case c >= '0' && c <= '9':
@@ -101,7 +101,7 @@ func encode(p int) byte {
 	return '?'
 }
 
-//line matula/matula.gw:376
+//line matula/matula.gw:374
 func fixdeg(p int) {
 	var d, q int
 	mems += suboverhead
@@ -117,30 +117,30 @@ func fixdeg(p int) {
 	}
 }
 
-//line matula/matula.gw:541
+//line matula/matula.gw:539
 func solve(p int) int {
 
-//line matula/matula.gw:556
+//line matula/matula.gw:554
 	var b, e, f, g, gg, i, j, k, l, m, n, q, r, t, tt, pp, qq int
 	var finalLevel, marks, verdict, z int
 
-//line matula/matula.gw:543
+//line matula/matula.gw:541
 	mems += suboverhead
 	mems++
 	q = snode[p].child
 	if q == 0 {
 
-//line matula/matula.gw:560
+//line matula/matula.gw:558
 		for e = 0; e < emax; e++ {
 			mems++
 			sol[p][e] = 1
 		}
 		return emax
 
-//line matula/matula.gw:548
+//line matula/matula.gw:546
 	}
 
-//line matula/matula.gw:569
+//line matula/matula.gw:567
 	for r = 0; q != 0; mems, r, q = mems+1, r+1, snode[q].sib {
 		z = solve(q)
 		if z <= 0 {
@@ -151,21 +151,21 @@ func solve(p int) int {
 		}
 	}
 
-//line matula/matula.gw:550
+//line matula/matula.gw:548
 
-//line matula/matula.gw:582
+//line matula/matula.gw:580
 	mems++
 	for z, e = 0, 0; e < thresh[r+1]; e++ {
 		mems++
 		sol[p][e] = 0
 	}
 
-//line matula/matula.gw:551
+//line matula/matula.gw:549
 
-//line matula/matula.gw:592
+//line matula/matula.gw:590
 	for n = r + 1; e < emax; e += n {
 
-//line matula/matula.gw:603
+//line matula/matula.gw:601
 		for {
 			mems++
 			if e != thresh[n+1] {
@@ -174,10 +174,10 @@ func solve(p int) int {
 			n++
 		}
 
-//line matula/matula.gw:594
+//line matula/matula.gw:592
 		verdict = 0
 
-//line matula/matula.gw:661
+//line matula/matula.gw:659
 		for g = e; g < e+n; g++ {
 			mems += 4
 			glink[g], imate[g] = 0, 0
@@ -185,10 +185,10 @@ func solve(p int) int {
 		}
 		f = n
 
-//line matula/matula.gw:650
+//line matula/matula.gw:648
 		for mems, t, m, b = mems+1, 0, 0, snode[p].child; b != 0; mems, b = mems+1, snode[b].sib {
 
-//line matula/matula.gw:677
+//line matula/matula.gw:675
 			for g = e; g < e+n; g++ {
 				mems += 2
 				if sol[b][dual[g]] == 0 {
@@ -202,7 +202,7 @@ func solve(p int) int {
 			m++
 			mate[b], mark[b] = 0, 0
 
-//line matula/matula.gw:695
+//line matula/matula.gw:693
 			for k, gg = t, e; gg < g; gg++ {
 				mems += 4
 				t++
@@ -217,12 +217,12 @@ func solve(p int) int {
 				}
 			}
 
-//line matula/matula.gw:690
+//line matula/matula.gw:688
 			if k == t {
 				verdict = -1 // |b|는 어디에도 못 맞는다
 			}
 
-//line matula/matula.gw:652
+//line matula/matula.gw:650
 			if verdict != 0 {
 				break
 			}
@@ -231,13 +231,13 @@ func solve(p int) int {
 			verdict = 1 // 소년마다 아무 소녀나 좋다
 		}
 
-//line matula/matula.gw:596
+//line matula/matula.gw:594
 		if verdict == 0 {
 
-//line matula/matula.gw:715
+//line matula/matula.gw:713
 			for {
 
-//line matula/matula.gw:735
+//line matula/matula.gw:733
 				finalLevel, tt = -1, t
 				marks, l, i, q = 0, 0, 0, f
 				for {
@@ -246,14 +246,14 @@ func solve(p int) int {
 						mems++
 						g = queue[i]
 
-//line matula/matula.gw:751
+//line matula/matula.gw:749
 						for mems, k = mems+1, glink[g]; k != 0; mems, k = mems+1, next[k] {
 							mems += 2
 							b = tip[k]
 							pp = mark[b]
 							if pp == 0 {
 
-//line matula/matula.gw:769
+//line matula/matula.gw:767
 								if finalLevel >= 0 {
 									mems++
 									if mate[b] != 0 {
@@ -278,7 +278,7 @@ func solve(p int) int {
 									tip[tt], next[tt], dlink = b, dlink, tt
 								}
 
-//line matula/matula.gw:757
+//line matula/matula.gw:755
 							} else if pp <= l {
 								continue
 							}
@@ -287,7 +287,7 @@ func solve(p int) int {
 							tip[tt], next[tt], blink[b] = g, blink[b], tt
 						}
 
-//line matula/matula.gw:743
+//line matula/matula.gw:741
 					}
 					if q == qq {
 						break // 다음 층으로 넘길 것이 없다
@@ -295,12 +295,12 @@ func solve(p int) int {
 					l++
 				}
 
-//line matula/matula.gw:717
+//line matula/matula.gw:715
 				if finalLevel < 0 {
 					break // 증대 경로가 없다
 				}
 
-//line matula/matula.gw:814
+//line matula/matula.gw:812
 				for dlink != 0 {
 					mems += 2
 					b, dlink = tip[dlink], next[dlink]
@@ -308,24 +308,24 @@ func solve(p int) int {
 					mems++
 					boy[l] = b
 
-//line matula/matula.gw:825
+//line matula/matula.gw:823
 					for {
 						mems++
 						if blink[b] != 0 {
 
-//line matula/matula.gw:839
+//line matula/matula.gw:837
 							mems += 3
 							g = tip[blink[b]]
 							blink[b] = next[blink[b]]
 							mems++
 							if imate[g] == 0 {
 
-//line matula/matula.gw:857
+//line matula/matula.gw:855
 								if l != 0 {
 									fmt.Fprintln(os.Stderr, "어리둥절하다!")
 								} // 짝 없는 소녀는 $0$층에만 있어야 한다
 
-//line matula/matula.gw:876
+//line matula/matula.gw:874
 								f-- // |f|는 짝 없는 소녀의 수
 								mems++
 								j = iqueue[g] // |g|가 |queue|의 어디에 있는가
@@ -334,7 +334,7 @@ func solve(p int) int {
 								queue[j] = i
 								iqueue[i] = j
 
-//line matula/matula.gw:861
+//line matula/matula.gw:859
 								for {
 									mems++
 									mark[b] = -1
@@ -349,7 +349,7 @@ func solve(p int) int {
 								}
 								break
 
-//line matula/matula.gw:845
+//line matula/matula.gw:843
 							}
 							mems++
 							if mark[imate[g]] >= 0 {
@@ -359,7 +359,7 @@ func solve(p int) int {
 							}
 							continue
 
-//line matula/matula.gw:829
+//line matula/matula.gw:827
 						}
 						l++
 						if l > finalLevel {
@@ -369,21 +369,21 @@ func solve(p int) int {
 						b = boy[l] // 한 층 물러선다
 					}
 
-//line matula/matula.gw:821
+//line matula/matula.gw:819
 				}
 
-//line matula/matula.gw:885
+//line matula/matula.gw:883
 				for marks != 0 {
 					mems += 2
 					marks--
 					mark[marked[marks]] = 0
 				}
 
-//line matula/matula.gw:721
+//line matula/matula.gw:719
 			}
 			if f == n-m {
 
-//line matula/matula.gw:911
+//line matula/matula.gw:909
 				for k = 0; k < n; k++ {
 					mems++
 					sol[p][e+k] = 0
@@ -394,7 +394,7 @@ func solve(p int) int {
 					sol[p][queue[k]] = 1
 				}
 
-//line matula/matula.gw:934
+//line matula/matula.gw:932
 				for g = e; g < e+n; g++ {
 					mems += 2
 					solx[p][g] = imate[g]
@@ -409,15 +409,15 @@ func solve(p int) int {
 					}
 				}
 
-//line matula/matula.gw:724
+//line matula/matula.gw:722
 			} else {
 				verdict = -1
 			}
 
-//line matula/matula.gw:598
+//line matula/matula.gw:596
 		}
 
-//line matula/matula.gw:616
+//line matula/matula.gw:614
 		if verdict > 0 {
 			for k = 0; k < n; k++ {
 				mems++
@@ -431,29 +431,29 @@ func solve(p int) int {
 			}
 		}
 
-//line matula/matula.gw:600
+//line matula/matula.gw:598
 	}
 
-//line matula/matula.gw:552
+//line matula/matula.gw:550
 	return z
 }
 
-//line matula/matula.gw:195
+//line matula/matula.gw:193
 func main() {
 
-//line matula/matula.gw:251
+//line matula/matula.gw:249
 	var d, e, g, k, m, n, p, q, v, z int
 
-//line matula/matula.gw:197
+//line matula/matula.gw:195
 
-//line matula/matula.gw:254
+//line matula/matula.gw:252
 	if len(os.Args) != 3 {
 		fmt.Fprintf(os.Stderr, "쓰는 법: %s S의부모들 T의부모들\n", os.Args[0])
 		os.Exit(1)
 	}
 	sarg, targ = os.Args[1], os.Args[2]
 
-//line matula/matula.gw:289
+//line matula/matula.gw:287
 	mems++
 	if sarg[0] != '.' {
 		fmt.Fprintln(os.Stderr, "S의 뿌리는 부모가 `.'이어야 한다!")
@@ -465,14 +465,14 @@ func main() {
 			break
 		}
 
-//line matula/matula.gw:303
+//line matula/matula.gw:301
 		if m == maxn {
 			fmt.Fprintf(os.Stderr, "미안하다, S의 마디는 많아야 %d개다!\n", maxn)
 			os.Exit(11)
 		}
 		p = decode(sarg[m])
 
-//line matula/matula.gw:315
+//line matula/matula.gw:313
 		if p < 0 {
 			fmt.Fprintf(os.Stderr, "S에 이상한 글자 `%c'가 있다!\n", sarg[m])
 			os.Exit(12)
@@ -486,16 +486,16 @@ func main() {
 			os.Exit(13)
 		}
 
-//line matula/matula.gw:309
+//line matula/matula.gw:307
 		mems += 2
 		q, snode[p].child = snode[p].child, m // |m|이 첫 아들이 된다
 		mems++
 		snode[m].sib = q
 
-//line matula/matula.gw:300
+//line matula/matula.gw:298
 	}
 
-//line matula/matula.gw:331
+//line matula/matula.gw:329
 	mems++
 	if targ[0] != '.' {
 		fmt.Fprintln(os.Stderr, "T의 뿌리는 부모가 `.'이어야 한다!")
@@ -507,7 +507,7 @@ func main() {
 			break
 		}
 
-//line matula/matula.gw:348
+//line matula/matula.gw:346
 		if n == maxn {
 			fmt.Fprintf(os.Stderr, "미안하다, T의 마디는 많아야 %d개다!\n", maxn)
 			os.Exit(21)
@@ -526,10 +526,10 @@ func main() {
 		mems++
 		tnode[n].sib = q
 
-//line matula/matula.gw:342
+//line matula/matula.gw:340
 	}
 
-//line matula/matula.gw:394
+//line matula/matula.gw:392
 	fixdeg(0)
 	for d, e = 1, 0; e < 2*n-2; d++ {
 		mems++
@@ -543,13 +543,13 @@ func main() {
 		}
 	}
 
-//line matula/matula.gw:460
+//line matula/matula.gw:458
 	for maxdeg, emax = d-1, e; d < m || d <= maxdeg+1; d++ {
 		mems++
 		thresh[d] = emax
 	}
 
-//line matula/matula.gw:469
+//line matula/matula.gw:467
 	for p = 0; p < n; p++ {
 		mems += 2
 		e = tnode[p].arc
@@ -558,7 +558,7 @@ func main() {
 		}
 		for q = tnode[p].child; q != 0; mems, q = mems+1, tnode[q].sib {
 
-//line matula/matula.gw:481
+//line matula/matula.gw:479
 			mems += 3
 			e++
 			a := tnode[q].arc
@@ -567,29 +567,29 @@ func main() {
 			vert[e], uert[a] = p, p
 			uert[e], vert[a] = q, q
 
-//line matula/matula.gw:477
+//line matula/matula.gw:475
 		}
 	}
 
-//line matula/matula.gw:344
+//line matula/matula.gw:342
 	fmt.Fprintf(os.Stderr, "좋다, S의 마디 %d개와 T의 마디 %d개를 얻었다. 최대 차수는 %d.\n",
 		m, n, maxdeg)
 
-//line matula/matula.gw:198
+//line matula/matula.gw:196
 	imems, mems = mems, 0
 	if m > n {
 		fmt.Fprintln(os.Stderr, "마디 수가 m > n이니 답이 없다!")
 	} else {
 		z = solve(1)
 
-//line matula/matula.gw:966
+//line matula/matula.gw:964
 		if z < 0 {
 			fmt.Fprintf(os.Stderr, "실패. 마디 %c와 그 부모조차 심을 수 없다.\n", encode(-z))
 		} else {
 			fmt.Fprintf(os.Stderr, "마디 1의 심기를 붙들어 맬 자리가 %d곳 있다.\n", z)
 			if z != 0 {
 
-//line matula/matula.gw:983
+//line matula/matula.gw:981
 				for e = emax - 1; ; e-- {
 					mems++
 					if sol[1][e] != 0 {
@@ -602,7 +602,7 @@ func main() {
 					mems++
 					if snode[p].child != 0 {
 
-//line matula/matula.gw:1000
+//line matula/matula.gw:998
 						for q = snode[p].child; q != 0; mems, q = mems+1, snode[q].sib {
 							mems++
 							mate[q] = 0
@@ -619,7 +619,7 @@ func main() {
 							mate[q] = g
 						}
 
-//line matula/matula.gw:1050
+//line matula/matula.gw:1048
 						for k, g = 0, z; ; k = q {
 							mems++
 							q = imate[g]
@@ -636,7 +636,7 @@ func main() {
 						mems++
 						imate[g] = k
 
-//line matula/matula.gw:1019
+//line matula/matula.gw:1017
 						mems++
 						g = e
 						for q = snode[p].child; q != 0; mems, q = mems+1, snode[q].sib {
@@ -646,7 +646,7 @@ func main() {
 								solarc[q] = dual[mate[q]]
 							} else {
 
-//line matula/matula.gw:1032
+//line matula/matula.gw:1030
 								for {
 									if g != z {
 										mems++
@@ -660,15 +660,15 @@ func main() {
 								solarc[q] = dual[g]
 								g++
 
-//line matula/matula.gw:1028
+//line matula/matula.gw:1026
 							}
 						}
 
-//line matula/matula.gw:995
+//line matula/matula.gw:993
 					}
 				}
 
-//line matula/matula.gw:1067
+//line matula/matula.gw:1065
 				mems += 2
 				fmt.Printf("%c", encode(uert[solarc[1]]))
 				for p = 1; p < m; p++ {
@@ -677,11 +677,11 @@ func main() {
 				}
 				fmt.Println()
 
-//line matula/matula.gw:972
+//line matula/matula.gw:970
 			}
 		}
 
-//line matula/matula.gw:204
+//line matula/matula.gw:202
 	}
 	fmt.Fprintf(os.Stderr, "모두 해서 %d+%d mem.\n", imems, mems)
 }

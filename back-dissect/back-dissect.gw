@@ -2,11 +2,9 @@
 \input luamplib.sty
 \mplibcodeinherit{enable}
 @i ../types.gw
-\datethis
 
 \def\title{정사각형 자르기}
 \def\adj{\mathrel{\!\mathrel-\mkern-8mu\mathrel-\mkern-8mu\mathrel-\!}}
-\def\figcap#1{\smallskip{\narrower\noindent #1\par}\medskip}
 
 @* 들어가며.
 정사각형을 주어진 개수의 조각으로 잘라서, 그 조각들을 다시 맞추면 주어진 다른

@@ -1,3 +1,4 @@
+@i ../types.gw
 \input kotexgweb
 \input luamplib.sty
 
@@ -14,10 +15,6 @@
 
 % 커누스가 원본에서 쓴 화살. 유향그래프의 호를 뜻한다.
 \def\dadj{\mathrel{\!\mathrel-\mkern-8mu\mathrel-\mkern-12mu\to\!}}
-
-% 그림 설명. \centerline과 달리 길면 여러 줄로 접힌다.
-\def\figcap#1{\smallskip{\narrower\noindent #1\par}\medskip}
-\def\dts{\mathinner{\ldotp\ldotp}}
 
 @* 들어가며.
 유향그래프에서 꼭짓점 $u$가 $v$로 가는 길을 갖고 $v$도 $u$로 오는 길을 가지면, 그

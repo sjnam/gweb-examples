@@ -1,4 +1,4 @@
-//line canonize-bidigraph/canonize-bidigraph.gw:112
+//line canonize-bidigraph/canonize-bidigraph.gw:110
 package main
 
 import (
@@ -11,7 +11,7 @@ import (
 
 const maxn = 100 // 꼭짓점 수의 한계
 
-//line canonize-bidigraph/canonize-bidigraph.gw:140
+//line canonize-bidigraph/canonize-bidigraph.gw:138
 var (
 	a     [maxn][maxn]int // 인접 행렬
 	link  [maxn]int       // 부호가 따르는 꼭짓점, 없으면 자기 자신
@@ -19,7 +19,7 @@ var (
 	g, gg *gbgraph.Graph  // 받은 그래프와 내보낼 그래프
 )
 
-//line canonize-bidigraph/canonize-bidigraph.gw:152
+//line canonize-bidigraph/canonize-bidigraph.gw:150
 func check(assertion bool) {
 	if !assertion {
 		fmt.Fprintf(os.Stderr, "Oops, I goofed.\n")
@@ -27,7 +27,7 @@ func check(assertion bool) {
 	}
 }
 
-//line canonize-bidigraph/canonize-bidigraph.gw:225
+//line canonize-bidigraph/canonize-bidigraph.gw:223
 func ccode(code, l, r int) int {
 	c := code
 	if l != 0 {
@@ -39,7 +39,7 @@ func ccode(code, l, r int) int {
 	return c
 }
 
-//line canonize-bidigraph/canonize-bidigraph.gw:266
+//line canonize-bidigraph/canonize-bidigraph.gw:264
 func lookup(j int) int {
 	k, s := j, +1
 	for ; link[k] != k; s, k = s*sign[k], link[k] {
@@ -50,7 +50,7 @@ func lookup(j int) int {
 	return ^k
 }
 
-//line canonize-bidigraph/canonize-bidigraph.gw:282
+//line canonize-bidigraph/canonize-bidigraph.gw:280
 func compat(j, s, k, t int) bool {
 	jj, kk := lookup(j), lookup(k)
 	if jj < 0 {
@@ -65,7 +65,7 @@ func compat(j, s, k, t int) bool {
 	return s != -sign[jj] && t != -sign[kk]
 }
 
-//line canonize-bidigraph/canonize-bidigraph.gw:301
+//line canonize-bidigraph/canonize-bidigraph.gw:299
 func fix(j, s int) {
 	jj := lookup(j)
 	if jj >= 0 {
@@ -85,7 +85,7 @@ func fix(j, s int) {
 	}
 }
 
-//line canonize-bidigraph/canonize-bidigraph.gw:324
+//line canonize-bidigraph/canonize-bidigraph.gw:322
 func pm(s int) string {
 	if s > 0 {
 		return "+"
@@ -93,7 +93,7 @@ func pm(s int) string {
 	return "-"
 }
 
-//line canonize-bidigraph/canonize-bidigraph.gw:338
+//line canonize-bidigraph/canonize-bidigraph.gw:336
 func depend(j, k, s int) {
 	jj, kk := lookup(j), lookup(k)
 	if jj == kk { // 이미 같은 쪽으로 매여 있다
@@ -111,7 +111,7 @@ func depend(j, k, s int) {
 		kk, s = ^kk, -s
 	}
 
-//line canonize-bidigraph/canonize-bidigraph.gw:358
+//line canonize-bidigraph/canonize-bidigraph.gw:356
 	if sign[jj] == 0 {
 		if sign[kk] == 0 {
 			link[jj], sign[jj] = kk, s
@@ -126,10 +126,10 @@ func depend(j, k, s int) {
 		check(sign[jj]*sign[kk] == s)
 	}
 
-//line canonize-bidigraph/canonize-bidigraph.gw:355
+//line canonize-bidigraph/canonize-bidigraph.gw:353
 }
 
-//line canonize-bidigraph/canonize-bidigraph.gw:583
+//line canonize-bidigraph/canonize-bidigraph.gw:581
 func flipped(r int) int {
 	if r < 0 && sign[^r] > 0 || r >= 0 && sign[r] < 0 {
 		return 1
@@ -137,12 +137,12 @@ func flipped(r int) int {
 	return 0
 }
 
-//line canonize-bidigraph/canonize-bidigraph.gw:127
+//line canonize-bidigraph/canonize-bidigraph.gw:125
 func main() {
 	var j, k, jj, kk, n, t, c00, c01, c10, c11, cmax, code, edoc, cands int
 	var aa *gbgraph.Arc
 
-//line canonize-bidigraph/canonize-bidigraph.gw:164
+//line canonize-bidigraph/canonize-bidigraph.gw:162
 	if len(os.Args) != 2 {
 		fmt.Fprintf(os.Stderr, "Usage: %s foo.gb\n", os.Args[0])
 		os.Exit(-1)
@@ -159,9 +159,9 @@ func main() {
 		os.Exit(-2)
 	}
 
-//line canonize-bidigraph/canonize-bidigraph.gw:131
+//line canonize-bidigraph/canonize-bidigraph.gw:129
 
-//line canonize-bidigraph/canonize-bidigraph.gw:194
+//line canonize-bidigraph/canonize-bidigraph.gw:192
 	for k = 0; k < n; k++ {
 		for aa = g.Vertices[k].Arcs; aa != nil; aa = aa.Next {
 			j = int(g.Index(aa.Tip))
@@ -177,26 +177,26 @@ func main() {
 			}
 			a[k][j] |= code
 			a[j][k] |= edoc
-//line canonize-bidigraph/canonize-bidigraph.gw:208
+//line canonize-bidigraph/canonize-bidigraph.gw:206
 		}
 	}
 
-//line canonize-bidigraph/canonize-bidigraph.gw:132
+//line canonize-bidigraph/canonize-bidigraph.gw:130
 
-//line canonize-bidigraph/canonize-bidigraph.gw:256
+//line canonize-bidigraph/canonize-bidigraph.gw:254
 	for k = 0; k < n; k++ {
 		link[k], sign[k] = k, 0
 	}
 
-//line canonize-bidigraph/canonize-bidigraph.gw:377
+//line canonize-bidigraph/canonize-bidigraph.gw:375
 	for k = 0; k < n; k++ {
 		for j = k; j < n; j++ {
 			if a[k][j] > 0x0 && a[k][j] < 0xf {
 
-//line canonize-bidigraph/canonize-bidigraph.gw:393
+//line canonize-bidigraph/canonize-bidigraph.gw:391
 				cmax, cands, t = 0, 0, 0
 
-//line canonize-bidigraph/canonize-bidigraph.gw:408
+//line canonize-bidigraph/canonize-bidigraph.gw:406
 				if compat(j, -1, k, -1) {
 					cands++
 					c11 = ccode(a[k][j], 1, 1)
@@ -216,7 +216,7 @@ func main() {
 					c10 = -1
 				}
 
-//line canonize-bidigraph/canonize-bidigraph.gw:431
+//line canonize-bidigraph/canonize-bidigraph.gw:429
 				if compat(j, +1, k, -1) {
 					cands++
 					c01 = ccode(a[k][j], 1, 0)
@@ -236,10 +236,10 @@ func main() {
 					c00 = -1
 				}
 
-//line canonize-bidigraph/canonize-bidigraph.gw:396
+//line canonize-bidigraph/canonize-bidigraph.gw:394
 				if cands > 1 {
 
-//line canonize-bidigraph/canonize-bidigraph.gw:459
+//line canonize-bidigraph/canonize-bidigraph.gw:457
 					if cands == 2 && (c00 < 0) == (c11 < 0) {
 						t += 0x10
 					}
@@ -256,9 +256,9 @@ func main() {
 						t += 0x1
 					}
 
-//line canonize-bidigraph/canonize-bidigraph.gw:398
+//line canonize-bidigraph/canonize-bidigraph.gw:396
 
-//line canonize-bidigraph/canonize-bidigraph.gw:498
+//line canonize-bidigraph/canonize-bidigraph.gw:496
 					switch t {
 					case 0x0, 0x10: // 새 제약이 필요 없다
 					case 0x3:
@@ -276,33 +276,33 @@ func main() {
 					case 0x7:
 						fix(j, -1)
 						fix(k, -1)
-//line canonize-bidigraph/canonize-bidigraph.gw:514
+//line canonize-bidigraph/canonize-bidigraph.gw:512
 					case 0xb:
 						fix(j, -1)
 						fix(k, +1)
-//line canonize-bidigraph/canonize-bidigraph.gw:516
+//line canonize-bidigraph/canonize-bidigraph.gw:514
 					case 0xd:
 						fix(j, +1)
 						fix(k, -1)
-//line canonize-bidigraph/canonize-bidigraph.gw:518
+//line canonize-bidigraph/canonize-bidigraph.gw:516
 					case 0xe:
 						fix(j, +1)
 						fix(k, +1)
-//line canonize-bidigraph/canonize-bidigraph.gw:520
+//line canonize-bidigraph/canonize-bidigraph.gw:518
 					default:
 						fmt.Fprintf(os.Stderr, "I'm confused!\n")
 						os.Exit(-666)
 					}
 
-//line canonize-bidigraph/canonize-bidigraph.gw:399
+//line canonize-bidigraph/canonize-bidigraph.gw:397
 				}
 
-//line canonize-bidigraph/canonize-bidigraph.gw:381
+//line canonize-bidigraph/canonize-bidigraph.gw:379
 			}
 		}
 	}
 
-//line canonize-bidigraph/canonize-bidigraph.gw:528
+//line canonize-bidigraph/canonize-bidigraph.gw:526
 	for k = 0; k < n; k++ {
 		if link[k] == k && sign[k] == 0 {
 			fmt.Fprintf(os.Stderr, "sign(%s)=+ (free)\n", g.Vertices[k].Name)
@@ -310,9 +310,9 @@ func main() {
 		}
 	}
 
-//line canonize-bidigraph/canonize-bidigraph.gw:133
+//line canonize-bidigraph/canonize-bidigraph.gw:131
 
-//line canonize-bidigraph/canonize-bidigraph.gw:546
+//line canonize-bidigraph/canonize-bidigraph.gw:544
 	gg = gbgraph.NewGraph(int64(n))
 	for k = 0; k < n; k++ {
 		gg.Vertices[k].Name = g.Vertices[k].Name
@@ -321,7 +321,7 @@ func main() {
 		for k = 0; k < n; k++ {
 			if a[j][k] != 0 {
 
-//line canonize-bidigraph/canonize-bidigraph.gw:563
+//line canonize-bidigraph/canonize-bidigraph.gw:561
 				jj, kk = lookup(j), lookup(k)
 				cmax = ccode(a[j][k], flipped(jj), flipped(kk))
 				if cmax&0x8 != 0 {
@@ -337,16 +337,16 @@ func main() {
 					gg.NewArc(&gg.Vertices[j], &gg.Vertices[k], 2)
 				}
 
-//line canonize-bidigraph/canonize-bidigraph.gw:554
+//line canonize-bidigraph/canonize-bidigraph.gw:552
 			}
 		}
 	}
 
-//line canonize-bidigraph/canonize-bidigraph.gw:600
+//line canonize-bidigraph/canonize-bidigraph.gw:598
 	gg.ID = "canonical " + g.ID
 	gbsave.SaveGraph(gg, "/tmp/makegraph.gb")
 	fmt.Fprintf(os.Stderr, "OK, I've created /tmp/makegraph.gb,\n with %d vertices", n)
 	fmt.Fprintf(os.Stderr, " and %d bidirected edges\n", gg.M/2)
 
-//line canonize-bidigraph/canonize-bidigraph.gw:134
+//line canonize-bidigraph/canonize-bidigraph.gw:132
 }

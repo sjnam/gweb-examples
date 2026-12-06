@@ -1,6 +1,5 @@
 \input kotexgweb
 @i ../types.gw
-\datethis
 
 \def\title{곱셈 뼈대 퍼즐}
 \def\blank{\phantom{0}} % 고정폭 글꼴에서 숫자 한 칸만큼 비운다

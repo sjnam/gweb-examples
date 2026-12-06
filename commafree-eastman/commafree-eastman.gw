@@ -1,12 +1,8 @@
 \input kotexgweb
 \input luamplib.sty
 @i ../types.gw
-\datethis
 
 \def\title{이스트먼의 콤마 없는 부호}
-
-% 그림 설명. \centerline과 달리 길면 여러 줄로 접힌다.
-\def\figcap#1{\smallskip{\narrower\noindent #1\par}\medskip}
 
 @* 들어가며.
 이 프로그램은 Willard~L. Eastman이 1965년에 내놓은 재미난 재귀 알고리즘을 되풀이

@@ -1,7 +1,6 @@
 \input kotexgweb
 \input luamplib.sty
 @i ../types.gw
-\datethis
 
 \def\title{오델로}
 

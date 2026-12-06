@@ -1,12 +1,8 @@
 \input kotexgweb
 \input luamplib.sty
 @i ../types.gw
-\datethis
 
 \def\title{코루틴으로 짜는 드 브루인 순환}
-
-% 그림 설명. \centerline과 달리 길면 여러 줄로 접힌다.
-\def\figcap#1{\smallskip{\narrower\noindent #1\par}\medskip}
 
 @* 들어가며.
 길이 $2^n$인 0과 1의 고리가 있는데, 그 위에서 길이 $n$인 창을 한 칸씩 밀며

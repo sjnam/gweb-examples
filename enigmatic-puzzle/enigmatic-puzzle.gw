@@ -1,3 +1,4 @@
+@i ../types.gw
 \input kotexgweb
 \input luamplib.sty
 
@@ -13,10 +14,6 @@ defaultscale := 0.9;
 \endmplibcode
 
 \def\title{에니그마 풀기}
-
-% 그림 설명. \centerline과 달리 길면 여러 줄로 접힌다.
-\def\figcap#1{\smallskip{\narrower\noindent #1\par}\medskip}
-\def\dts{\mathinner{\ldotp\ldotp}}
 
 @* 들어가며.
 1918년, 독일 기술자 Arthur Scherbius가 회전자로 글자를 뒤섞는 암호 기계의 특허를

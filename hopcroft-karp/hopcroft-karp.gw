@@ -1,3 +1,4 @@
+@i ../types.gw
 \input kotexgweb
 \input luamplib.sty
 
@@ -45,10 +46,6 @@ def toward(expr a, b) = (a + R*unitvector(b-a)) enddef;
 \def\addj{\mathrel{\!\mathrel=\mkern-8mu\mathrel=\mkern-8mu\mathrel=\!}}
 \def\adddj{\mathrel{\!\mathrel\equiv\mkern-8mu\mathrel\equiv\mkern-8mu\mathrel\equiv\!}}
 \def\slug{\hbox{\kern1.5pt\vrule width2.5pt height6pt depth1.5pt\kern1.5pt}}
-
-% 그림 설명. \centerline과 달리 길면 여러 줄로 접힌다.
-\def\figcap#1{\smallskip{\narrower\noindent #1\par}\medskip}
-\def\dts{\mathinner{\ldotp\ldotp}}
 
 @* 들어가며.
 1935년에 Philip Hall이 물었다. 소녀들이 저마다 마음에 드는 소년의 명단을 냈을 때,

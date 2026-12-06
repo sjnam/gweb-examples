@@ -1,3 +1,4 @@
+@i ../types.gw
 \input kotexgweb
 \input luamplib.sty
 
@@ -90,13 +91,9 @@ enddef;
 \endmplibcode
 
 \def\title{거미들}
-\datethis
 
-% 그림 설명. \centerline과 달리 길면 여러 줄로 접힌다.
-\def\figcap#1{\smallskip{\narrower\noindent #1\par}\medskip}
 \def\bit#1{\\{bit}[#1]}
 \def\p#1{\overline#1}          % 잠든 노드에 씌우는 줄
-\def\dts{\mathinner{\ldotp\ldotp}}
 \let\from=\gets
 
 @* 들어가며.

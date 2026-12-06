@@ -1,4 +1,4 @@
-//line infty-queens/infty-queens.gw:88
+//line infty-queens/infty-queens.gw:85
 package main
 
 import (
@@ -7,7 +7,7 @@ import (
 	"os"
 )
 
-//line infty-queens/infty-queens.gw:123
+//line infty-queens/infty-queens.gw:120
 const (
 	slack       = 10                    // 메모리를 잡을 때의 어림
 	phi         = 1.6180339887498948482 // 황금비
@@ -15,10 +15,10 @@ const (
 	deltamax    = 10
 	pausethresh = 999999995
 
-//line infty-queens/infty-queens.gw:129
+//line infty-queens/infty-queens.gw:126
 )
 
-//line infty-queens/infty-queens.gw:132
+//line infty-queens/infty-queens.gw:129
 var (
 	goal                                                           int64 // 명령줄 인자
 	a, b, c                                                        []byte
@@ -32,24 +32,24 @@ var (
 	errw                                                           = bufio.NewWriter(os.Stderr) // 표준 오류의 버퍼
 )
 
-//line infty-queens/infty-queens.gw:311
+//line infty-queens/infty-queens.gw:308
 func compfrac(x, y uint64) bool {
 	d := (x - y) & (y - x) // Rokicki의 요령
 	return d&y != 0        // $x^R<y^R$이면 참
 }
 
-//line infty-queens/infty-queens.gw:343
+//line infty-queens/infty-queens.gw:340
 func debug(m string) {
 	fmt.Fprintf(errw, "%s!\n", m)
 }
 
-//line infty-queens/infty-queens.gw:100
+//line infty-queens/infty-queens.gw:97
 func main() {
 	var j int
 	var k, n, q, r, s, t, nphiint int64
 	var nphifrac uint64
 
-//line infty-queens/infty-queens.gw:154
+//line infty-queens/infty-queens.gw:151
 	ok := len(os.Args) == 2
 	if ok {
 		var g32 int32
@@ -62,9 +62,9 @@ func main() {
 		os.Exit(-1)
 	}
 
-//line infty-queens/infty-queens.gw:105
+//line infty-queens/infty-queens.gw:102
 
-//line infty-queens/infty-queens.gw:175
+//line infty-queens/infty-queens.gw:172
 	maxmema = int64(phi*float64(goal)) + slack
 	maxmemb = maxmema + goal
 	maxmemc = maxmema - goal
@@ -73,11 +73,11 @@ func main() {
 	b = make([]byte, maxmemb)
 	c = make([]byte, minmemc+maxmemc)
 
-//line infty-queens/infty-queens.gw:106
+//line infty-queens/infty-queens.gw:103
 	r, t, s = 0, 0, 1
 	for n, nphiint, nphifrac = 1, 1, 1; n <= goal; n++ {
 
-//line infty-queens/infty-queens.gw:192
+//line infty-queens/infty-queens.gw:189
 		ticks = 0
 		for k = s; k <= n-r; k++ {
 			if k+n >= maxmemb {
@@ -93,7 +93,7 @@ func main() {
 					ticks++
 					if a[k] == 0 {
 
-//line infty-queens/infty-queens.gw:219
+//line infty-queens/infty-queens.gw:216
 						q = k
 						ticks++
 						a[k] = 1
@@ -121,14 +121,14 @@ func main() {
 							}
 						}
 
-//line infty-queens/infty-queens.gw:207
+//line infty-queens/infty-queens.gw:204
 						goto gotQ
 					}
 				}
 			}
 		}
 
-//line infty-queens/infty-queens.gw:247
+//line infty-queens/infty-queens.gw:244
 		t++
 		if t >= maxmemc {
 			goto done
@@ -147,13 +147,13 @@ func main() {
 		ticks++
 		b[q+n] = 1
 
-//line infty-queens/infty-queens.gw:213
+//line infty-queens/infty-queens.gw:210
 	gotQ:
 
-//line infty-queens/infty-queens.gw:109
+//line infty-queens/infty-queens.gw:106
 		fmt.Fprintf(out, "%d\n", q)
 
-//line infty-queens/infty-queens.gw:326
+//line infty-queens/infty-queens.gw:323
 		if n > pausethresh {
 			debug("watch me now")
 		}
@@ -164,7 +164,7 @@ func main() {
 		}
 		if q >= n {
 
-//line infty-queens/infty-queens.gw:350
+//line infty-queens/infty-queens.gw:347
 			if q > nphiint {
 				if q-nphiint > int64(deltahimaxint) ||
 					(q-nphiint == int64(deltahimaxint) && compfrac(nphifrac, deltahimaxfrac)) {
@@ -191,10 +191,10 @@ func main() {
 				}
 			}
 
-//line infty-queens/infty-queens.gw:336
+//line infty-queens/infty-queens.gw:333
 		} else if q > nphiint-n {
 
-//line infty-queens/infty-queens.gw:377
+//line infty-queens/infty-queens.gw:374
 			if q-(nphiint-n) > int64(deltalomaxint) ||
 				(q-(nphiint-n) == int64(deltalomaxint) && compfrac(nphifrac, deltalomaxfrac)) {
 				deltalomaxint, deltalomaxfrac = int(q-(nphiint-n)), nphifrac
@@ -207,10 +207,10 @@ func main() {
 				deltalomax[j]++
 			}
 
-//line infty-queens/infty-queens.gw:338
+//line infty-queens/infty-queens.gw:335
 		} else {
 
-//line infty-queens/infty-queens.gw:390
+//line infty-queens/infty-queens.gw:387
 			if q-(nphiint-n) < int64(deltalominint) ||
 				(q-(nphiint-n) == int64(deltalominint) && compfrac(deltalominfrac, nphifrac)) {
 				deltalominint, deltalominfrac = int(q-(nphiint-n)), nphifrac
@@ -223,12 +223,12 @@ func main() {
 				deltalomin[j]++
 			}
 
-//line infty-queens/infty-queens.gw:340
+//line infty-queens/infty-queens.gw:337
 		}
 
-//line infty-queens/infty-queens.gw:111
+//line infty-queens/infty-queens.gw:108
 
-//line infty-queens/infty-queens.gw:295
+//line infty-queens/infty-queens.gw:292
 		nphiint++
 		if nphifrac&0x3 != 0 {
 			nphiint++
@@ -240,11 +240,11 @@ func main() {
 			nphifrac ^= z ^ ((z + 1) >> 2)
 		}
 
-//line infty-queens/infty-queens.gw:112
+//line infty-queens/infty-queens.gw:109
 	}
 done:
 
-//line infty-queens/infty-queens.gw:406
+//line infty-queens/infty-queens.gw:403
 	fmt.Fprintf(errw, "OK, I computed %d elements of the sequence.\n", n-1)
 	fmt.Fprintf(errw, "tick histogram:")
 	for j = 0; j <= tickmax; j++ {
@@ -270,7 +270,7 @@ done:
 	}
 	fmt.Fprintf(errw, "\n")
 
-//line infty-queens/infty-queens.gw:115
+//line infty-queens/infty-queens.gw:112
 	out.Flush()
 	errw.Flush()
 }

@@ -1,7 +1,6 @@
 \input kotexgweb
 @i ../types.gw
 @s Bond int
-\datethis
 
 \def\title{결합으로 짓는 신장 나무의 그레이 순서}
 

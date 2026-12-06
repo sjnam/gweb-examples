@@ -1,4 +1,4 @@
-//line polynum/polynum.gw:150
+//line polynum/polynum.gw:148
 package main
 
 import (
@@ -8,21 +8,21 @@ import (
 	"os"
 )
 
-//line polynum/polynum.gw:202
+//line polynum/polynum.gw:200
 const (
 	wmax = 23 // 사오 진법과 팔진법으로 네 바이트 둘에 묶기 위해
 	nmax = wmax + wmax + 126
 
-//line polynum/polynum.gw:205
+//line polynum/polynum.gw:203
 )
 
-//line polynum/polynum.gw:273
+//line polynum/polynum.gw:271
 const (
 	filelengthThreshold = 1 << 30 // 파일 크기의 최댓값(바이트)
 	bufSize             = 1 << 16 // 버퍼 크기, |filelengthThreshold|의 약수여야 한다
 )
 
-//line polynum/polynum.gw:372
+//line polynum/polynum.gw:370
 const targBit = 0x40000000 // 네 바이트 명령어에서 |t|를 가리킨다
 
 const (
@@ -35,10 +35,10 @@ const (
 	opIncTrg
 	opDecTrg
 
-//line polynum/polynum.gw:383
+//line polynum/polynum.gw:381
 )
 
-//line polynum/polynum.gw:639
+//line polynum/polynum.gw:637
 const (
 	zero = iota // \.0
 	one         // \.1
@@ -48,55 +48,55 @@ const (
 	eol         // 짜임 문자열의 가장자리 구분자
 )
 
-//line polynum/polynum.gw:665
+//line polynum/polynum.gw:663
 const (
 	unity   = 1 << 8
 	epsilon = 1
 	uunity  = unity + epsilon
 
-//line polynum/polynum.gw:669
+//line polynum/polynum.gw:667
 )
 
-//line polynum/polynum.gw:687
+//line polynum/polynum.gw:685
 const (
 	ytyp = iota
 	xtyp
 	otyp
 
-//line polynum/polynum.gw:691
+//line polynum/polynum.gw:689
 )
 
-//line polynum/polynum.gw:1248
+//line polynum/polynum.gw:1246
 const (
 	active = iota
 	raw
 	deleted
 
-//line polynum/polynum.gw:1252
+//line polynum/polynum.gw:1250
 )
 
-//line polynum/polynum.gw:1307
+//line polynum/polynum.gw:1305
 const (
 	hashWidth = 20 // 해시 표 크기의 이진 로그
 	hashMask  = 1<<hashWidth - 1
 
-//line polynum/polynum.gw:1310
+//line polynum/polynum.gw:1308
 )
 
-//line polynum/polynum.gw:2251
+//line polynum/polynum.gw:2249
 const gigThreshold = 5 // 디스크를 대략 이것의 두 배 기가바이트보다 많이 채우지 않으려 한다
 
-//line polynum/polynum.gw:2323
+//line polynum/polynum.gw:2321
 const histSize = 100
 
-//line polynum/polynum.gw:676
+//line polynum/polynum.gw:674
 type cost = uint16 // $a+b\epsilon$을 |(a<<8)+b|로 나타낸다
 
 type costMatrix struct {
 	c [2][2]cost
 }
 
-//line polynum/polynum.gw:740
+//line polynum/polynum.gw:738
 type stackEntry struct {
 	gap        cost       // 앞 틈에서 덮을 \.0들
 	gapTyp     int        // 앞 틈의 종류(|xtyp|나 |ytyp|나 |otyp|)
@@ -104,12 +104,12 @@ type stackEntry struct {
 	openCost   costMatrix // 틈 하나를 떼어 둘 수 있는 비용 행렬
 }
 
-//line polynum/polynum.gw:1159
+//line polynum/polynum.gw:1157
 type cstring struct {
 	h, l uint32 // 위쪽 절반과 아래쪽 절반
 }
 
-//line polynum/polynum.gw:1268
+//line polynum/polynum.gw:1266
 type config struct {
 	s     cstring // 짜임의 이름
 	addr  uint32  // 슬레이브가 생성 함수를 두는 곳
@@ -120,10 +120,10 @@ type config struct {
 	state uint8   // |active|, |raw|, |deleted|
 }
 
-//line polynum/polynum.gw:186
+//line polynum/polynum.gw:184
 var out = bufio.NewWriter(os.Stdout) // 표준 출력의 버퍼
 
-//line polynum/polynum.gw:254
+//line polynum/polynum.gw:252
 var (
 	n         int32 // 칸이 $n$개 이하인 다항체를 센다
 	w         int32 // 다만 너비 $w$, 높이 $w$ 이상인 직사각형에 걸치는 것만
@@ -131,7 +131,7 @@ var (
 	slaveSize int32 // 슬레이브 프로그램 메모리의 카운터 자리 수
 )
 
-//line polynum/polynum.gw:279
+//line polynum/polynum.gw:277
 var (
 	outFile       *os.File
 	outBuf        [bufSize + 4]byte // 이진 출력을 담을 곳
@@ -143,47 +143,47 @@ var (
 	baseName      string
 	filename      string
 
-//line polynum/polynum.gw:289
+//line polynum/polynum.gw:287
 )
 
-//line polynum/polynum.gw:491
+//line polynum/polynum.gw:489
 var (
 	sym            = [4]string{"sync", "clear", "copy", "add"}
 	curSrc, curTrg int // 슬레이브의 지금 원천 주소와 대상 주소
 	verbose        = 0 // 디버깅할 때 $0$이 아니게 둔다
 )
 
-//line polynum/polynum.gw:656
+//line polynum/polynum.gw:654
 var (
 	decode  = [5]byte{'0', '1', ')', '-', '('}
 	reflect = [5]int{zero, one, lft, mid, rt}
 
-//line polynum/polynum.gw:659
+//line polynum/polynum.gw:657
 )
 
-//line polynum/polynum.gw:751
+//line polynum/polynum.gw:749
 var (
 	c   [64]int        // 지금 짜임 문자열의 부호들
 	stk [64]stackEntry // 부분적으로 계산한 비용들
 )
 
-//line polynum/polynum.gw:926
+//line polynum/polynum.gw:924
 var (
 	zeroCost  = costMatrix{}                                          // $0\,0\choose0\,0$
 	baseCost0 = costMatrix{[2][2]cost{{0, unity}, {unity, unity}}}    // $0\,1\choose1\,1$
 	baseCost1 = costMatrix{[2][2]cost{{0, uunity}, {uunity, uunity}}} // $\bigl({0\atop1+\epsilon}\ {1+\epsilon\atop1+\epsilon}\bigr)$
 )
 
-//line polynum/polynum.gw:1222
+//line polynum/polynum.gw:1220
 var sc [64]int // 지금 원천 짜임의 부호들
 
-//line polynum/polynum.gw:1323
+//line polynum/polynum.gw:1321
 var (
 	hashBits  [8][256]uint32 // 보편 해싱에 쓰는 무작위 비트
 	hashTable []int32        // 해시 사슬의 머리
 )
 
-//line polynum/polynum.gw:1367
+//line polynum/polynum.gw:1365
 var (
 	conf       []config // 짜임 노드 풀
 	confEnd    int      // 풀의 마지막 항목 다음
@@ -192,7 +192,7 @@ var (
 	ssrc, strg int      // 슬레이브 카운터의 할당 포인터
 )
 
-//line polynum/polynum.gw:1419
+//line polynum/polynum.gw:1417
 var (
 	holes              int             // 대상 영역의 지금 구멍 수
 	sholes             int             // 슬레이브 대상 영역에서 비운 카운터 수
@@ -210,36 +210,36 @@ var (
 	slot               [nmax + 1]int32 // 빈 칸 사슬의 머리
 )
 
-//line polynum/polynum.gw:1741
+//line polynum/polynum.gw:1739
 var (
 	pair   int // |sc|에서 \qcaret/를 둘러싼 두 부호
 	viable int // 대상 짜임이 쓸모 있는 다항체로 이어질 수 있나?
 )
 
-//line polynum/polynum.gw:2122
+//line polynum/polynum.gw:2120
 var (
 	target cstring // 지금 대상 짜임의 묶은 이름
 	hash   int     // 그 해시 주소
 )
 
-//line polynum/polynum.gw:2305
+//line polynum/polynum.gw:2303
 var dumpBytes int // 덤프 파일에 쓴 바이트 수
 
-//line polynum/polynum.gw:2378
+//line polynum/polynum.gw:2376
 var (
 	hhist [histSize]int // 해시 사슬 길이의 도수 분포
 	chist [nmax + 1]int // 카운터 표 길이의 도수 분포
 	jj    int           // 통계 계산의 보조 변수
 )
 
-//line polynum/polynum.gw:179
+//line polynum/polynum.gw:177
 func fatal(mess string) {
 	out.Flush()
 	fmt.Fprintf(os.Stderr, "%s!\n", mess)
 	os.Exit(-1)
 }
 
-//line polynum/polynum.gw:295
+//line polynum/polynum.gw:293
 func openIt() {
 	filename = fmt.Sprintf("%.90s.%d", baseName, fileExtension)
 	var err error
@@ -251,7 +251,7 @@ func openIt() {
 	bytesOut, checksum = 0, 0
 }
 
-//line polynum/polynum.gw:309
+//line polynum/polynum.gw:307
 func closeIt() {
 	var b [4]byte
 	binary.NativeEndian.PutUint32(b[:], checksum)
@@ -265,7 +265,7 @@ func closeIt() {
 		bytesOut, filename, checksum)
 }
 
-//line polynum/polynum.gw:323
+//line polynum/polynum.gw:321
 func writeIt(bytes int) {
 	if bytesOut >= filelengthThreshold {
 		if bytesOut != filelengthThreshold {
@@ -286,7 +286,7 @@ func writeIt(bytes int) {
 	checksum += s
 }
 
-//line polynum/polynum.gw:388
+//line polynum/polynum.gw:386
 func putInst(o, p byte) {
 	b := bufPtr
 	if p < 16 {
@@ -307,7 +307,7 @@ func putInst(o, p byte) {
 	bufPtr = b
 }
 
-//line polynum/polynum.gw:409
+//line polynum/polynum.gw:407
 func putFour(x uint32) {
 	b := bufPtr
 	outBuf[b] = byte(x >> 24)
@@ -323,7 +323,7 @@ func putFour(x uint32) {
 	bufPtr = b
 }
 
-//line polynum/polynum.gw:461
+//line polynum/polynum.gw:459
 func basicInst(op int, srcAddr, trgAddr int, count byte) {
 	if verbose > 1 {
 		if op == opClear {
@@ -353,18 +353,18 @@ func basicInst(op int, srcAddr, trgAddr int, count byte) {
 	putInst(byte(op), count)
 }
 
-//line polynum/polynum.gw:651
+//line polynum/polynum.gw:649
 func midOrRt(x int) bool {
 	return x&2 == 2
 }
 
-//line polynum/polynum.gw:672
+//line polynum/polynum.gw:670
 func intPart(x int) int { return x >> 8 }
 
-//line polynum/polynum.gw:673
+//line polynum/polynum.gw:671
 func epsPart(x int) int { return x & 0xff }
 
-//line polynum/polynum.gw:696
+//line polynum/polynum.gw:694
 func aNB(a, b costMatrix) costMatrix { // $A N B$를 셈한다
 	var c costMatrix
 	c.c[0][0] = a.c[0][0] + b.c[0][0]
@@ -374,7 +374,7 @@ func aNB(a, b costMatrix) costMatrix { // $A N B$를 셈한다
 	return c
 }
 
-//line polynum/polynum.gw:708
+//line polynum/polynum.gw:706
 func aXB(a, b costMatrix, typ int, g cost) costMatrix {
 	var c costMatrix
 	if typ == otyp {
@@ -387,7 +387,7 @@ func aXB(a, b costMatrix, typ int, g cost) costMatrix {
 	return c
 }
 
-//line polynum/polynum.gw:721
+//line polynum/polynum.gw:719
 func minMat(a *costMatrix, b costMatrix) { // $A=\min(A,B)$로 둔다
 	for i := 0; i < 2; i++ {
 		for j := 0; j < 2; j++ {
@@ -398,7 +398,7 @@ func minMat(a *costMatrix, b costMatrix) { // $A=\min(A,B)$로 둔다
 	}
 }
 
-//line polynum/polynum.gw:783
+//line polynum/polynum.gw:781
 func connectivity(rowEnd int) cost {
 	var k int    // 문자열 안의 우리 자리
 	var s int    // 스택에서 열린 항목의 수
@@ -407,7 +407,7 @@ func connectivity(rowEnd int) cost {
 	var open int // 앞 토큰이 \.(나 \.-였으면 $0$이 아니다
 	var cm, acm costMatrix
 
-//line polynum/polynum.gw:806
+//line polynum/polynum.gw:804
 	s, open = 0, 0
 	stk[0].closedCost = zeroCost
 	k = 1
@@ -419,10 +419,10 @@ func connectivity(rowEnd int) cost {
 		goto scanTokens0
 	}
 
-//line polynum/polynum.gw:791
+//line polynum/polynum.gw:789
 scanZeros0:
 
-//line polynum/polynum.gw:818
+//line polynum/polynum.gw:816
 	if k == rowEnd {
 		g, typ = 0, ytyp
 		goto scanZeros1x
@@ -446,10 +446,10 @@ scanZeros0:
 		goto scanTokens1
 	}
 
-//line polynum/polynum.gw:793
+//line polynum/polynum.gw:791
 scanTokens0:
 
-//line polynum/polynum.gw:845
+//line polynum/polynum.gw:843
 	cm = baseCost0
 	k++
 	switch c[k-1] {
@@ -473,10 +473,10 @@ scanTokens0:
 		fatal("Illegal code")
 	}
 
-//line polynum/polynum.gw:874
+//line polynum/polynum.gw:872
 lft0:
 
-//line polynum/polynum.gw:935
+//line polynum/polynum.gw:933
 	for {
 		if k == rowEnd {
 			goto scanTokens1a
@@ -488,30 +488,30 @@ lft0:
 	}
 	cm.c[1][1] = unity + unity // 이제 |cm|은 $0\,1\choose1\,2$다
 
-//line polynum/polynum.gw:876
+//line polynum/polynum.gw:874
 	if c[k-1] != rt {
 		goto scanOpen0
 	}
 one0:
 
-//line polynum/polynum.gw:959
+//line polynum/polynum.gw:957
 	if s != 0 {
 
-//line polynum/polynum.gw:965
+//line polynum/polynum.gw:963
 		acm = aNB(stk[s].closedCost, cm)
 		stk[s].openCost = aXB(stk[s].openCost, cm, typ, cost(g))
 		minMat(&stk[s].openCost, acm)
 
-//line polynum/polynum.gw:961
+//line polynum/polynum.gw:959
 	}
 	stk[s].closedCost = aXB(stk[s].closedCost, cm, typ, cost(g))
 
-//line polynum/polynum.gw:881
+//line polynum/polynum.gw:879
 	open = 0
 	goto scanZeros0
 mid0:
 
-//line polynum/polynum.gw:947
+//line polynum/polynum.gw:945
 	for {
 		if k == rowEnd {
 			goto scanTokens1b
@@ -523,13 +523,13 @@ mid0:
 	}
 	cm.c[1][1] = unity + unity // 이제 |cm|은 $0\,1\choose1\,2$다
 
-//line polynum/polynum.gw:885
+//line polynum/polynum.gw:883
 	if c[k-1] != rt {
 		goto scanMid0
 	}
 rt0:
 
-//line polynum/polynum.gw:915
+//line polynum/polynum.gw:913
 	if s == 0 {
 		if stk[0].closedCost.c[1][1] != 0 {
 			fatal("Unmatched )")
@@ -537,14 +537,14 @@ rt0:
 		stk[0].closedCost = cm // 이미 왼쪽 가장자리에 이어져 있다
 	} else {
 
-//line polynum/polynum.gw:965
+//line polynum/polynum.gw:963
 		acm = aNB(stk[s].closedCost, cm)
 		stk[s].openCost = aXB(stk[s].openCost, cm, typ, cost(g))
 		minMat(&stk[s].openCost, acm)
 
-//line polynum/polynum.gw:922
+//line polynum/polynum.gw:920
 
-//line polynum/polynum.gw:970
+//line polynum/polynum.gw:968
 		s--
 		if s != 0 {
 			acm = aNB(stk[s].closedCost, stk[s+1].openCost)
@@ -553,27 +553,27 @@ rt0:
 		}
 		stk[s].closedCost = aXB(stk[s].closedCost, stk[s+1].openCost, stk[s+1].gapTyp, stk[s+1].gap)
 
-//line polynum/polynum.gw:923
+//line polynum/polynum.gw:921
 	}
 
-//line polynum/polynum.gw:890
+//line polynum/polynum.gw:888
 	open = 0
 	goto scanZeros0
 
-//line polynum/polynum.gw:896
+//line polynum/polynum.gw:894
 scanOpen0:
 
-//line polynum/polynum.gw:979
+//line polynum/polynum.gw:977
 	s++
 	stk[s].gapTyp = typ
 	stk[s].gap = cost(g)
 	stk[s].closedCost, stk[s].openCost = cm, cm
 
-//line polynum/polynum.gw:898
+//line polynum/polynum.gw:896
 	goto checkEol0
 scanMid0:
 
-//line polynum/polynum.gw:985
+//line polynum/polynum.gw:983
 	if s == 0 {
 		if stk[0].closedCost.c[1][1] != 0 {
 			fatal("Unmatched -")
@@ -583,16 +583,16 @@ scanMid0:
 		stk[1].closedCost, stk[1].openCost = cm, cm
 	} else {
 
-//line polynum/polynum.gw:965
+//line polynum/polynum.gw:963
 		acm = aNB(stk[s].closedCost, cm)
 		stk[s].openCost = aXB(stk[s].openCost, cm, typ, cost(g))
 		minMat(&stk[s].openCost, acm)
 
-//line polynum/polynum.gw:994
+//line polynum/polynum.gw:992
 		stk[s].closedCost = stk[s].openCost
 	}
 
-//line polynum/polynum.gw:901
+//line polynum/polynum.gw:899
 checkEol0:
 	open = 1
 	if c[k] != eol {
@@ -604,10 +604,10 @@ checkEol0:
 scanEol0:
 	fatal("Row end missed")
 
-//line polynum/polynum.gw:795
+//line polynum/polynum.gw:793
 scanZeros1:
 
-//line polynum/polynum.gw:998
+//line polynum/polynum.gw:996
 	if c[k] != zero {
 		fatal("Syntax error, 0 expected")
 	}
@@ -619,10 +619,10 @@ scanZeros1x:
 		k++
 	}
 
-//line polynum/polynum.gw:797
+//line polynum/polynum.gw:795
 scanTokens1:
 
-//line polynum/polynum.gw:1012
+//line polynum/polynum.gw:1010
 	cm = baseCost1
 	k++
 	switch c[k-1] {
@@ -646,10 +646,10 @@ scanTokens1:
 		fatal("Illegal code")
 	}
 
-//line polynum/polynum.gw:1041
+//line polynum/polynum.gw:1039
 scanTokens1a:
 
-//line polynum/polynum.gw:1078
+//line polynum/polynum.gw:1076
 	for {
 		k++
 		if c[k-1] == rt || !midOrRt(c[k]) {
@@ -661,30 +661,30 @@ scanTokens1a:
 	// 이제 |cm|은 $\bigl({0\atop1}\ {1+\epsilon\atop2+\epsilon}\bigr)$이거나
 	// $\bigl({0\atop1+\epsilon}\ {1+\epsilon\atop2+2\epsilon}\bigr)$다
 
-//line polynum/polynum.gw:1043
+//line polynum/polynum.gw:1041
 	if c[k-1] != rt {
 		goto scanOpen1
 	}
 one1:
 
-//line polynum/polynum.gw:959
+//line polynum/polynum.gw:957
 	if s != 0 {
 
-//line polynum/polynum.gw:965
+//line polynum/polynum.gw:963
 		acm = aNB(stk[s].closedCost, cm)
 		stk[s].openCost = aXB(stk[s].openCost, cm, typ, cost(g))
 		minMat(&stk[s].openCost, acm)
 
-//line polynum/polynum.gw:961
+//line polynum/polynum.gw:959
 	}
 	stk[s].closedCost = aXB(stk[s].closedCost, cm, typ, cost(g))
 
-//line polynum/polynum.gw:1048
+//line polynum/polynum.gw:1046
 	open = 0
 	goto scanZeros1
 scanTokens1b:
 
-//line polynum/polynum.gw:1078
+//line polynum/polynum.gw:1076
 	for {
 		k++
 		if c[k-1] == rt || !midOrRt(c[k]) {
@@ -696,13 +696,13 @@ scanTokens1b:
 	// 이제 |cm|은 $\bigl({0\atop1}\ {1+\epsilon\atop2+\epsilon}\bigr)$이거나
 	// $\bigl({0\atop1+\epsilon}\ {1+\epsilon\atop2+2\epsilon}\bigr)$다
 
-//line polynum/polynum.gw:1052
+//line polynum/polynum.gw:1050
 	if c[k-1] != rt {
 		goto scanMid1
 	}
 rt1:
 
-//line polynum/polynum.gw:915
+//line polynum/polynum.gw:913
 	if s == 0 {
 		if stk[0].closedCost.c[1][1] != 0 {
 			fatal("Unmatched )")
@@ -710,14 +710,14 @@ rt1:
 		stk[0].closedCost = cm // 이미 왼쪽 가장자리에 이어져 있다
 	} else {
 
-//line polynum/polynum.gw:965
+//line polynum/polynum.gw:963
 		acm = aNB(stk[s].closedCost, cm)
 		stk[s].openCost = aXB(stk[s].openCost, cm, typ, cost(g))
 		minMat(&stk[s].openCost, acm)
 
-//line polynum/polynum.gw:922
+//line polynum/polynum.gw:920
 
-//line polynum/polynum.gw:970
+//line polynum/polynum.gw:968
 		s--
 		if s != 0 {
 			acm = aNB(stk[s].closedCost, stk[s+1].openCost)
@@ -726,27 +726,27 @@ rt1:
 		}
 		stk[s].closedCost = aXB(stk[s].closedCost, stk[s+1].openCost, stk[s+1].gapTyp, stk[s+1].gap)
 
-//line polynum/polynum.gw:923
+//line polynum/polynum.gw:921
 	}
 
-//line polynum/polynum.gw:1057
+//line polynum/polynum.gw:1055
 	open = 0
 	goto scanZeros1
 
-//line polynum/polynum.gw:1063
+//line polynum/polynum.gw:1061
 scanOpen1:
 
-//line polynum/polynum.gw:979
+//line polynum/polynum.gw:977
 	s++
 	stk[s].gapTyp = typ
 	stk[s].gap = cost(g)
 	stk[s].closedCost, stk[s].openCost = cm, cm
 
-//line polynum/polynum.gw:1065
+//line polynum/polynum.gw:1063
 	goto checkEol1
 scanMid1:
 
-//line polynum/polynum.gw:985
+//line polynum/polynum.gw:983
 	if s == 0 {
 		if stk[0].closedCost.c[1][1] != 0 {
 			fatal("Unmatched -")
@@ -756,29 +756,29 @@ scanMid1:
 		stk[1].closedCost, stk[1].openCost = cm, cm
 	} else {
 
-//line polynum/polynum.gw:965
+//line polynum/polynum.gw:963
 		acm = aNB(stk[s].closedCost, cm)
 		stk[s].openCost = aXB(stk[s].openCost, cm, typ, cost(g))
 		minMat(&stk[s].openCost, acm)
 
-//line polynum/polynum.gw:994
+//line polynum/polynum.gw:992
 		stk[s].closedCost = stk[s].openCost
 	}
 
-//line polynum/polynum.gw:1068
+//line polynum/polynum.gw:1066
 checkEol1:
 	open = 1
 	if c[k] != eol {
 		goto scanZeros1
 	}
 
-//line polynum/polynum.gw:799
+//line polynum/polynum.gw:797
 
-//line polynum/polynum.gw:1093
+//line polynum/polynum.gw:1091
 scanEol1:
 	if open != 0 {
 
-//line polynum/polynum.gw:970
+//line polynum/polynum.gw:968
 		s--
 		if s != 0 {
 			acm = aNB(stk[s].closedCost, stk[s+1].openCost)
@@ -787,7 +787,7 @@ scanEol1:
 		}
 		stk[s].closedCost = aXB(stk[s].closedCost, stk[s+1].openCost, stk[s+1].gapTyp, stk[s+1].gap)
 
-//line polynum/polynum.gw:1096
+//line polynum/polynum.gw:1094
 		if s != 0 {
 			fatal("Missing )")
 		}
@@ -801,10 +801,10 @@ scanEol1:
 	}
 	return stk[0].closedCost.c[0][1] + cost((intPart(g)-1)<<8)
 
-//line polynum/polynum.gw:800
+//line polynum/polynum.gw:798
 }
 
-//line polynum/polynum.gw:1169
+//line polynum/polynum.gw:1167
 func packit() cstring {
 	var packed cstring
 	k, j := int(w)-1, uint32(c[w])
@@ -822,7 +822,7 @@ func packit() cstring {
 	return packed
 }
 
-//line polynum/polynum.gw:1195
+//line polynum/polynum.gw:1193
 func unpackit(s cstring) {
 	var k int
 	var j uint32
@@ -849,7 +849,7 @@ func unpackit(s cstring) {
 	sc[k], c[k] = int(j), int(j)
 }
 
-//line polynum/polynum.gw:1230
+//line polynum/polynum.gw:1228
 func printConfig(rowEnd int) {
 	for k := 1; k <= int(w); k++ {
 		if rowEnd == k {
@@ -863,7 +863,7 @@ func printConfig(rowEnd int) {
 	}
 }
 
-//line polynum/polynum.gw:1287
+//line polynum/polynum.gw:1285
 func update(p, q *config, hi int) {
 	cnt := byte(hi + 1 - int(p.lo))
 	if q == nil {
@@ -879,7 +879,7 @@ func update(p, q *config, hi int) {
 	}
 }
 
-//line polynum/polynum.gw:1313
+//line polynum/polynum.gw:1311
 func mangle(s cstring) int {
 	var h uint32
 	for l := 0; l < 4; l++ {
@@ -889,7 +889,7 @@ func mangle(s cstring) int {
 	return int(h & hashMask)
 }
 
-//line polynum/polynum.gw:1385
+//line polynum/polynum.gw:1383
 func getSlotUp(s int) int {
 	p := int(slot[s])
 	if p >= 0 {
@@ -900,7 +900,7 @@ func getSlotUp(s int) int {
 		p = trg
 		trg++
 
-//line polynum/polynum.gw:1401
+//line polynum/polynum.gw:1399
 		if src-trg < minSpace {
 			minSpace = src - trg
 			if minSpace < 0 {
@@ -918,13 +918,13 @@ func getSlotUp(s int) int {
 			minSholes, slaveRow, slaveCol = sholes, r, re
 		}
 
-//line polynum/polynum.gw:1395
+//line polynum/polynum.gw:1393
 	}
 	conf[p].state = raw
 	return p
 }
 
-//line polynum/polynum.gw:1451
+//line polynum/polynum.gw:1449
 func getSlotDown(s int) int {
 	p := int(slot[s])
 	if p >= 0 {
@@ -935,7 +935,7 @@ func getSlotDown(s int) int {
 		p = trg
 		trg--
 
-//line polynum/polynum.gw:1467
+//line polynum/polynum.gw:1465
 		if trg-src < minSpace {
 			minSpace = trg - src
 			if minSpace < 0 {
@@ -953,23 +953,23 @@ func getSlotDown(s int) int {
 		}
 		conf[p].addr = uint32(strg + 1)
 
-//line polynum/polynum.gw:1461
+//line polynum/polynum.gw:1459
 	}
 	conf[p].state = raw
 	return p
 }
 
-//line polynum/polynum.gw:164
+//line polynum/polynum.gw:162
 func main() {
 
-//line polynum/polynum.gw:1355
+//line polynum/polynum.gw:1353
 	var j, k int   // 두루 쓰는 첨자
 	var rowEnd int // 지금 부분 줄 |r|의 크기
 	var p int      // 지금 관심 있는 대상의 첨자
 
-//line polynum/polynum.gw:166
+//line polynum/polynum.gw:164
 
-//line polynum/polynum.gw:217
+//line polynum/polynum.gw:215
 	{
 		ok := len(os.Args) == 6
 		if ok {
@@ -1004,9 +1004,9 @@ func main() {
 	}
 	baseName = os.Args[5]
 
-//line polynum/polynum.gw:167
+//line polynum/polynum.gw:165
 
-//line polynum/polynum.gw:436
+//line polynum/polynum.gw:434
 	filename = fmt.Sprintf("%.90s.ck", baseName)
 	{
 		var err error
@@ -1020,14 +1020,14 @@ func main() {
 	bufPtr = 2
 	putFour(uint32(slaveSize))
 
-//line polynum/polynum.gw:1225
+//line polynum/polynum.gw:1223
 	c[0], sc[0], c[w+1], sc[w+1] = eol, eol, eol, eol
 
-//line polynum/polynum.gw:1279
+//line polynum/polynum.gw:1277
 	conf = make([]config, confSize)
 	confEnd = int(confSize)
 
-//line polynum/polynum.gw:1337
+//line polynum/polynum.gw:1335
 	{
 		var rr int32 = 314159265
 		for j := 0; j < 8; j++ {
@@ -1045,22 +1045,22 @@ func main() {
 		}
 	}
 
-//line polynum/polynum.gw:1540
+//line polynum/polynum.gw:1538
 	r, rowEnd = 0, int(w)
 	trg = 1 // 앞 훑기가 결과 하나를 냈다고 친다
 	strg = 1
 
-//line polynum/polynum.gw:168
+//line polynum/polynum.gw:166
 
-//line polynum/polynum.gw:1549
+//line polynum/polynum.gw:1547
 	for {
 
-//line polynum/polynum.gw:1557
+//line polynum/polynum.gw:1555
 		if rowEnd < int(w) {
 			rowEnd++
 			fmt.Fprintf(out, "Beginning column %d", rowEnd)
 
-//line polynum/polynum.gw:1610
+//line polynum/polynum.gw:1608
 			if src == -1 {
 				fmt.Fprintf(out, " (%d,%d,", confEnd-1-trg, int(slaveSize)-1-strg)
 			} else {
@@ -1069,7 +1069,7 @@ func main() {
 			fmt.Fprintf(out, "%d,%d,%d,%d,%d)\n",
 				int(confSize)-minSpace, minHoles, int(slaveSize)-minSspace, minSholes, bytesOut)
 
-//line polynum/polynum.gw:2328
+//line polynum/polynum.gw:2326
 			for k = 0; k < histSize; k++ {
 				hhist[k] = 0
 			}
@@ -1103,7 +1103,7 @@ func main() {
 				fmt.Fprintf(out, " %d", chist[j])
 			}
 
-//line polynum/polynum.gw:2365
+//line polynum/polynum.gw:2363
 			for k = nmax; k >= 0 && slot[k] < 0; k-- {
 			}
 			if k >= 0 {
@@ -1116,19 +1116,19 @@ func main() {
 				}
 			}
 
-//line polynum/polynum.gw:2361
+//line polynum/polynum.gw:2359
 			fmt.Fprintf(out, "\n")
 			holes, sholes = 0, 0
 
-//line polynum/polynum.gw:1618
+//line polynum/polynum.gw:1616
 			out.Flush()
 
-//line polynum/polynum.gw:1561
+//line polynum/polynum.gw:1559
 		} else {
 			if r != 0 {
 				fmt.Fprintf(out, "Finished row %d", r)
 
-//line polynum/polynum.gw:1610
+//line polynum/polynum.gw:1608
 				if src == -1 {
 					fmt.Fprintf(out, " (%d,%d,", confEnd-1-trg, int(slaveSize)-1-strg)
 				} else {
@@ -1137,7 +1137,7 @@ func main() {
 				fmt.Fprintf(out, "%d,%d,%d,%d,%d)\n",
 					int(confSize)-minSpace, minHoles, int(slaveSize)-minSspace, minSholes, bytesOut)
 
-//line polynum/polynum.gw:2328
+//line polynum/polynum.gw:2326
 				for k = 0; k < histSize; k++ {
 					hhist[k] = 0
 				}
@@ -1171,7 +1171,7 @@ func main() {
 					fmt.Fprintf(out, " %d", chist[j])
 				}
 
-//line polynum/polynum.gw:2365
+//line polynum/polynum.gw:2363
 				for k = nmax; k >= 0 && slot[k] < 0; k-- {
 				}
 				if k >= 0 {
@@ -1184,43 +1184,43 @@ func main() {
 					}
 				}
 
-//line polynum/polynum.gw:2361
+//line polynum/polynum.gw:2359
 				fmt.Fprintf(out, "\n")
 				holes, sholes = 0, 0
 
-//line polynum/polynum.gw:1618
+//line polynum/polynum.gw:1616
 				out.Flush()
 
-//line polynum/polynum.gw:1565
+//line polynum/polynum.gw:1563
 				if r > int(w) {
 					putInst(opSync, byte(r))
 				}
 			}
 
-//line polynum/polynum.gw:2254
+//line polynum/polynum.gw:2252
 			if fileExtension >= gigThreshold && trg != 0 {
 
-//line polynum/polynum.gw:2272
+//line polynum/polynum.gw:2270
 				putInst(opSync, 255)
 
-//line polynum/polynum.gw:452
+//line polynum/polynum.gw:450
 				if bufPtr != 0 {
 					writeIt(bufPtr)
 				}
 				closeIt()
 
-//line polynum/polynum.gw:2274
+//line polynum/polynum.gw:2272
 				fmt.Fprintf(out, "Checkpoint stop: Please process that data with polyslave,\n")
 				fmt.Fprintf(out, "then resume the computation with polynum-restart.\n")
 
-//line polynum/polynum.gw:2256
+//line polynum/polynum.gw:2254
 				filename = fmt.Sprintf("%.90s.dump", baseName)
 				f, err := os.Create(filename)
 				if err != nil {
 					fatal("I can't open the dump file")
 				}
 
-//line polynum/polynum.gw:2288
+//line polynum/polynum.gw:2286
 				{
 					bw := bufio.NewWriter(f)
 					for _, v := range []int32{n, w, int32(r), int32(trg), int32(strg)} {
@@ -1237,9 +1237,9 @@ func main() {
 					f.Close()
 				}
 
-//line polynum/polynum.gw:2262
+//line polynum/polynum.gw:2260
 
-//line polynum/polynum.gw:1437
+//line polynum/polynum.gw:1435
 				fmt.Fprintf(out, "Altogether ")
 				if hconfigs != 0 {
 					fmt.Fprintf(out, "%d%09d", hconfigs, configs)
@@ -1253,13 +1253,13 @@ func main() {
 					int(slaveSize)-minSspace, minSholes, slaveRow, slaveCol)
 				fmt.Fprintf(out, " %d moves.\n", moves)
 
-//line polynum/polynum.gw:2263
+//line polynum/polynum.gw:2261
 				fmt.Fprintf(out, "[%d bytes written on file %s.]\n", dumpBytes, filename)
 				out.Flush()
 				os.Exit(1)
 			}
 
-//line polynum/polynum.gw:1570
+//line polynum/polynum.gw:1568
 			r++
 			rowEnd = 1
 		}
@@ -1272,9 +1272,9 @@ func main() {
 		strg = int(slaveSize) - 1 // 그리고 비어 있는 가장 높은 카운터 자리
 		re = rowEnd
 
-//line polynum/polynum.gw:1551
+//line polynum/polynum.gw:1549
 
-//line polynum/polynum.gw:1583
+//line polynum/polynum.gw:1581
 		for src >= 0 {
 			if conf[src].state == active {
 				unpackit(conf[src].s) // 원천 짜임 $\alpha$를 |sc|와 |c|에 넣는다
@@ -1283,7 +1283,7 @@ func main() {
 					fmt.Fprintf(out, "\n")
 				}
 
-//line polynum/polynum.gw:1717
+//line polynum/polynum.gw:1715
 				pair = sc[rowEnd-1]<<3 + sc[rowEnd]
 				c[rowEnd] = zero
 				viable = 1
@@ -1294,7 +1294,7 @@ func main() {
 					rt<<3 + zero, eol<<3 + zero, lft<<3 + mid, mid<<3 + mid:
 				case zero<<3 + lft, one<<3 + lft, mid<<3 + lft, rt<<3 + lft:
 
-//line polynum/polynum.gw:1759
+//line polynum/polynum.gw:1757
 					for k, j = rowEnd+1, 0; ; k++ {
 						switch c[k] {
 						case lft:
@@ -1322,10 +1322,10 @@ func main() {
 						break
 					}
 
-//line polynum/polynum.gw:1727
+//line polynum/polynum.gw:1725
 				case zero<<3 + rt, one<<3 + rt, lft<<3 + rt, mid<<3 + rt, rt<<3 + rt:
 
-//line polynum/polynum.gw:1789
+//line polynum/polynum.gw:1787
 					for k, j = rowEnd-1, 0; ; k-- {
 						switch c[k] {
 						case rt:
@@ -1353,10 +1353,10 @@ func main() {
 						break
 					}
 
-//line polynum/polynum.gw:1729
+//line polynum/polynum.gw:1727
 				case zero<<3 + mid, eol<<3 + mid:
 
-//line polynum/polynum.gw:1817
+//line polynum/polynum.gw:1815
 					for k = rowEnd - 1; c[k] == zero; k-- {
 					}
 					if c[k] == eol { // 그렇다, 그 |mid|는 맨 왼쪽이었다
@@ -1371,7 +1371,7 @@ func main() {
 								c[k], j = mid, 1 // |c[k]|는 |lft|였다
 							}
 
-//line polynum/polynum.gw:1835
+//line polynum/polynum.gw:1833
 							for k++; ; k++ {
 								switch c[k] {
 								case lft:
@@ -1396,15 +1396,15 @@ func main() {
 								break
 							}
 
-//line polynum/polynum.gw:1831
+//line polynum/polynum.gw:1829
 						}
 					}
 
-//line polynum/polynum.gw:1731
+//line polynum/polynum.gw:1729
 					fallthrough
 				case one<<3 + mid, rt<<3 + mid:
 
-//line polynum/polynum.gw:1860
+//line polynum/polynum.gw:1858
 					for k = rowEnd + 1; c[k] == zero; k++ {
 					}
 					if c[k] == eol { // 그렇다, 그 |mid|는 맨 오른쪽이었다
@@ -1419,7 +1419,7 @@ func main() {
 								c[k], j = mid, 1 // |c[k]|는 |rt|였다
 							}
 
-//line polynum/polynum.gw:1878
+//line polynum/polynum.gw:1876
 							for k--; ; k-- {
 								switch c[k] {
 								case rt:
@@ -1444,24 +1444,24 @@ func main() {
 								break
 							}
 
-//line polynum/polynum.gw:1874
+//line polynum/polynum.gw:1872
 						}
 					}
 
-//line polynum/polynum.gw:1734
+//line polynum/polynum.gw:1732
 				case lft<<3 + one, lft<<3 + lft, eol<<3 + one, eol<<3 + lft:
 					fatal("Impossible configuration")
 				default:
 					fatal("Impossible pair")
 				}
 
-//line polynum/polynum.gw:1591
+//line polynum/polynum.gw:1589
 				if viable != 0 {
 
-//line polynum/polynum.gw:2090
+//line polynum/polynum.gw:2088
 					if rowEnd == int(w) {
 
-//line polynum/polynum.gw:2135
+//line polynum/polynum.gw:2133
 						for j, k = 1, int(w); j <= k; j, k = j+1, k-1 {
 							if c[j] != reflect[c[k]] {
 								break
@@ -1475,12 +1475,12 @@ func main() {
 							}
 						}
 
-//line polynum/polynum.gw:2092
+//line polynum/polynum.gw:2090
 					}
 					target = packit()
 					if target.l != 0 || target.h != 0 || (r == 1 && rowEnd < int(w)) {
 
-//line polynum/polynum.gw:2152
+//line polynum/polynum.gw:2150
 						hash = mangle(target)
 						p = int(hashTable[hash])
 						if p >= 0 && conf[p].s != target {
@@ -1497,10 +1497,10 @@ func main() {
 							}
 						}
 
-//line polynum/polynum.gw:2096
+//line polynum/polynum.gw:2094
 						if p < 0 {
 
-//line polynum/polynum.gw:2181
+//line polynum/polynum.gw:2179
 							j = int(connectivity(rowEnd + 1))
 							if r >= int(w) {
 								j = intPart(j)
@@ -1510,20 +1510,20 @@ func main() {
 								j = intPart(j) + (int(w) - 1 - r)
 							} // 쓸 만한 다항체에는 칸이 |j|개 더 필요하다
 
-//line polynum/polynum.gw:2174
+//line polynum/polynum.gw:2172
 							if int(conf[src].lo)+j <= int(n) {
 
-//line polynum/polynum.gw:2191
+//line polynum/polynum.gw:2189
 								configs++
 								if configs == 1000000000 {
 									configs = 0
 									hconfigs++
 								}
 
-//line polynum/polynum.gw:2176
+//line polynum/polynum.gw:2174
 								p = getSlotDown(min(int(conf[src].hi), int(n)-j) - int(conf[src].lo))
 
-//line polynum/polynum.gw:2198
+//line polynum/polynum.gw:2196
 								conf[p].link, hashTable[hash] = hashTable[hash], int32(p)
 								conf[p].s = target
 								conf[p].lo, conf[p].hi, conf[p].lim = conf[src].lo, conf[src].hi, uint8(int(n)-j)
@@ -1531,16 +1531,16 @@ func main() {
 									conf[p].hi = conf[p].lim
 								}
 
-//line polynum/polynum.gw:2178
+//line polynum/polynum.gw:2176
 							}
 
-//line polynum/polynum.gw:2098
+//line polynum/polynum.gw:2096
 						}
 						if p >= 0 && conf[src].lo <= conf[p].lim {
 							j = int(min(conf[src].hi, conf[p].lim))
 							if j > int(conf[p].hi) || conf[src].lo < conf[p].lo {
 
-//line polynum/polynum.gw:1494
+//line polynum/polynum.gw:1492
 								{
 									lo, hi := int(conf[p].lo), int(conf[p].hi)
 									rr := conf[p].link
@@ -1551,7 +1551,7 @@ func main() {
 									lo, hi = min(lo, int(conf[src].lo)), max(hi, j)
 									q := getSlotDown(hi - lo)
 
-//line polynum/polynum.gw:1520
+//line polynum/polynum.gw:1518
 									conf[q].lo, conf[q].hi = uint8(lo), uint8(hi)
 									conf[q].s, conf[q].lim = conf[p].s, conf[p].lim
 									hashTable[hash], conf[q].link = int32(q), rr
@@ -1559,20 +1559,20 @@ func main() {
 									moves++
 									p = q
 
-//line polynum/polynum.gw:1504
+//line polynum/polynum.gw:1502
 								}
 
-//line polynum/polynum.gw:2103
+//line polynum/polynum.gw:2101
 							}
 
-//line polynum/polynum.gw:2115
+//line polynum/polynum.gw:2113
 							if verbose != 0 {
 								fmt.Fprintf(out, " -> ")
 								printConfig(rowEnd + 1)
 								fmt.Fprintf(out, "\n")
 							}
 
-//line polynum/polynum.gw:2105
+//line polynum/polynum.gw:2103
 							update(&conf[src], &conf[p], j)
 						}
 					} else if r > int(w) {
@@ -1582,13 +1582,13 @@ func main() {
 						update(&conf[src], nil, int(conf[src].hi)) // 다항체를 완성했다
 					}
 
-//line polynum/polynum.gw:1593
+//line polynum/polynum.gw:1591
 				}
 				for k = 1; k <= int(w); k++ {
 					c[k] = sc[k]
 				}
 
-//line polynum/polynum.gw:1942
+//line polynum/polynum.gw:1940
 				viable = 1
 				conf[src].lo++
 				conf[src].hi++ // 생성 함수 $g(\alpha)$에 $z$를 암묵적으로 곱한다
@@ -1606,7 +1606,7 @@ func main() {
 				case mid<<3 + lft:
 					c[rowEnd] = mid
 
-//line polynum/polynum.gw:1981
+//line polynum/polynum.gw:1979
 					for k, j = rowEnd+1, 0; ; k++ {
 						switch c[k] {
 						case lft:
@@ -1626,7 +1626,7 @@ func main() {
 						break
 					}
 
-//line polynum/polynum.gw:1959
+//line polynum/polynum.gw:1957
 				case rt<<3 + zero, rt<<3 + one:
 					c[rowEnd-1], c[rowEnd] = mid, rt
 				case rt<<3 + lft:
@@ -1634,7 +1634,7 @@ func main() {
 				case rt<<3 + mid, rt<<3 + rt:
 					c[rowEnd-1] = mid
 
-//line polynum/polynum.gw:2001
+//line polynum/polynum.gw:1999
 					for k, j = rowEnd-2, 0; ; k-- {
 						switch c[k] {
 						case rt:
@@ -1654,11 +1654,11 @@ func main() {
 						break
 					}
 
-//line polynum/polynum.gw:1966
+//line polynum/polynum.gw:1964
 				case eol<<3 + zero:
 					c[rowEnd] = rt
 
-//line polynum/polynum.gw:2021
+//line polynum/polynum.gw:2019
 					for k = 2; ; k++ {
 						switch c[k] {
 						case zero:
@@ -1671,10 +1671,10 @@ func main() {
 						break
 					}
 
-//line polynum/polynum.gw:1969
+//line polynum/polynum.gw:1967
 				case zero<<3 + zero:
 
-//line polynum/polynum.gw:2034
+//line polynum/polynum.gw:2032
 					c[rowEnd] = one
 					for k = rowEnd - 2; c[k] == zero; k-- {
 					}
@@ -1702,7 +1702,7 @@ func main() {
 						}
 					}
 
-//line polynum/polynum.gw:1971
+//line polynum/polynum.gw:1969
 				case lft<<3 + one, lft<<3 + lft, eol<<3 + one, eol<<3 + lft:
 					fatal("Impossible configuration")
 				default:
@@ -1710,14 +1710,14 @@ func main() {
 				}
 				if rowEnd == int(w) {
 
-//line polynum/polynum.gw:2062
+//line polynum/polynum.gw:2060
 					switch c[rowEnd] {
 					case rt:
 						c[rowEnd] = mid
 					case one:
 						c[rowEnd] = lft
 
-//line polynum/polynum.gw:2071
+//line polynum/polynum.gw:2069
 						for k = rowEnd - 1; ; k-- {
 							switch c[k] {
 							case zero:
@@ -1730,19 +1730,19 @@ func main() {
 							break
 						}
 
-//line polynum/polynum.gw:2068
+//line polynum/polynum.gw:2066
 					}
 
-//line polynum/polynum.gw:1978
+//line polynum/polynum.gw:1976
 				}
 
-//line polynum/polynum.gw:1598
+//line polynum/polynum.gw:1596
 				if viable != 0 {
 
-//line polynum/polynum.gw:2090
+//line polynum/polynum.gw:2088
 					if rowEnd == int(w) {
 
-//line polynum/polynum.gw:2135
+//line polynum/polynum.gw:2133
 						for j, k = 1, int(w); j <= k; j, k = j+1, k-1 {
 							if c[j] != reflect[c[k]] {
 								break
@@ -1756,12 +1756,12 @@ func main() {
 							}
 						}
 
-//line polynum/polynum.gw:2092
+//line polynum/polynum.gw:2090
 					}
 					target = packit()
 					if target.l != 0 || target.h != 0 || (r == 1 && rowEnd < int(w)) {
 
-//line polynum/polynum.gw:2152
+//line polynum/polynum.gw:2150
 						hash = mangle(target)
 						p = int(hashTable[hash])
 						if p >= 0 && conf[p].s != target {
@@ -1778,10 +1778,10 @@ func main() {
 							}
 						}
 
-//line polynum/polynum.gw:2096
+//line polynum/polynum.gw:2094
 						if p < 0 {
 
-//line polynum/polynum.gw:2181
+//line polynum/polynum.gw:2179
 							j = int(connectivity(rowEnd + 1))
 							if r >= int(w) {
 								j = intPart(j)
@@ -1791,20 +1791,20 @@ func main() {
 								j = intPart(j) + (int(w) - 1 - r)
 							} // 쓸 만한 다항체에는 칸이 |j|개 더 필요하다
 
-//line polynum/polynum.gw:2174
+//line polynum/polynum.gw:2172
 							if int(conf[src].lo)+j <= int(n) {
 
-//line polynum/polynum.gw:2191
+//line polynum/polynum.gw:2189
 								configs++
 								if configs == 1000000000 {
 									configs = 0
 									hconfigs++
 								}
 
-//line polynum/polynum.gw:2176
+//line polynum/polynum.gw:2174
 								p = getSlotDown(min(int(conf[src].hi), int(n)-j) - int(conf[src].lo))
 
-//line polynum/polynum.gw:2198
+//line polynum/polynum.gw:2196
 								conf[p].link, hashTable[hash] = hashTable[hash], int32(p)
 								conf[p].s = target
 								conf[p].lo, conf[p].hi, conf[p].lim = conf[src].lo, conf[src].hi, uint8(int(n)-j)
@@ -1812,16 +1812,16 @@ func main() {
 									conf[p].hi = conf[p].lim
 								}
 
-//line polynum/polynum.gw:2178
+//line polynum/polynum.gw:2176
 							}
 
-//line polynum/polynum.gw:2098
+//line polynum/polynum.gw:2096
 						}
 						if p >= 0 && conf[src].lo <= conf[p].lim {
 							j = int(min(conf[src].hi, conf[p].lim))
 							if j > int(conf[p].hi) || conf[src].lo < conf[p].lo {
 
-//line polynum/polynum.gw:1494
+//line polynum/polynum.gw:1492
 								{
 									lo, hi := int(conf[p].lo), int(conf[p].hi)
 									rr := conf[p].link
@@ -1832,7 +1832,7 @@ func main() {
 									lo, hi = min(lo, int(conf[src].lo)), max(hi, j)
 									q := getSlotDown(hi - lo)
 
-//line polynum/polynum.gw:1520
+//line polynum/polynum.gw:1518
 									conf[q].lo, conf[q].hi = uint8(lo), uint8(hi)
 									conf[q].s, conf[q].lim = conf[p].s, conf[p].lim
 									hashTable[hash], conf[q].link = int32(q), rr
@@ -1840,20 +1840,20 @@ func main() {
 									moves++
 									p = q
 
-//line polynum/polynum.gw:1504
+//line polynum/polynum.gw:1502
 								}
 
-//line polynum/polynum.gw:2103
+//line polynum/polynum.gw:2101
 							}
 
-//line polynum/polynum.gw:2115
+//line polynum/polynum.gw:2113
 							if verbose != 0 {
 								fmt.Fprintf(out, " -> ")
 								printConfig(rowEnd + 1)
 								fmt.Fprintf(out, "\n")
 							}
 
-//line polynum/polynum.gw:2105
+//line polynum/polynum.gw:2103
 							update(&conf[src], &conf[p], j)
 						}
 					} else if r > int(w) {
@@ -1863,21 +1863,21 @@ func main() {
 						update(&conf[src], nil, int(conf[src].hi)) // 다항체를 완성했다
 					}
 
-//line polynum/polynum.gw:1600
+//line polynum/polynum.gw:1598
 				}
 			}
 			ssrc = int(conf[src].addr) - 1
 			src-- // 옛 |src| 노드는 이제 쓸모없다
 		}
 
-//line polynum/polynum.gw:1552
+//line polynum/polynum.gw:1550
 
-//line polynum/polynum.gw:1623
+//line polynum/polynum.gw:1621
 		if rowEnd < int(w) {
 			rowEnd++
 			fmt.Fprintf(out, "Beginning column %d", rowEnd)
 
-//line polynum/polynum.gw:1610
+//line polynum/polynum.gw:1608
 			if src == -1 {
 				fmt.Fprintf(out, " (%d,%d,", confEnd-1-trg, int(slaveSize)-1-strg)
 			} else {
@@ -1886,7 +1886,7 @@ func main() {
 			fmt.Fprintf(out, "%d,%d,%d,%d,%d)\n",
 				int(confSize)-minSpace, minHoles, int(slaveSize)-minSspace, minSholes, bytesOut)
 
-//line polynum/polynum.gw:2328
+//line polynum/polynum.gw:2326
 			for k = 0; k < histSize; k++ {
 				hhist[k] = 0
 			}
@@ -1920,7 +1920,7 @@ func main() {
 				fmt.Fprintf(out, " %d", chist[j])
 			}
 
-//line polynum/polynum.gw:2365
+//line polynum/polynum.gw:2363
 			for k = nmax; k >= 0 && slot[k] < 0; k-- {
 			}
 			if k >= 0 {
@@ -1933,19 +1933,19 @@ func main() {
 				}
 			}
 
-//line polynum/polynum.gw:2361
+//line polynum/polynum.gw:2359
 			fmt.Fprintf(out, "\n")
 			holes, sholes = 0, 0
 
-//line polynum/polynum.gw:1618
+//line polynum/polynum.gw:1616
 			out.Flush()
 
-//line polynum/polynum.gw:1627
+//line polynum/polynum.gw:1625
 		} else {
 			if r != 0 {
 				fmt.Fprintf(out, "Finished row %d", r)
 
-//line polynum/polynum.gw:1610
+//line polynum/polynum.gw:1608
 				if src == -1 {
 					fmt.Fprintf(out, " (%d,%d,", confEnd-1-trg, int(slaveSize)-1-strg)
 				} else {
@@ -1954,7 +1954,7 @@ func main() {
 				fmt.Fprintf(out, "%d,%d,%d,%d,%d)\n",
 					int(confSize)-minSpace, minHoles, int(slaveSize)-minSspace, minSholes, bytesOut)
 
-//line polynum/polynum.gw:2328
+//line polynum/polynum.gw:2326
 				for k = 0; k < histSize; k++ {
 					hhist[k] = 0
 				}
@@ -1988,7 +1988,7 @@ func main() {
 					fmt.Fprintf(out, " %d", chist[j])
 				}
 
-//line polynum/polynum.gw:2365
+//line polynum/polynum.gw:2363
 				for k = nmax; k >= 0 && slot[k] < 0; k-- {
 				}
 				if k >= 0 {
@@ -2001,14 +2001,14 @@ func main() {
 					}
 				}
 
-//line polynum/polynum.gw:2361
+//line polynum/polynum.gw:2359
 				fmt.Fprintf(out, "\n")
 				holes, sholes = 0, 0
 
-//line polynum/polynum.gw:1618
+//line polynum/polynum.gw:1616
 				out.Flush()
 
-//line polynum/polynum.gw:1631
+//line polynum/polynum.gw:1629
 				if r > int(w) {
 					putInst(opSync, byte(r))
 				}
@@ -2025,9 +2025,9 @@ func main() {
 		strg = int(n) + 1 // 그리고 비어 있는 가장 낮은 카운터 자리
 		re = rowEnd
 
-//line polynum/polynum.gw:1553
+//line polynum/polynum.gw:1551
 
-//line polynum/polynum.gw:1648
+//line polynum/polynum.gw:1646
 		for src < confEnd {
 			if conf[src].state == active {
 				ssrc = int(conf[src].addr)
@@ -2037,7 +2037,7 @@ func main() {
 					fmt.Fprintf(out, "\n")
 				}
 
-//line polynum/polynum.gw:1717
+//line polynum/polynum.gw:1715
 				pair = sc[rowEnd-1]<<3 + sc[rowEnd]
 				c[rowEnd] = zero
 				viable = 1
@@ -2048,7 +2048,7 @@ func main() {
 					rt<<3 + zero, eol<<3 + zero, lft<<3 + mid, mid<<3 + mid:
 				case zero<<3 + lft, one<<3 + lft, mid<<3 + lft, rt<<3 + lft:
 
-//line polynum/polynum.gw:1759
+//line polynum/polynum.gw:1757
 					for k, j = rowEnd+1, 0; ; k++ {
 						switch c[k] {
 						case lft:
@@ -2076,10 +2076,10 @@ func main() {
 						break
 					}
 
-//line polynum/polynum.gw:1727
+//line polynum/polynum.gw:1725
 				case zero<<3 + rt, one<<3 + rt, lft<<3 + rt, mid<<3 + rt, rt<<3 + rt:
 
-//line polynum/polynum.gw:1789
+//line polynum/polynum.gw:1787
 					for k, j = rowEnd-1, 0; ; k-- {
 						switch c[k] {
 						case rt:
@@ -2107,10 +2107,10 @@ func main() {
 						break
 					}
 
-//line polynum/polynum.gw:1729
+//line polynum/polynum.gw:1727
 				case zero<<3 + mid, eol<<3 + mid:
 
-//line polynum/polynum.gw:1817
+//line polynum/polynum.gw:1815
 					for k = rowEnd - 1; c[k] == zero; k-- {
 					}
 					if c[k] == eol { // 그렇다, 그 |mid|는 맨 왼쪽이었다
@@ -2125,7 +2125,7 @@ func main() {
 								c[k], j = mid, 1 // |c[k]|는 |lft|였다
 							}
 
-//line polynum/polynum.gw:1835
+//line polynum/polynum.gw:1833
 							for k++; ; k++ {
 								switch c[k] {
 								case lft:
@@ -2150,15 +2150,15 @@ func main() {
 								break
 							}
 
-//line polynum/polynum.gw:1831
+//line polynum/polynum.gw:1829
 						}
 					}
 
-//line polynum/polynum.gw:1731
+//line polynum/polynum.gw:1729
 					fallthrough
 				case one<<3 + mid, rt<<3 + mid:
 
-//line polynum/polynum.gw:1860
+//line polynum/polynum.gw:1858
 					for k = rowEnd + 1; c[k] == zero; k++ {
 					}
 					if c[k] == eol { // 그렇다, 그 |mid|는 맨 오른쪽이었다
@@ -2173,7 +2173,7 @@ func main() {
 								c[k], j = mid, 1 // |c[k]|는 |rt|였다
 							}
 
-//line polynum/polynum.gw:1878
+//line polynum/polynum.gw:1876
 							for k--; ; k-- {
 								switch c[k] {
 								case rt:
@@ -2198,24 +2198,24 @@ func main() {
 								break
 							}
 
-//line polynum/polynum.gw:1874
+//line polynum/polynum.gw:1872
 						}
 					}
 
-//line polynum/polynum.gw:1734
+//line polynum/polynum.gw:1732
 				case lft<<3 + one, lft<<3 + lft, eol<<3 + one, eol<<3 + lft:
 					fatal("Impossible configuration")
 				default:
 					fatal("Impossible pair")
 				}
 
-//line polynum/polynum.gw:1657
+//line polynum/polynum.gw:1655
 				if viable != 0 {
 
-//line polynum/polynum.gw:2206
+//line polynum/polynum.gw:2204
 					if rowEnd == int(w) {
 
-//line polynum/polynum.gw:2135
+//line polynum/polynum.gw:2133
 						for j, k = 1, int(w); j <= k; j, k = j+1, k-1 {
 							if c[j] != reflect[c[k]] {
 								break
@@ -2229,12 +2229,12 @@ func main() {
 							}
 						}
 
-//line polynum/polynum.gw:2208
+//line polynum/polynum.gw:2206
 					}
 					target = packit()
 					if target.l != 0 || target.h != 0 || (r == 1 && rowEnd < int(w)) {
 
-//line polynum/polynum.gw:2152
+//line polynum/polynum.gw:2150
 						hash = mangle(target)
 						p = int(hashTable[hash])
 						if p >= 0 && conf[p].s != target {
@@ -2251,10 +2251,10 @@ func main() {
 							}
 						}
 
-//line polynum/polynum.gw:2212
+//line polynum/polynum.gw:2210
 						if p < 0 {
 
-//line polynum/polynum.gw:2181
+//line polynum/polynum.gw:2179
 							j = int(connectivity(rowEnd + 1))
 							if r >= int(w) {
 								j = intPart(j)
@@ -2264,20 +2264,20 @@ func main() {
 								j = intPart(j) + (int(w) - 1 - r)
 							} // 쓸 만한 다항체에는 칸이 |j|개 더 필요하다
 
-//line polynum/polynum.gw:2232
+//line polynum/polynum.gw:2230
 							if int(conf[src].lo)+j <= int(n) {
 
-//line polynum/polynum.gw:2191
+//line polynum/polynum.gw:2189
 								configs++
 								if configs == 1000000000 {
 									configs = 0
 									hconfigs++
 								}
 
-//line polynum/polynum.gw:2234
+//line polynum/polynum.gw:2232
 								p = getSlotUp(min(int(conf[src].hi), int(n)-j) - int(conf[src].lo))
 
-//line polynum/polynum.gw:2198
+//line polynum/polynum.gw:2196
 								conf[p].link, hashTable[hash] = hashTable[hash], int32(p)
 								conf[p].s = target
 								conf[p].lo, conf[p].hi, conf[p].lim = conf[src].lo, conf[src].hi, uint8(int(n)-j)
@@ -2285,16 +2285,16 @@ func main() {
 									conf[p].hi = conf[p].lim
 								}
 
-//line polynum/polynum.gw:2236
+//line polynum/polynum.gw:2234
 							}
 
-//line polynum/polynum.gw:2214
+//line polynum/polynum.gw:2212
 						}
 						if p >= 0 && conf[src].lo <= conf[p].lim {
 							j = int(min(conf[src].hi, conf[p].lim))
 							if j > int(conf[p].hi) || conf[src].lo < conf[p].lo {
 
-//line polynum/polynum.gw:1507
+//line polynum/polynum.gw:1505
 								{
 									lo, hi := int(conf[p].lo), int(conf[p].hi)
 									rr := conf[p].link
@@ -2305,7 +2305,7 @@ func main() {
 									lo, hi = min(lo, int(conf[src].lo)), max(hi, j)
 									q := getSlotUp(hi - lo)
 
-//line polynum/polynum.gw:1520
+//line polynum/polynum.gw:1518
 									conf[q].lo, conf[q].hi = uint8(lo), uint8(hi)
 									conf[q].s, conf[q].lim = conf[p].s, conf[p].lim
 									hashTable[hash], conf[q].link = int32(q), rr
@@ -2313,20 +2313,20 @@ func main() {
 									moves++
 									p = q
 
-//line polynum/polynum.gw:1517
+//line polynum/polynum.gw:1515
 								}
 
-//line polynum/polynum.gw:2219
+//line polynum/polynum.gw:2217
 							}
 
-//line polynum/polynum.gw:2115
+//line polynum/polynum.gw:2113
 							if verbose != 0 {
 								fmt.Fprintf(out, " -> ")
 								printConfig(rowEnd + 1)
 								fmt.Fprintf(out, "\n")
 							}
 
-//line polynum/polynum.gw:2221
+//line polynum/polynum.gw:2219
 							update(&conf[src], &conf[p], j)
 						}
 					} else if r > int(w) {
@@ -2336,13 +2336,13 @@ func main() {
 						update(&conf[src], nil, int(conf[src].hi)) // 다항체를 완성했다
 					}
 
-//line polynum/polynum.gw:1659
+//line polynum/polynum.gw:1657
 				}
 				for k = 1; k <= int(w); k++ {
 					c[k] = sc[k]
 				}
 
-//line polynum/polynum.gw:1942
+//line polynum/polynum.gw:1940
 				viable = 1
 				conf[src].lo++
 				conf[src].hi++ // 생성 함수 $g(\alpha)$에 $z$를 암묵적으로 곱한다
@@ -2360,7 +2360,7 @@ func main() {
 				case mid<<3 + lft:
 					c[rowEnd] = mid
 
-//line polynum/polynum.gw:1981
+//line polynum/polynum.gw:1979
 					for k, j = rowEnd+1, 0; ; k++ {
 						switch c[k] {
 						case lft:
@@ -2380,7 +2380,7 @@ func main() {
 						break
 					}
 
-//line polynum/polynum.gw:1959
+//line polynum/polynum.gw:1957
 				case rt<<3 + zero, rt<<3 + one:
 					c[rowEnd-1], c[rowEnd] = mid, rt
 				case rt<<3 + lft:
@@ -2388,7 +2388,7 @@ func main() {
 				case rt<<3 + mid, rt<<3 + rt:
 					c[rowEnd-1] = mid
 
-//line polynum/polynum.gw:2001
+//line polynum/polynum.gw:1999
 					for k, j = rowEnd-2, 0; ; k-- {
 						switch c[k] {
 						case rt:
@@ -2408,11 +2408,11 @@ func main() {
 						break
 					}
 
-//line polynum/polynum.gw:1966
+//line polynum/polynum.gw:1964
 				case eol<<3 + zero:
 					c[rowEnd] = rt
 
-//line polynum/polynum.gw:2021
+//line polynum/polynum.gw:2019
 					for k = 2; ; k++ {
 						switch c[k] {
 						case zero:
@@ -2425,10 +2425,10 @@ func main() {
 						break
 					}
 
-//line polynum/polynum.gw:1969
+//line polynum/polynum.gw:1967
 				case zero<<3 + zero:
 
-//line polynum/polynum.gw:2034
+//line polynum/polynum.gw:2032
 					c[rowEnd] = one
 					for k = rowEnd - 2; c[k] == zero; k-- {
 					}
@@ -2456,7 +2456,7 @@ func main() {
 						}
 					}
 
-//line polynum/polynum.gw:1971
+//line polynum/polynum.gw:1969
 				case lft<<3 + one, lft<<3 + lft, eol<<3 + one, eol<<3 + lft:
 					fatal("Impossible configuration")
 				default:
@@ -2464,14 +2464,14 @@ func main() {
 				}
 				if rowEnd == int(w) {
 
-//line polynum/polynum.gw:2062
+//line polynum/polynum.gw:2060
 					switch c[rowEnd] {
 					case rt:
 						c[rowEnd] = mid
 					case one:
 						c[rowEnd] = lft
 
-//line polynum/polynum.gw:2071
+//line polynum/polynum.gw:2069
 						for k = rowEnd - 1; ; k-- {
 							switch c[k] {
 							case zero:
@@ -2484,19 +2484,19 @@ func main() {
 							break
 						}
 
-//line polynum/polynum.gw:2068
+//line polynum/polynum.gw:2066
 					}
 
-//line polynum/polynum.gw:1978
+//line polynum/polynum.gw:1976
 				}
 
-//line polynum/polynum.gw:1664
+//line polynum/polynum.gw:1662
 				if viable != 0 {
 
-//line polynum/polynum.gw:2206
+//line polynum/polynum.gw:2204
 					if rowEnd == int(w) {
 
-//line polynum/polynum.gw:2135
+//line polynum/polynum.gw:2133
 						for j, k = 1, int(w); j <= k; j, k = j+1, k-1 {
 							if c[j] != reflect[c[k]] {
 								break
@@ -2510,12 +2510,12 @@ func main() {
 							}
 						}
 
-//line polynum/polynum.gw:2208
+//line polynum/polynum.gw:2206
 					}
 					target = packit()
 					if target.l != 0 || target.h != 0 || (r == 1 && rowEnd < int(w)) {
 
-//line polynum/polynum.gw:2152
+//line polynum/polynum.gw:2150
 						hash = mangle(target)
 						p = int(hashTable[hash])
 						if p >= 0 && conf[p].s != target {
@@ -2532,10 +2532,10 @@ func main() {
 							}
 						}
 
-//line polynum/polynum.gw:2212
+//line polynum/polynum.gw:2210
 						if p < 0 {
 
-//line polynum/polynum.gw:2181
+//line polynum/polynum.gw:2179
 							j = int(connectivity(rowEnd + 1))
 							if r >= int(w) {
 								j = intPart(j)
@@ -2545,20 +2545,20 @@ func main() {
 								j = intPart(j) + (int(w) - 1 - r)
 							} // 쓸 만한 다항체에는 칸이 |j|개 더 필요하다
 
-//line polynum/polynum.gw:2232
+//line polynum/polynum.gw:2230
 							if int(conf[src].lo)+j <= int(n) {
 
-//line polynum/polynum.gw:2191
+//line polynum/polynum.gw:2189
 								configs++
 								if configs == 1000000000 {
 									configs = 0
 									hconfigs++
 								}
 
-//line polynum/polynum.gw:2234
+//line polynum/polynum.gw:2232
 								p = getSlotUp(min(int(conf[src].hi), int(n)-j) - int(conf[src].lo))
 
-//line polynum/polynum.gw:2198
+//line polynum/polynum.gw:2196
 								conf[p].link, hashTable[hash] = hashTable[hash], int32(p)
 								conf[p].s = target
 								conf[p].lo, conf[p].hi, conf[p].lim = conf[src].lo, conf[src].hi, uint8(int(n)-j)
@@ -2566,16 +2566,16 @@ func main() {
 									conf[p].hi = conf[p].lim
 								}
 
-//line polynum/polynum.gw:2236
+//line polynum/polynum.gw:2234
 							}
 
-//line polynum/polynum.gw:2214
+//line polynum/polynum.gw:2212
 						}
 						if p >= 0 && conf[src].lo <= conf[p].lim {
 							j = int(min(conf[src].hi, conf[p].lim))
 							if j > int(conf[p].hi) || conf[src].lo < conf[p].lo {
 
-//line polynum/polynum.gw:1507
+//line polynum/polynum.gw:1505
 								{
 									lo, hi := int(conf[p].lo), int(conf[p].hi)
 									rr := conf[p].link
@@ -2586,7 +2586,7 @@ func main() {
 									lo, hi = min(lo, int(conf[src].lo)), max(hi, j)
 									q := getSlotUp(hi - lo)
 
-//line polynum/polynum.gw:1520
+//line polynum/polynum.gw:1518
 									conf[q].lo, conf[q].hi = uint8(lo), uint8(hi)
 									conf[q].s, conf[q].lim = conf[p].s, conf[p].lim
 									hashTable[hash], conf[q].link = int32(q), rr
@@ -2594,20 +2594,20 @@ func main() {
 									moves++
 									p = q
 
-//line polynum/polynum.gw:1517
+//line polynum/polynum.gw:1515
 								}
 
-//line polynum/polynum.gw:2219
+//line polynum/polynum.gw:2217
 							}
 
-//line polynum/polynum.gw:2115
+//line polynum/polynum.gw:2113
 							if verbose != 0 {
 								fmt.Fprintf(out, " -> ")
 								printConfig(rowEnd + 1)
 								fmt.Fprintf(out, "\n")
 							}
 
-//line polynum/polynum.gw:2221
+//line polynum/polynum.gw:2219
 							update(&conf[src], &conf[p], j)
 						}
 					} else if r > int(w) {
@@ -2617,18 +2617,18 @@ func main() {
 						update(&conf[src], nil, int(conf[src].hi)) // 다항체를 완성했다
 					}
 
-//line polynum/polynum.gw:1666
+//line polynum/polynum.gw:1664
 				}
 			}
 			src++ // 옛 |src| 노드는 이제 쓸모없다
 		}
 
-//line polynum/polynum.gw:1554
+//line polynum/polynum.gw:1552
 	}
 
-//line polynum/polynum.gw:169
+//line polynum/polynum.gw:167
 
-//line polynum/polynum.gw:1437
+//line polynum/polynum.gw:1435
 	fmt.Fprintf(out, "Altogether ")
 	if hconfigs != 0 {
 		fmt.Fprintf(out, "%d%09d", hconfigs, configs)
@@ -2642,15 +2642,15 @@ func main() {
 		int(slaveSize)-minSspace, minSholes, slaveRow, slaveCol)
 	fmt.Fprintf(out, " %d moves.\n", moves)
 
-//line polynum/polynum.gw:170
+//line polynum/polynum.gw:168
 
-//line polynum/polynum.gw:452
+//line polynum/polynum.gw:450
 	if bufPtr != 0 {
 		writeIt(bufPtr)
 	}
 	closeIt()
 
-//line polynum/polynum.gw:171
+//line polynum/polynum.gw:169
 	out.Flush()
 	os.Exit(0)
 }

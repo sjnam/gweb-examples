@@ -1,9 +1,6 @@
 \input kotexgweb
 \input luamplib.sty
 @i ../types.gw
-\datethis
-
-\def\figcap#1{\smallskip{\narrower\noindent #1\par}\medskip}
 
 \def\title{무한 여왕}
 

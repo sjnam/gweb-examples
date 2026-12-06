@@ -1,4 +1,4 @@
-//line li-ruskey/li-ruskey.gw:124
+//line li-ruskey/li-ruskey.gw:122
 package main
 
 import (
@@ -7,7 +7,7 @@ import (
 	"strings"
 )
 
-//line li-ruskey/li-ruskey.gw:320
+//line li-ruskey/li-ruskey.gw:318
 type info struct {
 	id       int // 이 기록이 가리키는 정점 이름
 	alfprime int // $\alpha'_{ka}$ 또는 $\beta'_{kb}$
@@ -16,7 +16,7 @@ type info struct {
 	ref      int // 한 칸 더 으뜸 쪽에 있는 같은 정점의 기록. 없으면 $-1$
 }
 
-//line li-ruskey/li-ruskey.gw:566
+//line li-ruskey/li-ruskey.gw:564
 type cor struct {
 	k              int           // 이 코루틴이 맡은 정점
 	childA, childB int           // $A_k$와 $B_k$의 맨 오른쪽 원소. 없으면 $-1$
@@ -25,7 +25,7 @@ type cor struct {
 	result         chan bool     // 대답이 나오는 통로
 }
 
-//line li-ruskey/li-ruskey.gw:864
+//line li-ruskey/li-ruskey.gw:862
 type fnode struct {
 	bit         int      // $0$ 또는 $1$
 	left, right int      // 프린지에서의 이웃
@@ -34,13 +34,13 @@ type fnode struct {
 	tau         [2][]int // 전이 문자열이 바꿀 링크들의 목록
 }
 
-//line li-ruskey/li-ruskey.gw:1331
+//line li-ruskey/li-ruskey.gw:1329
 type fstackNode struct {
 	vert int   // |left| 링크가 낡은 정점
 	ref  []int // 그 링크를 고칠 지시
 }
 
-//line li-ruskey/li-ruskey.gw:263
+//line li-ruskey/li-ruskey.gw:261
 var (
 	spec    string // 명령줄에서 받은 그래프 명세
 	n       int    // 정점 수. 정점 이름은 $0$부터 |n|까지
@@ -49,46 +49,46 @@ var (
 	verbose bool   // \.{-v}가 붙었는가
 )
 
-//line li-ruskey/li-ruskey.gw:354
+//line li-ruskey/li-ruskey.gw:352
 var (
 	inf  []info   // $A_k$와 $B_k$의 원소들
 	list [][2]int // |list[k][0]|은 $A_k$, |list[k][1]|은 $B_k$의 머리
 	nn   []int    // $n_k$, 곧 $G_k$의 라벨링 수
 )
 
-//line li-ruskey/li-ruskey.gw:619
+//line li-ruskey/li-ruskey.gw:617
 var (
 	co   []*cor // 코루틴들. 기록 |inf|와 첨자를 나란히 쓴다
 	root int    // 정점 $0$을 맡은 코루틴의 첨자
 )
 
-//line li-ruskey/li-ruskey.gw:700
+//line li-ruskey/li-ruskey.gw:698
 var fj [][2]int // $k_0$, $k_1$의 딸림무리에서 맨 끝에 오는 정점
 
-//line li-ruskey/li-ruskey.gw:876
+//line li-ruskey/li-ruskey.gw:874
 var (
 	vert []fnode // 프린지에 들어올 수 있는 노드 전부
 	head int     // 목록을 순환시키는 가짜 노드. 언제나 |n+1|
 	cur  int     // 만드는 중인 목록의 왼쪽 끝
 )
 
-//line li-ruskey/li-ruskey.gw:933
+//line li-ruskey/li-ruskey.gw:931
 var (
 	ab   []int // $A_k\cup B_k$를 전위 순서로 합친 것
 	ct   []int // |ab|의 원소가 $A$에서 왔으면 $0$, $B$에서 왔으면 $1$
 	curk int   // 지금 컴파일하고 있는 정점
 )
 
-//line li-ruskey/li-ruskey.gw:1087
+//line li-ruskey/li-ruskey.gw:1085
 var rbuf string // $r_1$을 찍을 때 쓸 기호
 
-//line li-ruskey/li-ruskey.gw:527
+//line li-ruskey/li-ruskey.gw:525
 func (p *cor) run() {
 	<-p.resume
 	atEnd := vert[p.k].bit == 1
 	for {
 
-//line li-ruskey/li-ruskey.gw:540
+//line li-ruskey/li-ruskey.gw:538
 		if !atEnd {
 			for call(p.childA) {
 				p.yield(true)
@@ -101,10 +101,10 @@ func (p *cor) run() {
 			p.yield(call(p.sib))
 		}
 
-//line li-ruskey/li-ruskey.gw:532
+//line li-ruskey/li-ruskey.gw:530
 		atEnd = false
 
-//line li-ruskey/li-ruskey.gw:553
+//line li-ruskey/li-ruskey.gw:551
 		for call(p.childB) {
 			p.yield(true)
 		}
@@ -115,11 +115,11 @@ func (p *cor) run() {
 		}
 		p.yield(call(p.sib))
 
-//line li-ruskey/li-ruskey.gw:534
+//line li-ruskey/li-ruskey.gw:532
 	}
 }
 
-//line li-ruskey/li-ruskey.gw:575
+//line li-ruskey/li-ruskey.gw:573
 func call(q int) bool {
 	if q < 0 {
 		return false
@@ -133,12 +133,12 @@ func (p *cor) yield(v bool) {
 	<-p.resume
 }
 
-//line li-ruskey/li-ruskey.gw:941
+//line li-ruskey/li-ruskey.gw:939
 func principal(l int) bool {
 	return ab[l] >= 0 && jj[inf[ab[l]].id] == curk
 }
 
-//line li-ruskey/li-ruskey.gw:988
+//line li-ruskey/li-ruskey.gw:986
 func compile(k, s int) []int {
 	out := []int{}
 	l := 0
@@ -146,7 +146,7 @@ func compile(k, s int) []int {
 		l++
 	}
 
-//line li-ruskey/li-ruskey.gw:1007
+//line li-ruskey/li-ruskey.gw:1005
 	if ct[l] == s {
 		j := l + 1
 		for ab[j] >= 0 && ct[j] == s {
@@ -164,9 +164,9 @@ func compile(k, s int) []int {
 		rbuf = fmt.Sprintf("%d+", inf[ab[l]].id)
 	}
 
-//line li-ruskey/li-ruskey.gw:995
+//line li-ruskey/li-ruskey.gw:993
 
-//line li-ruskey/li-ruskey.gw:1026
+//line li-ruskey/li-ruskey.gw:1024
 	for ab[l] >= 0 && ct[l] != s && principal(l) {
 		l++
 	}
@@ -178,10 +178,10 @@ func compile(k, s int) []int {
 		}
 	}
 
-//line li-ruskey/li-ruskey.gw:996
+//line li-ruskey/li-ruskey.gw:994
 	for ab[l] >= 0 {
 
-//line li-ruskey/li-ruskey.gw:1041
+//line li-ruskey/li-ruskey.gw:1039
 		if principal(l) {
 			for l++; ab[l] >= 0 && ct[l] == s && principal(l); l++ {
 			}
@@ -203,12 +203,12 @@ func compile(k, s int) []int {
 			}
 		}
 
-//line li-ruskey/li-ruskey.gw:998
+//line li-ruskey/li-ruskey.gw:996
 	}
 	return append(out, -1)
 }
 
-//line li-ruskey/li-ruskey.gw:1066
+//line li-ruskey/li-ruskey.gw:1064
 func endpoint(l, k int) int {
 	if ab[l] < 0 {
 		return k
@@ -229,7 +229,7 @@ func symbol(l, k int) string {
 	return fmt.Sprintf("%dr", inf[ab[l]].id)
 }
 
-//line li-ruskey/li-ruskey.gw:1170
+//line li-ruskey/li-ruskey.gw:1168
 func bitstring() string {
 	b := make([]byte, n+1)
 	for k := 0; k <= n; k++ {
@@ -247,7 +247,7 @@ func die(format string, a ...any) {
 	os.Exit(1)
 }
 
-//line li-ruskey/li-ruskey.gw:1196
+//line li-ruskey/li-ruskey.gw:1194
 func setbits(k int) {
 	vert[k].bit = 1
 	for i := list[k][0]; i >= 0; i = inf[i].sib {
@@ -257,7 +257,7 @@ func setbits(k int) {
 	}
 }
 
-//line li-ruskey/li-ruskey.gw:1209
+//line li-ruskey/li-ruskey.gw:1207
 func entourage(k, t int) {
 	if t == 1 {
 		setbits(k)
@@ -270,7 +270,7 @@ func entourage(k, t int) {
 	cur = k
 }
 
-//line li-ruskey/li-ruskey.gw:1260
+//line li-ruskey/li-ruskey.gw:1258
 func idlist(k, s int) string {
 	var b strings.Builder
 	for i := list[k][s]; i >= 0; i = inf[i].sib {
@@ -282,10 +282,10 @@ func idlist(k, s int) string {
 	return b.String()
 }
 
-//line li-ruskey/li-ruskey.gw:136
+//line li-ruskey/li-ruskey.gw:134
 func main() {
 
-//line li-ruskey/li-ruskey.gw:201
+//line li-ruskey/li-ruskey.gw:199
 	args := os.Args[1:]
 	if len(args) > 0 && args[0] == "-v" {
 		verbose = true
@@ -296,13 +296,13 @@ func main() {
 	}
 	spec = args[0]
 
-//line li-ruskey/li-ruskey.gw:213
+//line li-ruskey/li-ruskey.gw:211
 	jj, js = []int{0}, []int{0}
 	stack := make([]int, len(spec)+2)
 	l, c := 0, 0
 	for k := 1; c < len(spec); k++ {
 
-//line li-ruskey/li-ruskey.gw:228
+//line li-ruskey/li-ruskey.gw:226
 		switch spec[c] {
 		case '+':
 			js = append(js, 0)
@@ -313,9 +313,9 @@ func main() {
 		}
 		c++
 
-//line li-ruskey/li-ruskey.gw:218
+//line li-ruskey/li-ruskey.gw:216
 
-//line li-ruskey/li-ruskey.gw:239
+//line li-ruskey/li-ruskey.gw:237
 		j, start := 0, c
 		for c < len(spec) && spec[c] >= '0' && spec[c] <= '9' {
 			j = 10*j + int(spec[c]-'0')
@@ -328,9 +328,9 @@ func main() {
 			die("`%d%s'는 %d보다 작은 수로 시작해야 합니다", j, spec[c:], k)
 		}
 
-//line li-ruskey/li-ruskey.gw:219
+//line li-ruskey/li-ruskey.gw:217
 
-//line li-ruskey/li-ruskey.gw:252
+//line li-ruskey/li-ruskey.gw:250
 		for j < stack[l] {
 			l--
 		}
@@ -341,7 +341,7 @@ func main() {
 		l++
 		stack[l] = k
 
-//line li-ruskey/li-ruskey.gw:220
+//line li-ruskey/li-ruskey.gw:218
 		jj = append(jj, j)
 		n = k
 	}
@@ -349,9 +349,9 @@ func main() {
 		die("정점이 하나뿐인 그래프로는 할 일이 없습니다")
 	}
 
-//line li-ruskey/li-ruskey.gw:138
+//line li-ruskey/li-ruskey.gw:136
 
-//line li-ruskey/li-ruskey.gw:336
+//line li-ruskey/li-ruskey.gw:334
 	list = make([][2]int, n+2)
 	for k := range list {
 		list[k][0], list[k][1] = -1, -1
@@ -369,13 +369,13 @@ func main() {
 		}
 	}
 
-//line li-ruskey/li-ruskey.gw:419
+//line li-ruskey/li-ruskey.gw:417
 	nn = make([]int, n+1)
 	for k := n; k >= 0; k-- {
 		total := 0
 		for s := 0; s <= 1; s++ {
 
-//line li-ruskey/li-ruskey.gw:434
+//line li-ruskey/li-ruskey.gw:432
 			prod, even := 1, -1
 			for i := list[k][s]; i >= 0; i = inf[i].sib {
 				inf[i].del = 1
@@ -398,13 +398,13 @@ func main() {
 				}
 			}
 
-//line li-ruskey/li-ruskey.gw:424
+//line li-ruskey/li-ruskey.gw:422
 			total += prod
 		}
 		nn[k] = total
 	}
 
-//line li-ruskey/li-ruskey.gw:688
+//line li-ruskey/li-ruskey.gw:686
 	fj = make([][2]int, n+2)
 	for k := n; k >= 0; k-- {
 		for t := 0; t <= 1; t++ {
@@ -416,15 +416,15 @@ func main() {
 		}
 	}
 
-//line li-ruskey/li-ruskey.gw:895
+//line li-ruskey/li-ruskey.gw:893
 	head = n + 1
 	vert = make([]fnode, n+2)
 
-//line li-ruskey/li-ruskey.gw:901
+//line li-ruskey/li-ruskey.gw:899
 	for k := 0; k <= n; k++ {
 		curk = k
 
-//line li-ruskey/li-ruskey.gw:916
+//line li-ruskey/li-ruskey.gw:914
 		ab, ct = ab[:0], ct[:0]
 		i, ii := list[k][0], list[k][1]
 		for i >= 0 || ii >= 0 {
@@ -439,7 +439,7 @@ func main() {
 		ab = append(ab, -1)
 		if verbose && len(ab) > 1 {
 
-//line li-ruskey/li-ruskey.gw:1274
+//line li-ruskey/li-ruskey.gw:1272
 			var b strings.Builder
 			fmt.Fprintf(&b, "합집합%d: (", k)
 			for j := len(ab) - 2; ; {
@@ -454,17 +454,17 @@ func main() {
 			}
 			fmt.Println(b.String() + ")")
 
-//line li-ruskey/li-ruskey.gw:930
+//line li-ruskey/li-ruskey.gw:928
 		}
 
-//line li-ruskey/li-ruskey.gw:904
+//line li-ruskey/li-ruskey.gw:902
 		if len(ab) == 1 { // 보초뿐, 곧 둘 다 비었다
 			continue
 		}
 		vert[k].tau[1] = compile(k, 1)
 		vert[k].tau[0] = compile(k, 0)
 
-//line li-ruskey/li-ruskey.gw:949
+//line li-ruskey/li-ruskey.gw:947
 		prev := -1
 		for l := 0; ab[l] >= 0; l++ {
 			if principal(l) {
@@ -477,14 +477,14 @@ func main() {
 			}
 		}
 
-//line li-ruskey/li-ruskey.gw:910
+//line li-ruskey/li-ruskey.gw:908
 	}
 
-//line li-ruskey/li-ruskey.gw:1239
+//line li-ruskey/li-ruskey.gw:1237
 	if verbose {
 		for k := 0; k <= n; k++ {
 
-//line li-ruskey/li-ruskey.gw:1247
+//line li-ruskey/li-ruskey.gw:1245
 			fmt.Printf("정점 %d: A =%s, B =%s\n", k, idlist(k, 0), idlist(k, 1))
 			for s := 0; s <= 1; s++ {
 				name := "alf"
@@ -497,15 +497,15 @@ func main() {
 				}
 			}
 
-//line li-ruskey/li-ruskey.gw:1242
+//line li-ruskey/li-ruskey.gw:1240
 		}
 		fmt.Printf("(모두 %d가지.)\n", nn[0])
 	}
 
-//line li-ruskey/li-ruskey.gw:139
+//line li-ruskey/li-ruskey.gw:137
 	fmt.Printf("%s에서 나오는 라벨링:\n", spec)
 
-//line li-ruskey/li-ruskey.gw:1223
+//line li-ruskey/li-ruskey.gw:1221
 	for k := 0; k <= n+1; k++ {
 		vert[k].focus = k
 		vert[k].bit = 0
@@ -516,7 +516,7 @@ func main() {
 	vert[cur].left = head
 	vert[head].right = cur
 
-//line li-ruskey/li-ruskey.gw:592
+//line li-ruskey/li-ruskey.gw:590
 	root = len(inf)
 	inf = append(inf, info{id: 0, sib: -1, ref: -1})
 	co = make([]*cor, len(inf))
@@ -529,7 +529,7 @@ func main() {
 		go co[i].run()
 	}
 
-//line li-ruskey/li-ruskey.gw:608
+//line li-ruskey/li-ruskey.gw:606
 	emit()
 	for call(root) {
 		emit()
@@ -540,10 +540,10 @@ func main() {
 		emit()
 	}
 
-//line li-ruskey/li-ruskey.gw:141
+//line li-ruskey/li-ruskey.gw:139
 	fmt.Printf("\n이번에는 고리 없이 다시:\n")
 
-//line li-ruskey/li-ruskey.gw:1223
+//line li-ruskey/li-ruskey.gw:1221
 	for k := 0; k <= n+1; k++ {
 		vert[k].focus = k
 		vert[k].bit = 0
@@ -554,15 +554,15 @@ func main() {
 	vert[cur].left = head
 	vert[head].right = cur
 
-//line li-ruskey/li-ruskey.gw:1095
+//line li-ruskey/li-ruskey.gw:1093
 	reversing := false
 	for {
 
-//line li-ruskey/li-ruskey.gw:1163
+//line li-ruskey/li-ruskey.gw:1161
 		fmt.Print(bitstring())
 		if verbose {
 
-//line li-ruskey/li-ruskey.gw:1292
+//line li-ruskey/li-ruskey.gw:1290
 			stack := []fstackNode{{vert: -1}}
 			l := 0
 			q := vert[head].left
@@ -575,7 +575,7 @@ func main() {
 				}
 				var r int
 
-//line li-ruskey/li-ruskey.gw:1313
+//line li-ruskey/li-ruskey.gw:1311
 				if vert[q].fixup != nil {
 					l++
 					stack = append(stack[:l], fstackNode{vert: q, ref: vert[q].fixup})
@@ -593,28 +593,28 @@ func main() {
 					r = vert[q].left
 				}
 
-//line li-ruskey/li-ruskey.gw:1304
+//line li-ruskey/li-ruskey.gw:1302
 				if q == p {
 					p = vert[r].focus
 				}
 				q = r
 			}
 
-//line li-ruskey/li-ruskey.gw:1166
+//line li-ruskey/li-ruskey.gw:1164
 		}
 		fmt.Println()
 
-//line li-ruskey/li-ruskey.gw:1098
+//line li-ruskey/li-ruskey.gw:1096
 
-//line li-ruskey/li-ruskey.gw:1112
+//line li-ruskey/li-ruskey.gw:1110
 		q := vert[head].left
 		p := vert[q].focus
 		vert[q].focus = q
 
-//line li-ruskey/li-ruskey.gw:1099
+//line li-ruskey/li-ruskey.gw:1097
 		if p == head {
 
-//line li-ruskey/li-ruskey.gw:1155
+//line li-ruskey/li-ruskey.gw:1153
 			if reversing {
 				break
 			}
@@ -622,11 +622,11 @@ func main() {
 			reversing = true
 			continue
 
-//line li-ruskey/li-ruskey.gw:1101
+//line li-ruskey/li-ruskey.gw:1099
 		}
 		if vert[p].fixup != nil {
 
-//line li-ruskey/li-ruskey.gw:1134
+//line li-ruskey/li-ruskey.gw:1132
 			q = vert[p].fixup[0]
 			r := vert[p].fixup[1]
 			vert[p].left = q
@@ -636,10 +636,10 @@ func main() {
 			}
 			vert[p].fixup = nil
 
-//line li-ruskey/li-ruskey.gw:1104
+//line li-ruskey/li-ruskey.gw:1102
 		}
 
-//line li-ruskey/li-ruskey.gw:1120
+//line li-ruskey/li-ruskey.gw:1118
 		s := 1 - vert[p].bit
 		vert[p].bit = s
 		if t := vert[p].tau[s]; len(t) > 0 {
@@ -651,15 +651,15 @@ func main() {
 			}
 		}
 
-//line li-ruskey/li-ruskey.gw:1106
+//line li-ruskey/li-ruskey.gw:1104
 
-//line li-ruskey/li-ruskey.gw:1147
+//line li-ruskey/li-ruskey.gw:1145
 		q = vert[p].left
 		vert[p].focus = vert[q].focus
 		vert[q].focus = q
 
-//line li-ruskey/li-ruskey.gw:1107
+//line li-ruskey/li-ruskey.gw:1105
 	}
 
-//line li-ruskey/li-ruskey.gw:143
+//line li-ruskey/li-ruskey.gw:141
 }

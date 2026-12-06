@@ -1,7 +1,6 @@
 \input kotexgweb
 \input luamplib.sty
 @i ../types.gw
-\datethis
 
 \def\title{울람 수와 기브스의 방법}
 \font\logo=logo10

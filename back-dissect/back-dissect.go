@@ -1,4 +1,4 @@
-//line back-dissect/back-dissect.gw:43
+//line back-dissect/back-dissect.gw:41
 package main
 
 import (
@@ -8,19 +8,19 @@ import (
 	"os"
 )
 
-//line back-dissect/back-dissect.gw:68
+//line back-dissect/back-dissect.gw:66
 const (
 	maxn = 32 // 입력의 줄 수와 줄마다의 칸 수의 한계
 	maxd = 7  // 조각 수의 한계
 )
 
-//line back-dissect/back-dissect.gw:908
+//line back-dissect/back-dissect.gw:906
 const (
 	maxCols  = 2 * maxn * maxn        // 열의 수의 한계
 	maxNodes = 2 * maxn * maxn * maxd // 노드의 수의 한계
 )
 
-//line back-dissect/back-dissect.gw:851
+//line back-dissect/back-dissect.gw:849
 type node struct {
 	left, right *node   // 행에서 앞과 뒤
 	up, down    *node   // 열에서 앞과 뒤
@@ -28,7 +28,7 @@ type node struct {
 	info        int     // 이 변의 정사각형 자리, 모양 자리, 색
 }
 
-//line back-dissect/back-dissect.gw:870
+//line back-dissect/back-dissect.gw:868
 type column struct {
 	head       node    // 리스트의 머리
 	len        int     // 이 열의 리스트에 지금 든, 머리 아닌 노드의 수
@@ -36,7 +36,7 @@ type column struct {
 	prev, next *column // 이 열의 이웃들
 }
 
-//line back-dissect/back-dissect.gw:96
+//line back-dissect/back-dissect.gw:94
 var (
 	d      int // 명령줄 인자: 색의 수, 곧 조각의 수
 	vbose  int // 수다의 정도
@@ -44,7 +44,7 @@ var (
 	maxcol int // 모양에 쓰인 가장 큰 열 번호
 )
 
-//line back-dissect/back-dissect.gw:183
+//line back-dissect/back-dissect.gw:181
 var (
 	in    = bufio.NewReader(os.Stdin) // 모양을 읽어 들일 곳
 	aname [maxn * maxn]string         // 정사각형의 칸들의 이름
@@ -52,7 +52,7 @@ var (
 	site  [maxn * maxn]int            // 모양의 칸들이 있는 자리
 )
 
-//line back-dissect/back-dissect.gw:532
+//line back-dissect/back-dissect.gw:530
 var (
 	alen       [maxn * maxn]int       // 정사각형의 칸마다 남은 변의 수
 	blen       [maxn * maxn]int       // 모양의 칸마다 남은 변의 수
@@ -65,7 +65,7 @@ var (
 	t          [maxd + 1]int          // 지금의 회전의 열
 )
 
-//line back-dissect/back-dissect.gw:775
+//line back-dissect/back-dissect.gw:773
 var (
 	alist, blist                           [maxn * maxn]int // 아직 짝짓지 않은 칸들의 목록
 	apos, bpos                             [maxn * maxn]int // 그 목록의 역
@@ -75,10 +75,10 @@ var (
 	counta, countb, countc, countd, counte uint64           // 요긴한 자리에 닿은 횟수
 )
 
-//line back-dissect/back-dissect.gw:884
+//line back-dissect/back-dissect.gw:882
 var root = &colArray[0] // 덮이지 않은 열들로 들어가는 문
 
-//line back-dissect/back-dissect.gw:914
+//line back-dissect/back-dissect.gw:912
 var (
 	colArray   [maxCols + 1]column // 열이 사는 곳
 	nodeArray  [maxNodes]node      // 노드가 사는 곳
@@ -86,16 +86,16 @@ var (
 	choice     [maxn * maxn]*node // 수준마다 고른 행과 열
 )
 
-//line back-dissect/back-dissect.gw:1148
+//line back-dissect/back-dissect.gw:1146
 var out = bufio.NewWriter(os.Stdout) // 해를 찍을 버퍼
 
-//line back-dissect/back-dissect.gw:108
+//line back-dissect/back-dissect.gw:106
 func place(i, j int) int { return i*maxn + j }
 
-//line back-dissect/back-dissect.gw:488
+//line back-dissect/back-dissect.gw:486
 func pack(c, p int) int { return c<<16 + p }
 
-//line back-dissect/back-dissect.gw:571
+//line back-dissect/back-dissect.gw:569
 func printEdges(p int) {
 	fmt.Fprintf(os.Stderr, "  %s --", aname[p])
 	for k := 0; k < alen[p]; k++ {
@@ -104,13 +104,13 @@ func printEdges(p int) {
 	fmt.Fprintf(os.Stderr, "\n")
 }
 
-//line back-dissect/back-dissect.gw:793
+//line back-dissect/back-dissect.gw:791
 func debug(s string) {
 	out.Flush()
 	fmt.Fprintf(os.Stderr, "***%s!\n", s)
 }
 
-//line back-dissect/back-dissect.gw:1018
+//line back-dissect/back-dissect.gw:1016
 func cover(c *column) {
 	l, r := c.prev, c.next
 	l.next, r.prev = r, l
@@ -123,7 +123,7 @@ func cover(c *column) {
 	}
 }
 
-//line back-dissect/back-dissect.gw:1034
+//line back-dissect/back-dissect.gw:1032
 func uncover(c *column) {
 	for rr := c.head.up; rr != &c.head; rr = rr.up {
 		for nn := rr.left; nn != rr; nn = nn.left {
@@ -136,11 +136,11 @@ func uncover(c *column) {
 	l.next, r.prev = c, c
 }
 
-//line back-dissect/back-dissect.gw:57
+//line back-dissect/back-dissect.gw:55
 func main() {
 	var a, b, dd, i, j, k, l, ll, lll, m, n, nn, slack int
 
-//line back-dissect/back-dissect.gw:78
+//line back-dissect/back-dissect.gw:76
 	if len(os.Args) < 2 {
 		fmt.Fprintf(os.Stderr, "Usage: %s d [verbose] [extra verbose] < foo.dots\n",
 			os.Args[0])
@@ -158,9 +158,9 @@ func main() {
 	}
 	vbose = len(os.Args) - 2
 
-//line back-dissect/back-dissect.gw:60
+//line back-dissect/back-dissect.gw:58
 
-//line back-dissect/back-dissect.gw:117
+//line back-dissect/back-dissect.gw:115
 	for i, nn = 0, 0; ; i++ {
 		buf, err := in.ReadString('\n')
 		if err != nil && err != io.EOF {
@@ -176,7 +176,7 @@ func main() {
 			os.Exit(-3)
 		}
 
-//line back-dissect/back-dissect.gw:140
+//line back-dissect/back-dissect.gw:138
 		for j = 0; j < len(buf) && buf[j] != '\n'; j++ {
 			if buf[j] == '*' {
 				if j > maxcol {
@@ -189,15 +189,15 @@ func main() {
 				}
 				site[nn] = place(i, j)
 				nn++
-//line back-dissect/back-dissect.gw:151
+//line back-dissect/back-dissect.gw:149
 				bname[place(i, j)] = fmt.Sprintf("%02db%02d", i, j)
 			}
 		}
 
-//line back-dissect/back-dissect.gw:132
+//line back-dissect/back-dissect.gw:130
 	}
 
-//line back-dissect/back-dissect.gw:162
+//line back-dissect/back-dissect.gw:160
 	maxrow = i - 1
 	if maxrow < 0 {
 		fmt.Fprintf(os.Stderr, "There was no input!\n")
@@ -218,9 +218,9 @@ func main() {
 	}
 	complement = place(n-1, n-1)
 
-//line back-dissect/back-dissect.gw:61
+//line back-dissect/back-dissect.gw:59
 
-//line back-dissect/back-dissect.gw:422
+//line back-dissect/back-dissect.gw:420
 	for m, a = 0, 1-n; a <= maxrow; a++ {
 		for b = 1 - n; b <= maxcol; b++ {
 			var cov []int // 이 옮김이 덮는 모양의 칸들
@@ -232,7 +232,7 @@ func main() {
 				}
 			}
 
-//line back-dissect/back-dissect.gw:440
+//line back-dissect/back-dissect.gw:438
 			if len(cov) > 0 {
 				if vbose > 1 {
 					fmt.Fprintf(os.Stderr, " S[%d]=(%d,%d)\n", m, a, b)
@@ -242,17 +242,17 @@ func main() {
 				m++
 			}
 
-//line back-dissect/back-dissect.gw:433
+//line back-dissect/back-dissect.gw:431
 		}
 	}
 	if vbose > 0 {
 		fmt.Fprintf(os.Stderr, "There are %d legal shifts.\n", m)
 	}
 
-//line back-dissect/back-dissect.gw:367
+//line back-dissect/back-dissect.gw:365
 	for {
 
-//line back-dissect/back-dissect.gw:455
+//line back-dissect/back-dissect.gw:453
 		for slack, k = -nn, 1; k <= d; k++ {
 			slack += len(bcover[s[k]])
 		}
@@ -276,10 +276,10 @@ func main() {
 			}
 		}
 
-//line back-dissect/back-dissect.gw:369
+//line back-dissect/back-dissect.gw:367
 		counta++
 
-//line back-dissect/back-dissect.gw:392
+//line back-dissect/back-dissect.gw:390
 		for k = 2; k <= d; k++ {
 			t[k] = 0
 		}
@@ -290,7 +290,7 @@ func main() {
 				}
 			}
 
-//line back-dissect/back-dissect.gw:495
+//line back-dissect/back-dissect.gw:493
 			for k = 0; k < nn; k++ {
 				blen[site[k]] = 0
 			}
@@ -306,7 +306,7 @@ func main() {
 				j = s[k]
 				for _, l = range bcover[j] {
 
-//line back-dissect/back-dissect.gw:522
+//line back-dissect/back-dissect.gw:520
 					ll = l - shift[j]
 					if t[k]&1 != 0 {
 						q, r := ll/maxn, ll%maxn
@@ -316,7 +316,7 @@ func main() {
 						ll = complement - ll
 					}
 
-//line back-dissect/back-dissect.gw:510
+//line back-dissect/back-dissect.gw:508
 					if alen[ll] != 0 {
 						if slack == 0 {
 							goto squarenot
@@ -325,20 +325,20 @@ func main() {
 					}
 					aa[ll][alen[ll]] = pack(k, l)
 					alen[ll]++
-//line back-dissect/back-dissect.gw:517
+//line back-dissect/back-dissect.gw:515
 					bb[l][blen[l]] = pack(k, ll)
 					blen[l]++
-//line back-dissect/back-dissect.gw:518
+//line back-dissect/back-dissect.gw:516
 				}
 			}
 
-//line back-dissect/back-dissect.gw:402
+//line back-dissect/back-dissect.gw:400
 			countb++
 
-//line back-dissect/back-dissect.gw:555
+//line back-dissect/back-dissect.gw:553
 			if vbose > 1 {
 
-//line back-dissect/back-dissect.gw:580
+//line back-dissect/back-dissect.gw:578
 				fmt.Fprintf(os.Stderr, " Trying to match")
 				for k = 1; k <= d; k++ {
 					fmt.Fprintf(os.Stderr, " %d^%d", s[k], t[k])
@@ -350,10 +350,10 @@ func main() {
 					}
 				}
 
-//line back-dissect/back-dissect.gw:557
+//line back-dissect/back-dissect.gw:555
 			}
 
-//line back-dissect/back-dissect.gw:596
+//line back-dissect/back-dissect.gw:594
 			for acount, i = 0, 0; i < n; i++ {
 				for j = 0; j < n; j++ {
 					p := place(i, j)
@@ -361,7 +361,7 @@ func main() {
 						apos[p] = acount
 						alist[acount] = p
 						acount++
-//line back-dissect/back-dissect.gw:601
+//line back-dissect/back-dissect.gw:599
 					} else {
 						l = aa[p][0] & 0xffff
 						if blen[l] == 0 {
@@ -369,19 +369,19 @@ func main() {
 						}
 						acolor[p] = aa[p][0] >> 16
 						bcolor[l] = acolor[p]
-//line back-dissect/back-dissect.gw:607
+//line back-dissect/back-dissect.gw:605
 						if blen[l] == 1 {
 							blen[l] = 0
 						} else {
 
-//line back-dissect/back-dissect.gw:627
+//line back-dissect/back-dissect.gw:625
 							for k = 0; k < blen[l]; k++ {
 								ll = bb[l][k] & 0xffff
 								if ll != p {
 									opp := bb[l][k]&0xffff0000 + l // 이 변의 맞은편 판
 									dd = alen[ll] - 1
 									alen[ll] = dd
-//line back-dissect/back-dissect.gw:632
+//line back-dissect/back-dissect.gw:630
 									if dd == 0 {
 										goto done
 									}
@@ -397,16 +397,16 @@ func main() {
 							}
 							blen[l] = 0
 
-//line back-dissect/back-dissect.gw:611
+//line back-dissect/back-dissect.gw:609
 						}
 					}
 				}
 			}
 
-//line back-dissect/back-dissect.gw:559
+//line back-dissect/back-dissect.gw:557
 			countc++
 
-//line back-dissect/back-dissect.gw:651
+//line back-dissect/back-dissect.gw:649
 			if acount != 0 {
 				for bcount, i = 0, 0; i < nn; i++ {
 					l = site[i]
@@ -417,7 +417,7 @@ func main() {
 						bpos[l] = bcount
 						blist[bcount] = l
 						bcount++
-//line back-dissect/back-dissect.gw:659
+//line back-dissect/back-dissect.gw:657
 					} else {
 						ll = bb[l][0] & 0xffff
 						if alen[ll] == 0 {
@@ -425,16 +425,16 @@ func main() {
 						}
 						acolor[ll] = bb[l][0] >> 16
 						bcolor[l] = acolor[ll]
-//line back-dissect/back-dissect.gw:665
+//line back-dissect/back-dissect.gw:663
 						acount--
 
-//line back-dissect/back-dissect.gw:678
+//line back-dissect/back-dissect.gw:676
 						j = apos[ll]
 						if j != acount {
 							lll = alist[acount]
 							alist[j] = lll
 							apos[lll] = j
-//line back-dissect/back-dissect.gw:681
+//line back-dissect/back-dissect.gw:679
 						}
 						if alen[ll] != 1 {
 							for k = 0; k < alen[ll]; k++ {
@@ -443,7 +443,7 @@ func main() {
 									opp := aa[ll][k]&0xffff0000 + ll // 이 변의 맞은편 판
 									dd = blen[lll] - 1
 									blen[lll] = dd
-//line back-dissect/back-dissect.gw:688
+//line back-dissect/back-dissect.gw:686
 									if dd == 0 {
 										goto done
 									}
@@ -460,7 +460,7 @@ func main() {
 							alen[ll] = 0
 						}
 
-//line back-dissect/back-dissect.gw:667
+//line back-dissect/back-dissect.gw:665
 					}
 				}
 				if acount != bcount {
@@ -468,31 +468,31 @@ func main() {
 				}
 			}
 
-//line back-dissect/back-dissect.gw:710
+//line back-dissect/back-dissect.gw:708
 			for acount != 0 {
 				for i = 0; i < acount; i++ {
 					if ll = alist[i]; alen[ll] == 1 {
 
-//line back-dissect/back-dissect.gw:731
+//line back-dissect/back-dissect.gw:729
 						acount--
 						if i < acount {
 							lll = alist[acount]
 							alist[i] = lll
 							apos[lll] = i
 							i--
-//line back-dissect/back-dissect.gw:734
+//line back-dissect/back-dissect.gw:732
 						}
 						l = aa[ll][0] & 0xffff
 						acolor[ll] = aa[ll][0] >> 16
 						bcolor[l] = acolor[ll]
 
-//line back-dissect/back-dissect.gw:740
+//line back-dissect/back-dissect.gw:738
 						j = bpos[l]
 						if j < acount {
 							lll = blist[acount]
 							blist[j] = lll
 							bpos[lll] = j
-//line back-dissect/back-dissect.gw:743
+//line back-dissect/back-dissect.gw:741
 						}
 						if blen[l] != 1 {
 							for k = 0; k < blen[l]; k++ {
@@ -501,7 +501,7 @@ func main() {
 									opp := bb[l][k]&0xffff0000 + l // 이 변의 맞은편 판
 									dd = alen[lll] - 1
 									alen[lll] = dd
-//line back-dissect/back-dissect.gw:750
+//line back-dissect/back-dissect.gw:748
 									if dd == 0 {
 										goto done
 									}
@@ -517,32 +517,32 @@ func main() {
 							}
 						}
 
-//line back-dissect/back-dissect.gw:714
+//line back-dissect/back-dissect.gw:712
 					}
 				}
 				for i = 0; i < acount; i++ {
 					if l = blist[i]; blen[l] == 1 {
 
-//line back-dissect/back-dissect.gw:766
+//line back-dissect/back-dissect.gw:764
 						acount--
 						if i < acount {
 							lll = blist[acount]
 							blist[i] = lll
 							bpos[lll] = i
 							i--
-//line back-dissect/back-dissect.gw:769
+//line back-dissect/back-dissect.gw:767
 						}
 						ll = bb[l][0] & 0xffff
 						acolor[ll] = bb[l][0] >> 16
 						bcolor[l] = acolor[ll]
 
-//line back-dissect/back-dissect.gw:678
+//line back-dissect/back-dissect.gw:676
 						j = apos[ll]
 						if j != acount {
 							lll = alist[acount]
 							alist[j] = lll
 							apos[lll] = j
-//line back-dissect/back-dissect.gw:681
+//line back-dissect/back-dissect.gw:679
 						}
 						if alen[ll] != 1 {
 							for k = 0; k < alen[ll]; k++ {
@@ -551,7 +551,7 @@ func main() {
 									opp := aa[ll][k]&0xffff0000 + ll // 이 변의 맞은편 판
 									dd = blen[lll] - 1
 									blen[lll] = dd
-//line back-dissect/back-dissect.gw:688
+//line back-dissect/back-dissect.gw:686
 									if dd == 0 {
 										goto done
 									}
@@ -568,7 +568,7 @@ func main() {
 							alen[ll] = 0
 						}
 
-//line back-dissect/back-dissect.gw:719
+//line back-dissect/back-dissect.gw:717
 					}
 				}
 				if acount == bcount {
@@ -577,13 +577,13 @@ func main() {
 				bcount = acount
 			}
 
-//line back-dissect/back-dissect.gw:562
+//line back-dissect/back-dissect.gw:560
 			countd++
 
-//line back-dissect/back-dissect.gw:815
+//line back-dissect/back-dissect.gw:813
 			if acount == 0 {
 
-//line back-dissect/back-dissect.gw:1102
+//line back-dissect/back-dissect.gw:1100
 				{
 					OK := true // 이 선언은 변경 파일을 쉽게 쓰게 한다
 					if OK {
@@ -594,7 +594,7 @@ func main() {
 						}
 						fmt.Fprintf(out, ":\n")
 
-//line back-dissect/back-dissect.gw:1120
+//line back-dissect/back-dissect.gw:1118
 						for i = 0; i < n || i <= maxrow; i++ {
 							for j = 0; j < n; j++ {
 								if i < n {
@@ -616,15 +616,15 @@ func main() {
 							out.WriteByte('\n')
 						}
 
-//line back-dissect/back-dissect.gw:1112
+//line back-dissect/back-dissect.gw:1110
 						out.Flush()
 					}
 				}
 
-//line back-dissect/back-dissect.gw:817
+//line back-dissect/back-dissect.gw:815
 			} else {
 
-//line back-dissect/back-dissect.gw:891
+//line back-dissect/back-dissect.gw:889
 				var (
 					curCol  *column
 					curNode *node
@@ -633,28 +633,28 @@ func main() {
 					minlen  int
 				)
 
-//line back-dissect/back-dissect.gw:819
+//line back-dissect/back-dissect.gw:817
 				counte++
 				if vbose > 1 {
 
-//line back-dissect/back-dissect.gw:828
+//line back-dissect/back-dissect.gw:826
 					fmt.Fprintf(os.Stderr, " which reduces to:\n")
 					for i = 0; i < acount; i++ {
 						printEdges(alist[i])
 					}
 
-//line back-dissect/back-dissect.gw:822
+//line back-dissect/back-dissect.gw:820
 				}
 
-//line back-dissect/back-dissect.gw:928
+//line back-dissect/back-dissect.gw:926
 				for i = 0; i < acount; i++ {
 					ll, l = alist[i], blist[i]
 					acol[ll] = &colArray[i+i+1]
 					colArray[i+i+1].name = aname[ll]
-//line back-dissect/back-dissect.gw:931
+//line back-dissect/back-dissect.gw:929
 					bcol[l] = &colArray[i+i+2]
 					colArray[i+i+2].name = bname[l]
-//line back-dissect/back-dissect.gw:932
+//line back-dissect/back-dissect.gw:930
 				}
 				root.prev = &colArray[acount+acount]
 				root.prev.next = root
@@ -662,46 +662,46 @@ func main() {
 					curCol = &colArray[k]
 					curCol.head.up = &curCol.head
 					curCol.head.down = &curCol.head
-//line back-dissect/back-dissect.gw:938
+//line back-dissect/back-dissect.gw:936
 					curCol.len = 0
 					curCol.prev = &colArray[k-1]
 					colArray[k-1].next = curCol
-//line back-dissect/back-dissect.gw:940
+//line back-dissect/back-dissect.gw:938
 				}
 				for j, i = 0, 0; i < acount; i++ {
 					ll = alist[i]
 					for k = 0; k < alen[ll]; k++ {
 
-//line back-dissect/back-dissect.gw:954
+//line back-dissect/back-dissect.gw:952
 						l = aa[ll][k] & 0xffff
 						x, y := &nodeArray[j], &nodeArray[j+1]
 						x.left, x.right, x.col = y, y, acol[ll]
 						y.left, y.right, y.col = x, x, bcol[l]
 						x.info = aa[ll][k]>>16<<24 + l<<12 + ll
 						y.info = x.info
-//line back-dissect/back-dissect.gw:959
+//line back-dissect/back-dissect.gw:957
 						for _, p := range [2]*node{x, y} {
 							p.up = p.col.head.up
 							p.col.head.up.down = p
-//line back-dissect/back-dissect.gw:961
+//line back-dissect/back-dissect.gw:959
 							p.col.head.up = p
 							p.down = &p.col.head
-//line back-dissect/back-dissect.gw:962
+//line back-dissect/back-dissect.gw:960
 							p.col.len++
 						}
 						j += 2
 
-//line back-dissect/back-dissect.gw:945
+//line back-dissect/back-dissect.gw:943
 					}
 				}
 
-//line back-dissect/back-dissect.gw:824
+//line back-dissect/back-dissect.gw:822
 
-//line back-dissect/back-dissect.gw:980
+//line back-dissect/back-dissect.gw:978
 				level = 0
 			forward:
 
-//line back-dissect/back-dissect.gw:1062
+//line back-dissect/back-dissect.gw:1060
 				minlen = maxNodes
 				if vbose > 2 {
 					fmt.Fprintf(os.Stderr, "Level %d:", level)
@@ -718,11 +718,11 @@ func main() {
 					fmt.Fprintf(os.Stderr, " branching on %s(%d)\n", bestCol.name, minlen)
 				}
 
-//line back-dissect/back-dissect.gw:983
+//line back-dissect/back-dissect.gw:981
 				cover(bestCol)
 				curNode = bestCol.head.down
 				choice[level] = curNode
-//line back-dissect/back-dissect.gw:985
+//line back-dissect/back-dissect.gw:983
 			advance:
 				if curNode == &bestCol.head {
 					goto backup
@@ -732,13 +732,13 @@ func main() {
 						level, curNode.col.name, curNode.right.col.name)
 				}
 
-//line back-dissect/back-dissect.gw:1047
+//line back-dissect/back-dissect.gw:1045
 				cover(curNode.right.col)
 
-//line back-dissect/back-dissect.gw:994
+//line back-dissect/back-dissect.gw:992
 				if root.next == root {
 
-//line back-dissect/back-dissect.gw:1082
+//line back-dissect/back-dissect.gw:1080
 					if vbose > 1 {
 						fmt.Fprintf(os.Stderr, "(a good dance)\n")
 					}
@@ -746,10 +746,10 @@ func main() {
 						j = choice[k].info
 						acolor[j&0xfff] = j >> 24
 						bcolor[(j>>12)&0xfff] = j >> 24
-//line back-dissect/back-dissect.gw:1088
+//line back-dissect/back-dissect.gw:1086
 					}
 
-//line back-dissect/back-dissect.gw:1102
+//line back-dissect/back-dissect.gw:1100
 					{
 						OK := true // 이 선언은 변경 파일을 쉽게 쓰게 한다
 						if OK {
@@ -760,7 +760,7 @@ func main() {
 							}
 							fmt.Fprintf(out, ":\n")
 
-//line back-dissect/back-dissect.gw:1120
+//line back-dissect/back-dissect.gw:1118
 							for i = 0; i < n || i <= maxrow; i++ {
 								for j = 0; j < n; j++ {
 									if i < n {
@@ -782,15 +782,15 @@ func main() {
 								out.WriteByte('\n')
 							}
 
-//line back-dissect/back-dissect.gw:1112
+//line back-dissect/back-dissect.gw:1110
 							out.Flush()
 						}
 					}
 
-//line back-dissect/back-dissect.gw:1090
+//line back-dissect/back-dissect.gw:1088
 					goto recover
 
-//line back-dissect/back-dissect.gw:996
+//line back-dissect/back-dissect.gw:994
 				}
 				level++
 				goto forward
@@ -802,25 +802,25 @@ func main() {
 				level--
 				curNode = choice[level]
 				bestCol = curNode.col
-//line back-dissect/back-dissect.gw:1006
+//line back-dissect/back-dissect.gw:1004
 			recover:
 
-//line back-dissect/back-dissect.gw:1056
+//line back-dissect/back-dissect.gw:1054
 				uncover(curNode.left.col)
 
-//line back-dissect/back-dissect.gw:1008
+//line back-dissect/back-dissect.gw:1006
 				curNode = curNode.down
 				choice[level] = curNode
-//line back-dissect/back-dissect.gw:1009
+//line back-dissect/back-dissect.gw:1007
 				goto advance
 
-//line back-dissect/back-dissect.gw:825
+//line back-dissect/back-dissect.gw:823
 			}
 
-//line back-dissect/back-dissect.gw:564
+//line back-dissect/back-dissect.gw:562
 		done:
 
-//line back-dissect/back-dissect.gw:404
+//line back-dissect/back-dissect.gw:402
 		squarenot:
 			for k = d; t[k] == 3; k-- {
 				t[k] = 0
@@ -831,7 +831,7 @@ func main() {
 			t[k]++
 		}
 
-//line back-dissect/back-dissect.gw:371
+//line back-dissect/back-dissect.gw:369
 	shapenot:
 		for k = d; k > 0 && s[k] == m-1; k-- {
 		}
@@ -843,12 +843,12 @@ func main() {
 		}
 	}
 
-//line back-dissect/back-dissect.gw:62
+//line back-dissect/back-dissect.gw:60
 
-//line back-dissect/back-dissect.gw:1154
+//line back-dissect/back-dissect.gw:1152
 	out.Flush()
 	fmt.Fprintf(os.Stderr, "%d solutions; run stats %d,%d,%d,%d,%d,%d.\n",
 		count, m, counta, countb, countc, countd, counte)
 
-//line back-dissect/back-dissect.gw:63
+//line back-dissect/back-dissect.gw:61
 }

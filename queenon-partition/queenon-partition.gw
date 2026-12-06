@@ -1,3 +1,4 @@
+@i ../types.gw
 \input kotexgweb
 \input luamplib.sty
 
@@ -63,13 +64,8 @@ enddef;
 \def\title{심킨의 쪼개기}
 \font\logo=logo10
 \def\MP{{\logo METAPOST}}
-\datethis
 
-\def\dts{\mathinner{\ldotp\ldotp}}
 \def\half{{1\over2}}
-
-% 그림 설명. \centerline과 달리 길면 여러 줄로 접힌다.
-\def\figcap#1{\smallskip{\narrower\noindent #1\par}\medskip}
 
 @* 들어가며.
 Michael Simkin이 $n\times n$ 정사각 격자에서 $2N\times 2N$ 정사각 격자로 가는

@@ -3,7 +3,6 @@
 % spspan/spspan.mp 의 첫 그림을 그대로 나눠 쓴다.
 \everymplib{input ../spspan/spspan;}
 @i ../types.gw
-\datethis
 
 \def\title{직병렬 식을 그래프 파일로}
 

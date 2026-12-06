@@ -1,4 +1,4 @@
-//line boj1067/boj1067.gw:363
+//line boj1067/boj1067.gw:355
 package main
 
 import (
@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-//line boj1067/boj1067.gw:376
+//line boj1067/boj1067.gw:368
 var samples = []struct {
 	in   string
 	want int
@@ -18,11 +18,11 @@ var samples = []struct {
 	{"10\n23 4 95 20 17 94 63 44 13 96\n87 54 13 18 61 24 17 94 53 2\n", 28886},
 }
 
-//line boj1067/boj1067.gw:387
+//line boj1067/boj1067.gw:379
 func TestSamples(t *testing.T) {
 	for i, s := range samples {
 
-//line boj1067/boj1067.gw:399
+//line boj1067/boj1067.gw:391
 		var v []int
 		for _, f := range strings.Fields(s.in) {
 			n, err := strconv.Atoi(f)
@@ -37,14 +37,14 @@ func TestSamples(t *testing.T) {
 		}
 		x, y := v[1:1+N], v[1+N:]
 
-//line boj1067/boj1067.gw:390
+//line boj1067/boj1067.gw:382
 		if got := maxShift(x, y); got != s.want {
 			t.Errorf("입력 예 %d: 답이 %d로 나왔는데, %d여야 한다", i+1, got, s.want)
 		}
 	}
 }
 
-//line boj1067/boj1067.gw:418
+//line boj1067/boj1067.gw:410
 func TestBruteForce(t *testing.T) {
 	r := rand.New(rand.NewPCG(1067, 1))
 	for N := 1; N <= 70; N++ {
@@ -54,7 +54,7 @@ func TestBruteForce(t *testing.T) {
 			x[i], y[i] = r.IntN(100), r.IntN(100)
 		}
 
-//line boj1067/boj1067.gw:435
+//line boj1067/boj1067.gw:427
 		want := 0
 		for k := range N {
 			s := 0
@@ -64,14 +64,14 @@ func TestBruteForce(t *testing.T) {
 			want = max(want, s)
 		}
 
-//line boj1067/boj1067.gw:427
+//line boj1067/boj1067.gw:419
 		if got := maxShift(x, y); got != want {
 			t.Errorf("x=%v, y=%v: 답이 %d로 나왔는데, %d여야 한다", x, y, got, want)
 		}
 	}
 }
 
-//line boj1067/boj1067.gw:448
+//line boj1067/boj1067.gw:440
 func TestLargest(t *testing.T) {
 	const N = 60000
 	x := make([]int, N)

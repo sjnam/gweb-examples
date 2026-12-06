@@ -1,4 +1,4 @@
-//line back-pdi/back-pdi.gw:39
+//line back-pdi/back-pdi.gw:37
 package main
 
 import (
@@ -12,7 +12,7 @@ const (
 	maxdigs = 1 + maxm/15 // 다중정밀 수 하나가 차지하는 8바이트 워드 수
 )
 
-//line back-pdi/back-pdi.gw:81
+//line back-pdi/back-pdi.gw:79
 var (
 	m       int                    // 명령줄에서 받는 거듭제곱 차수
 	mdigs   int                    // 다중정밀 산술이 실제로 쓰는 워드 수
@@ -23,16 +23,16 @@ var (
 	thresh  int64 = 10_000_000_000 // 다음 중간 보고 시점
 	profile [maxm + 3]int64
 
-//line back-pdi/back-pdi.gw:90
+//line back-pdi/back-pdi.gw:88
 )
 
-//line back-pdi/back-pdi.gw:248
+//line back-pdi/back-pdi.gw:246
 var (
 	table [maxm + 2][10][maxdigs]uint64 // 미리 계산한 $j\cdot k^m$의 표
 	z     [maxdigs]uint64               // 큰 수를 담는 임시 버퍼
 )
 
-//line back-pdi/back-pdi.gw:402
+//line back-pdi/back-pdi.gw:400
 var (
 	dist   [maxm + 3][16]int
 	pdist  [maxm + 3][16]int
@@ -44,31 +44,31 @@ var (
 	tsave  [maxm + 3]int
 	pdsave [maxm + 3]int
 
-//line back-pdi/back-pdi.gw:412
+//line back-pdi/back-pdi.gw:410
 )
 
-//line back-pdi/back-pdi.gw:119
+//line back-pdi/back-pdi.gw:117
 func add(p, q, r []uint64) { // |p|와 |q|를 더해 |r|에
 	var c uint64
 	for k := 0; k < mdigs; k++ {
 
-//line back-pdi/back-pdi.gw:137
+//line back-pdi/back-pdi.gw:135
 		mems++
 		x := p[k] + c // |x|는 이제 비십진 니블을 가질 수 있다
-//line back-pdi/back-pdi.gw:138
+//line back-pdi/back-pdi.gw:136
 		mems++
 		y := q[k] + 0x666666666666666 // 니블 사이 자리올림은 아직 없다
-//line back-pdi/back-pdi.gw:139
+//line back-pdi/back-pdi.gw:137
 		tt := x + y
 		w := (tt ^ x ^ y) & 0x1111111111111110 // 니블 사이 자리올림이 여기서 드러난다
 		w = (w ^ 0x1111111111111110) >> 3
 		tt -= w + (w << 1) // 자리올림 없던 곳에서 $6$을 뺀다
 		mems++
 		r[k] = tt & 0xfffffffffffffff
-//line back-pdi/back-pdi.gw:144
+//line back-pdi/back-pdi.gw:142
 		c = tt >> 60
 
-//line back-pdi/back-pdi.gw:123
+//line back-pdi/back-pdi.gw:121
 	}
 	if c != 0 { // 일어나서는 안 되는 일이다
 		fmt.Fprintf(os.Stderr, "넘침!\n")
@@ -76,7 +76,7 @@ func add(p, q, r []uint64) { // |p|와 |q|를 더해 |r|에
 	}
 }
 
-//line back-pdi/back-pdi.gw:209
+//line back-pdi/back-pdi.gw:207
 func kmult(k int, a []uint64) { // |a|를 $k$배로
 	switch k {
 	case 8:
@@ -93,34 +93,34 @@ func kmult(k int, a []uint64) { // |a|를 $k$배로
 	case 3:
 		add(a, a, z[:])
 		add(a, z[:], a)
-//line back-pdi/back-pdi.gw:224
+//line back-pdi/back-pdi.gw:222
 	case 5:
 		add(a, a, z[:])
 		add(z[:], z[:], z[:])
 		add(a, z[:], a)
-//line back-pdi/back-pdi.gw:226
+//line back-pdi/back-pdi.gw:224
 	case 9:
 		add(a, a, z[:])
 		add(z[:], z[:], z[:])
 		add(z[:], z[:], z[:])
 		add(a, z[:], a)
-//line back-pdi/back-pdi.gw:228
+//line back-pdi/back-pdi.gw:226
 	case 7:
 		add(a, a, z[:])
 		add(a, z[:], z[:])
 		add(z[:], z[:], z[:])
 		add(a, z[:], a)
-//line back-pdi/back-pdi.gw:230
+//line back-pdi/back-pdi.gw:228
 	case 0, 1:
 	}
 }
 
-//line back-pdi/back-pdi.gw:255
+//line back-pdi/back-pdi.gw:253
 func nybb(num []uint64, p int) int {
 	return int((num[p/15] >> (4 * (p % 15))) & 0xf)
 }
 
-//line back-pdi/back-pdi.gw:262
+//line back-pdi/back-pdi.gw:260
 func printnum(num []uint64, t int) {
 	for k := m; k >= 0; k-- {
 		if t == k {
@@ -130,14 +130,14 @@ func printnum(num []uint64, t int) {
 	}
 }
 
-//line back-pdi/back-pdi.gw:55
+//line back-pdi/back-pdi.gw:53
 func main() {
 	var (
 		j, k, l, p, r, t, pd, alt, blt, xl int
 		change                             bool
 	)
 
-//line back-pdi/back-pdi.gw:95
+//line back-pdi/back-pdi.gw:93
 	var perr error
 	if len(os.Args) >= 2 {
 		m, perr = strconv.Atoi(os.Args[1])
@@ -153,9 +153,9 @@ func main() {
 	}
 	mdigs = 1 + m/15
 
-//line back-pdi/back-pdi.gw:61
+//line back-pdi/back-pdi.gw:59
 
-//line back-pdi/back-pdi.gw:237
+//line back-pdi/back-pdi.gw:235
 	for k = 1; k < 10; k++ {
 		table[1][k][0] = uint64(k)
 		for j = 2; j <= m; j++ {
@@ -166,9 +166,9 @@ func main() {
 		}
 	}
 
-//line back-pdi/back-pdi.gw:62
+//line back-pdi/back-pdi.gw:60
 
-//line back-pdi/back-pdi.gw:416
+//line back-pdi/back-pdi.gw:414
 	l = 1
 	pd = 0
 	pdsave[1] = 0
@@ -180,13 +180,13 @@ func main() {
 	profile[1] = 1
 	goto b3
 
-//line back-pdi/back-pdi.gw:302
+//line back-pdi/back-pdi.gw:300
 b2:
 	profile[l]++
 	nodes++
-//line back-pdi/back-pdi.gw:304
+//line back-pdi/back-pdi.gw:302
 
-//line back-pdi/back-pdi.gw:355
+//line back-pdi/back-pdi.gw:353
 	if mems >= thresh {
 		thresh += 10_000_000_000
 		fmt.Fprintf(os.Stderr, "%d mem 지난 뒤:", mems)
@@ -196,9 +196,9 @@ b2:
 		fmt.Fprintf(os.Stderr, "\n")
 	}
 
-//line back-pdi/back-pdi.gw:305
+//line back-pdi/back-pdi.gw:303
 
-//line back-pdi/back-pdi.gw:430
+//line back-pdi/back-pdi.gw:428
 	for k = 0; k < 10; k++ {
 		pdist[l][k] = pdist[l-1][k]
 		if k == xl {
@@ -208,27 +208,27 @@ b2:
 		}
 	}
 
-//line back-pdi/back-pdi.gw:306
+//line back-pdi/back-pdi.gw:304
 	mems += 2
 	mems += 2 // 팩킹했다면 |pdist|와 |dist|를 옮기는 데 드는 두 mem씩
-//line back-pdi/back-pdi.gw:307
+//line back-pdi/back-pdi.gw:305
 	if pd != 0 {
 
-//line back-pdi/back-pdi.gw:578
+//line back-pdi/back-pdi.gw:576
 		if vbose > 1 {
 			fmt.Fprintf(os.Stderr, "레벨 %d, 그 %d는 강제되었다\n", l, xl)
 		}
 		for k = 0; k < mdigs; k++ {
 			mems += 2
 			sig[l][k] = sig[l-1][k]
-//line back-pdi/back-pdi.gw:583
+//line back-pdi/back-pdi.gw:581
 		}
 		pd--
 		if pd != 0 {
 			goto move
 		}
 
-//line back-pdi/back-pdi.gw:309
+//line back-pdi/back-pdi.gw:307
 	} else {
 		if r == 0 {
 			goto b5 // 새 자릿수 |xl|을 받아들일 자리가 없다
@@ -238,7 +238,7 @@ b2:
 	}
 	if l > m+1 {
 
-//line back-pdi/back-pdi.gw:449
+//line back-pdi/back-pdi.gw:447
 		count++
 		fmt.Printf("%d: ", count)
 		for k = 1; k <= m+1; k++ {
@@ -251,21 +251,21 @@ b2:
 		fmt.Printf("\n")
 		goto b5
 
-//line back-pdi/back-pdi.gw:318
+//line back-pdi/back-pdi.gw:316
 	}
 
-//line back-pdi/back-pdi.gw:323
+//line back-pdi/back-pdi.gw:321
 b3:
 	if vbose > 1 {
 		fmt.Fprintf(os.Stderr, "레벨 %d, %d 시도 (mem %d)\n", l, xl, mems)
 	}
 
-//line back-pdi/back-pdi.gw:465
+//line back-pdi/back-pdi.gw:463
 loop:
 	if t >= 0 {
 		change = false
 
-//line back-pdi/back-pdi.gw:490
+//line back-pdi/back-pdi.gw:488
 		if blt < xl {
 			if r == 0 {
 				goto b5
@@ -277,12 +277,12 @@ loop:
 			for k = 0; k < mdigs; k++ {
 				mems += 2
 				a[l][k] = sig[l][k] // $a_l\gets|sig[l]|$
-//line back-pdi/back-pdi.gw:500
+//line back-pdi/back-pdi.gw:498
 			}
 			add(sig[l][:], table[r][xl][:], b[l][:]) // $b_l\gets|sig[l]|+r\cdot|xl|^m$
 		}
 
-//line back-pdi/back-pdi.gw:506
+//line back-pdi/back-pdi.gw:504
 		mems++
 		if alt != nybb(a[l][:], t) {
 			if alt > nybb(a[l][:], t) {
@@ -306,7 +306,7 @@ loop:
 			}
 		}
 
-//line back-pdi/back-pdi.gw:469
+//line back-pdi/back-pdi.gw:467
 		if vbose > 2 {
 			fmt.Fprint(os.Stderr, " a=")
 			printnum(a[l][:], t)
@@ -319,10 +319,10 @@ loop:
 		}
 		for alt == blt {
 
-//line back-pdi/back-pdi.gw:537
+//line back-pdi/back-pdi.gw:535
 			mems++
 			p = pdist[l][blt]
-//line back-pdi/back-pdi.gw:538
+//line back-pdi/back-pdi.gw:536
 			if blt >= xl {
 				mems++
 				if p < dist[l][blt] {
@@ -341,7 +341,7 @@ loop:
 		okay:
 			mems++
 			pdist[l][blt] = p + 1
-//line back-pdi/back-pdi.gw:555
+//line back-pdi/back-pdi.gw:553
 			t--
 			change = true
 			if t < 0 {
@@ -351,37 +351,37 @@ loop:
 			alt = nybb(a[l][:], t)
 			blt = nybb(b[l][:], t)
 
-//line back-pdi/back-pdi.gw:481
+//line back-pdi/back-pdi.gw:479
 		}
 		if change {
 			goto loop
 		}
 	}
 
-//line back-pdi/back-pdi.gw:328
+//line back-pdi/back-pdi.gw:326
 move:
 
-//line back-pdi/back-pdi.gw:440
+//line back-pdi/back-pdi.gw:438
 	mems += 2
 	tsave[l] = t
 	rsave[l] = r
-//line back-pdi/back-pdi.gw:441
+//line back-pdi/back-pdi.gw:439
 	mems++
 	pdsave[l] = pd
-//line back-pdi/back-pdi.gw:442
+//line back-pdi/back-pdi.gw:440
 	mems++
 	x[l] = xl
-//line back-pdi/back-pdi.gw:443
+//line back-pdi/back-pdi.gw:441
 	l++
 	goto b2
 
-//line back-pdi/back-pdi.gw:335
+//line back-pdi/back-pdi.gw:333
 b4:
 	if xl != 0 {
 		xl--
 		mems++
 		pd = pdist[l][xl] // |dist[l][xl]|은 $0$이었다
-//line back-pdi/back-pdi.gw:339
+//line back-pdi/back-pdi.gw:337
 		goto b3
 	}
 b5:
@@ -389,16 +389,16 @@ b5:
 	if l != 0 {
 		mems++
 		pd = pdsave[l]
-//line back-pdi/back-pdi.gw:345
+//line back-pdi/back-pdi.gw:343
 		if pd != 0 {
 			goto b5
 		}
 
-//line back-pdi/back-pdi.gw:563
+//line back-pdi/back-pdi.gw:561
 		mems += 2
 		t = tsave[l]
 		r = rsave[l]
-//line back-pdi/back-pdi.gw:564
+//line back-pdi/back-pdi.gw:562
 		if t >= 0 {
 			mems += 2
 			alt = nybb(a[l][:], t)
@@ -410,19 +410,19 @@ b5:
 		mems++
 		xl = x[l]
 
-//line back-pdi/back-pdi.gw:349
+//line back-pdi/back-pdi.gw:347
 		goto b4
 	}
 
-//line back-pdi/back-pdi.gw:63
+//line back-pdi/back-pdi.gw:61
 	fmt.Fprintf(os.Stderr, "m=%d에 대해 해가 모두 %d개 (노드 %d개, mem %d개).\n",
 		m, count, nodes, mems)
-	if vbose > 0 { /*line back-pdi/back-pdi.gw:591*/
+	if vbose > 0 { /*line back-pdi/back-pdi.gw:589*/
 		fmt.Fprintf(os.Stderr, "프로파일:          1\n")
-//line back-pdi/back-pdi.gw:592
+//line back-pdi/back-pdi.gw:590
 		for k = 2; k <= m+2; k++ {
 			fmt.Fprintf(os.Stderr, "%19d\n", profile[k])
-		} /*line back-pdi/back-pdi.gw:65*/
+		} /*line back-pdi/back-pdi.gw:63*/
 	}
-//line back-pdi/back-pdi.gw:66
+//line back-pdi/back-pdi.gw:64
 }

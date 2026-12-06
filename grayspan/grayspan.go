@@ -1,4 +1,4 @@
-//line grayspan/grayspan.gw:43
+//line grayspan/grayspan.gw:42
 package main
 
 import (
@@ -11,7 +11,7 @@ import (
 	"github.com/sjnam/go-sgb/gbsave"
 )
 
-//line grayspan/grayspan.gw:167
+//line grayspan/grayspan.gw:166
 type vertex struct {
 	arcs *arc    // 호 리스트의 머리 노드
 	deg  int     // 지금의 차수
@@ -19,7 +19,7 @@ type vertex struct {
 	name string  // 꼭짓점의 이름
 }
 
-//line grayspan/grayspan.gw:186
+//line grayspan/grayspan.gw:185
 type arc struct {
 	tip        *vertex // 호가 가리키는 꼭짓점. 머리 노드면 |nil|
 	next, prev *arc    // 이중 연결 리스트의 고리
@@ -28,10 +28,10 @@ type arc struct {
 	len        int     // 변의 번호
 }
 
-//line grayspan/grayspan.gw:105
+//line grayspan/grayspan.gw:104
 var out = bufio.NewWriter(os.Stdout) // 표준 출력의 버퍼
 
-//line grayspan/grayspan.gw:281
+//line grayspan/grayspan.gw:280
 func printArcs(v *vertex) {
 	fmt.Printf("Arcs leading from %s:\n", v.name)
 	for a := v.arcs.next; a.tip != nil; a = a.next {
@@ -39,28 +39,28 @@ func printArcs(v *vertex) {
 	}
 }
 
-//line grayspan/grayspan.gw:464
+//line grayspan/grayspan.gw:463
 func unlink(e *arc) {
 	e.prev.next = e.next
 	e.next.prev = e.prev
 }
 
-//line grayspan/grayspan.gw:526
+//line grayspan/grayspan.gw:525
 func relink(e *arc) {
 	e.next.prev = e
 	e.prev.next = e
 }
 
-//line grayspan/grayspan.gw:59
+//line grayspan/grayspan.gw:58
 func main() {
 
-//line grayspan/grayspan.gw:84
+//line grayspan/grayspan.gw:83
 	var (
 		mems  float64 // 메모리 참조의 수
 		count float64 // 찾은 나무의 수
 	)
 
-//line grayspan/grayspan.gw:115
+//line grayspan/grayspan.gw:114
 	var (
 		n            int      // 꼭짓점의 수
 		k            int      // 지금 관심 있는 정수
@@ -71,7 +71,7 @@ func main() {
 		extraverbose bool     // 아주 자세히 찍는가?
 	)
 
-//line grayspan/grayspan.gw:322
+//line grayspan/grayspan.gw:321
 	var (
 		l       int    // 지금의 수준
 		changeE *arc   // 다음에 바뀔지 모를 변
@@ -79,9 +79,9 @@ func main() {
 		del     []*arc // 수준 $l$에서 가장 최근에 지운 변
 	)
 
-//line grayspan/grayspan.gw:61
+//line grayspan/grayspan.gw:60
 
-//line grayspan/grayspan.gw:129
+//line grayspan/grayspan.gw:128
 	if len(os.Args) < 2 {
 		fmt.Fprintf(os.Stderr, "Usage: %s foo.gb [[gory] details]\n", os.Args[0])
 		os.Exit(1)
@@ -98,13 +98,13 @@ func main() {
 	}
 	n = int(g.N)
 
-//line grayspan/grayspan.gw:763
+//line grayspan/grayspan.gw:762
 	if n == 0 {
 		fmt.Fprintf(os.Stderr, "Graph %s has no vertices!\n", g.ID)
 		os.Exit(-6)
 	}
 
-//line grayspan/grayspan.gw:204
+//line grayspan/grayspan.gw:203
 	vert = make([]vertex, n)
 	ours := make(map[*gbgraph.Arc]*arc)
 	for i := range vert {
@@ -119,7 +119,7 @@ func main() {
 	for i := range vert {
 		v = &vert[i]
 
-//line grayspan/grayspan.gw:224
+//line grayspan/grayspan.gw:223
 		f = new(arc) // 새 머리 노드
 		v.arcs = f
 		for a := g.Vertices[i].Arcs; a != nil; a = a.Next {
@@ -127,7 +127,7 @@ func main() {
 			e.prev, f.next = f, e
 			u = e.tip
 
-//line grayspan/grayspan.gw:248
+//line grayspan/grayspan.gw:247
 			if u == v {
 				out.Flush()
 				fmt.Fprintf(os.Stderr, "Oops, there's a loop from %s to itself!\n", v.name)
@@ -141,9 +141,9 @@ func main() {
 				os.Exit(-4)
 			}
 
-//line grayspan/grayspan.gw:231
+//line grayspan/grayspan.gw:230
 
-//line grayspan/grayspan.gw:266
+//line grayspan/grayspan.gw:265
 			if g.Index(a.Tip) > int64(i) {
 				k++
 				e.len, e.mate.len = k, k
@@ -152,7 +152,7 @@ func main() {
 				}
 			}
 
-//line grayspan/grayspan.gw:232
+//line grayspan/grayspan.gw:231
 			v.deg++
 			f = e
 		}
@@ -164,12 +164,12 @@ func main() {
 			os.Exit(-5)
 		}
 
-//line grayspan/grayspan.gw:218
+//line grayspan/grayspan.gw:217
 	}
 
-//line grayspan/grayspan.gw:62
+//line grayspan/grayspan.gw:61
 
-//line grayspan/grayspan.gw:685
+//line grayspan/grayspan.gw:684
 	aa, del = make([]*arc, n), make([]*arc, n)
 	k = n - 1
 	mems++
@@ -178,7 +178,7 @@ func main() {
 	w.bfs = w // 파수꾼은 |vert[0]|이다
 	for {
 
-//line grayspan/grayspan.gw:709
+//line grayspan/grayspan.gw:708
 		mems += 2 // |v.arcs.next|
 		for e = v.arcs.next; e.tip != nil; e = e.next {
 			mems += 2 // 조건의 |e.tip|과 |u.bfs|
@@ -195,7 +195,7 @@ func main() {
 		}
 		mems++ // 마지막 조건의 |e.tip|
 
-//line grayspan/grayspan.gw:693
+//line grayspan/grayspan.gw:692
 		if w == &vert[0] {
 			break
 		}
@@ -207,7 +207,7 @@ func main() {
 	os.Exit(0)
 connected:
 
-//line grayspan/grayspan.gw:730
+//line grayspan/grayspan.gw:729
 	for i := range vert {
 		mems++
 		vert[i].bfs = nil
@@ -215,21 +215,21 @@ connected:
 	if extraverbose {
 		fmt.Fprintf(out, "Depth-first search yields the following spanning tree:\n")
 
-//line grayspan/grayspan.gw:746
+//line grayspan/grayspan.gw:745
 		for k = 1; k < n; k++ {
 			fmt.Fprintf(out, " a%d=%d (%s -- %s)\n",
 				k, aa[k].len, aa[k].tip.name, aa[k].mate.tip.name)
 		}
 
-//line grayspan/grayspan.gw:737
+//line grayspan/grayspan.gw:736
 	}
 	if verbose {
 		fmt.Fprintf(out, "(%.15g mems for initialization)\n", mems)
 	}
 
-//line grayspan/grayspan.gw:63
+//line grayspan/grayspan.gw:62
 
-//line grayspan/grayspan.gw:343
+//line grayspan/grayspan.gw:342
 	changeE = nil
 	v = &vert[0] // 이 줄은 $n=2$일 때만 쓸모가 있다
 	l = 1
@@ -241,7 +241,7 @@ descend:
 	del[l] = nil
 enter:
 
-//line grayspan/grayspan.gw:371
+//line grayspan/grayspan.gw:370
 	mems += 3
 	e = aa[l+1]
 	u, v = e.tip, e.mate.tip
@@ -251,11 +251,11 @@ enter:
 		u = e.tip
 	}
 
-//line grayspan/grayspan.gw:427
+//line grayspan/grayspan.gw:426
 	mems += 2
 	k = u.deg + v.deg
 
-//line grayspan/grayspan.gw:443
+//line grayspan/grayspan.gw:442
 	mems++
 	for f, ff = u.arcs.next, nil; f.tip != nil; f = f.next {
 		mems += 2 // 조건의 |f.tip|, 다음 |f.next|
@@ -272,7 +272,7 @@ enter:
 	}
 	mems++ // 마지막 조건의 |f.tip|
 
-//line grayspan/grayspan.gw:430
+//line grayspan/grayspan.gw:429
 	mems += 2
 	e.link, v.deg = ff, k
 	if extraverbose {
@@ -280,7 +280,7 @@ enter:
 			l, e.len, v.name, v.deg)
 	}
 
-//line grayspan/grayspan.gw:474
+//line grayspan/grayspan.gw:473
 	mems++
 	ff = v.arcs // 이제 |f==u.arcs|다
 	mems += 4
@@ -290,22 +290,22 @@ enter:
 	f.next.prev = ff
 	ff.next = f.next
 
-//line grayspan/grayspan.gw:380
+//line grayspan/grayspan.gw:379
 	mems++
 	aa[l] = e
 
-//line grayspan/grayspan.gw:354
+//line grayspan/grayspan.gw:353
 	l++
 	goto descend
 bottom:
 
-//line grayspan/grayspan.gw:387
+//line grayspan/grayspan.gw:386
 	mems++
 	for e = v.arcs.next; e.tip != nil; e = e.next {
 		mems += 3 // 조건의 |e.tip|, |aa[l]|에 넣기, 다음 |e.next|
 		aa[l] = e
 
-//line grayspan/grayspan.gw:400
+//line grayspan/grayspan.gw:399
 		count++
 		if verbose {
 			if changeE == nil || extraverbose {
@@ -323,17 +323,17 @@ bottom:
 			}
 		}
 
-//line grayspan/grayspan.gw:392
+//line grayspan/grayspan.gw:391
 		changeE = e
 	}
 	mems++ // 마지막 조건의 |e.tip|
 
-//line grayspan/grayspan.gw:358
+//line grayspan/grayspan.gw:357
 	for l--; l > 0; l-- {
 		e = aa[l]
 		u, v = e.tip, e.mate.tip
 
-//line grayspan/grayspan.gw:488
+//line grayspan/grayspan.gw:487
 		mems += 2
 		f, ff = u.arcs, v.arcs
 		mems += 3
@@ -349,7 +349,7 @@ bottom:
 		}
 		mems++ // 마지막 조건의 |f.tip|
 
-//line grayspan/grayspan.gw:513
+//line grayspan/grayspan.gw:512
 		mems += 2
 		for f, k = e.link, v.deg; f != nil; f = f.link {
 			mems += 9 // 되살리기 둘에 넷씩, 그리고 다음 |f.link|
@@ -360,15 +360,15 @@ bottom:
 		mems += 2
 		v.deg = k - u.deg
 
-//line grayspan/grayspan.gw:503
+//line grayspan/grayspan.gw:502
 		if extraverbose {
 			fmt.Fprintf(out, "level %d: Unshrinking %d; now %s has degree %d\n",
 				l, e.len, v.name, v.deg)
 		}
 
-//line grayspan/grayspan.gw:362
+//line grayspan/grayspan.gw:361
 
-//line grayspan/grayspan.gw:544
+//line grayspan/grayspan.gw:543
 		mems++
 		if u.deg == 1 {
 			if extraverbose {
@@ -380,7 +380,7 @@ bottom:
 		mems++
 		if e.link.link != nil {
 
-//line grayspan/grayspan.gw:568
+//line grayspan/grayspan.gw:567
 			if extraverbose {
 				if k = e.link.len; k == e.len {
 					k = e.link.link.len
@@ -388,16 +388,16 @@ bottom:
 				fmt.Fprintf(out, "level %d: %d is parallel to %d\n", l, e.len, k)
 			}
 
-//line grayspan/grayspan.gw:555
+//line grayspan/grayspan.gw:554
 			goto nonbridge
 		}
 
-//line grayspan/grayspan.gw:584
+//line grayspan/grayspan.gw:583
 		mems++
 		u.bfs, w = v, u
 		for u != v {
 
-//line grayspan/grayspan.gw:602
+//line grayspan/grayspan.gw:601
 			mems += 2 // |u.arcs.next|
 			for f = u.arcs.next; f.tip != nil; f = f.next {
 				mems += 2 // 조건의 |f.tip|과 |f.tip.bfs|
@@ -405,7 +405,7 @@ bottom:
 					if f.tip == v {
 						if f != e.mate {
 
-//line grayspan/grayspan.gw:624
+//line grayspan/grayspan.gw:623
 							mems++
 							for u = e.tip; u != v; u = w {
 								mems += 2 // |u.bfs|를 읽고 지운다
@@ -413,7 +413,7 @@ bottom:
 								u.bfs = nil
 							}
 
-//line grayspan/grayspan.gw:609
+//line grayspan/grayspan.gw:608
 							goto nonbridge
 						}
 					} else {
@@ -426,7 +426,7 @@ bottom:
 			}
 			mems++ // 마지막 조건의 |f.tip|
 
-//line grayspan/grayspan.gw:588
+//line grayspan/grayspan.gw:587
 			mems++ // 다음 |u.bfs|
 			u = u.bfs
 		}
@@ -434,7 +434,7 @@ bottom:
 			fmt.Fprintf(out, "level %d: %d is a bridge\n", l, e.len)
 		}
 
-//line grayspan/grayspan.gw:624
+//line grayspan/grayspan.gw:623
 		mems++
 		for u = e.tip; u != v; u = w {
 			mems += 2 // |u.bfs|를 읽고 지운다
@@ -442,14 +442,14 @@ bottom:
 			u.bfs = nil
 		}
 
-//line grayspan/grayspan.gw:595
+//line grayspan/grayspan.gw:594
 		goto bridge
 
-//line grayspan/grayspan.gw:558
+//line grayspan/grayspan.gw:557
 	nonbridge:
 		changeE = e
 
-//line grayspan/grayspan.gw:636
+//line grayspan/grayspan.gw:635
 		if extraverbose {
 			fmt.Fprintf(out, "level %d: deleting %d\n", l, e.len)
 		}
@@ -462,10 +462,10 @@ bottom:
 		v.deg--
 		goto enter
 
-//line grayspan/grayspan.gw:363
+//line grayspan/grayspan.gw:362
 	bridge:
 
-//line grayspan/grayspan.gw:653
+//line grayspan/grayspan.gw:652
 		mems++
 		for e = del[l]; e != nil; e = e.link {
 			mems += 13 // 차수 둘, 되살리기 둘에 넷씩, 다음 |e.link|
@@ -478,10 +478,10 @@ bottom:
 			}
 		}
 
-//line grayspan/grayspan.gw:365
+//line grayspan/grayspan.gw:364
 	}
 
-//line grayspan/grayspan.gw:64
+//line grayspan/grayspan.gw:63
 	fmt.Fprintf(out, "Altogether %.15g spanning trees, using %.15g mems.\n",
 		count, mems)
 	out.Flush()

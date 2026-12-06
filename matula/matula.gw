@@ -1,3 +1,4 @@
+@i ../types.gw
 \input kotexgweb
 \input luamplib.sty
 
@@ -107,9 +108,6 @@ enddef;
 \endmplibcode
 
 \def\title{마툴라의 부분나무}
-
-\def\figcap#1{\smallskip{\narrower\noindent #1\par}\medskip}
-\def\dts{\mathinner{\ldotp\ldotp}}
 
 @* 들어가며.
 그래프 하나가 다른 그래프 안에 들어 있는지 묻는 일---부분그래프 동형 문제---은

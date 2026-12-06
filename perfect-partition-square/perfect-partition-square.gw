@@ -1,6 +1,5 @@
 \input kotexgweb
 @i ../types.gw
-\datethis
 
 \def\title{완전 분할 방진}
 

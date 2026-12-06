@@ -1,4 +1,4 @@
-//line back-pi-day/back-pi-day.gw:92
+//line back-pi-day/back-pi-day.gw:91
 package main
 
 import (
@@ -18,10 +18,10 @@ const (
 	maxd   = 9      // 가장 큰 나가는 차수. 16보다 작아야 한다
 	bitmax = 1 << (maxd + 1)
 
-//line back-pi-day/back-pi-day.gw:110
+//line back-pi-day/back-pi-day.gw:109
 )
 
-//line back-pi-day/back-pi-day.gw:71
+//line back-pi-day/back-pi-day.gw:70
 var johan = [10][10]int{
 	{S + 3, W + 1, E + 4, W + 0, S + 1, W + 0, S + 5, S + 0, S + 9, S + 0},
 	{E + 0, S + 0, W + 2, S + 6, S + 0, E + 0, S + 0, W + 0, E + 0, S + 5},
@@ -34,16 +34,16 @@ var johan = [10][10]int{
 	{N + 4, E + 0, E + 0, E + 0, S + 0, W + 0, W + 3, W + 3, W + 0, N + 0},
 	{E + 0, E + 8, N + 0, W + 3, N + 0, N + 2, W + 0, W + 7, N + 9, N + 5}}
 
-//line back-pi-day/back-pi-day.gw:131
+//line back-pi-day/back-pi-day.gw:130
 var (
 	mems        int64       // 메모리 접근 수
 	nu, gnu, un [bitmax]int // $\nu k$, $2^{\nu k}$, $\rho k$
 	errw        = bufio.NewWriter(os.Stderr)
 
-//line back-pi-day/back-pi-day.gw:135
+//line back-pi-day/back-pi-day.gw:134
 )
 
-//line back-pi-day/back-pi-day.gw:286
+//line back-pi-day/back-pi-day.gw:285
 const active = verts // 활성 목록의 머리
 
 var (
@@ -55,18 +55,18 @@ var (
 	arcptr                                 int // |tip|과 |next|에서 쓰고 있는 칸 수
 )
 
-//line back-pi-day/back-pi-day.gw:422
+//line back-pi-day/back-pi-day.gw:421
 var w, wb, wbp, goal, move, s [maxd + 1]int
 
-//line back-pi-day/back-pi-day.gw:522
+//line back-pi-day/back-pi-day.gw:521
 var tests, roundno int
 
-//line back-pi-day/back-pi-day.gw:222
+//line back-pi-day/back-pi-day.gw:221
 func inx(i, j int) int {
 	return 10*i + j
 }
 
-//line back-pi-day/back-pi-day.gw:321
+//line back-pi-day/back-pi-day.gw:320
 func printvert(v int, stream io.Writer) {
 	fmt.Fprintf(stream, "%s(", name[v])
 	for b, d := bits[v], 0; 1<<d <= b; d++ {
@@ -77,39 +77,39 @@ func printvert(v int, stream io.Writer) {
 	fmt.Fprintf(stream, ")")
 }
 
-//line back-pi-day/back-pi-day.gw:115
+//line back-pi-day/back-pi-day.gw:114
 func main() {
 	var a, d, g, i, j, k, l, q, t, u, v, x int
 	var p uint64
 
-//line back-pi-day/back-pi-day.gw:140
+//line back-pi-day/back-pi-day.gw:139
 	mems++
 	gnu[0] = 1
-//line back-pi-day/back-pi-day.gw:141
+//line back-pi-day/back-pi-day.gw:140
 	for k = 0; k < bitmax; k += 2 {
 		mems += 6
 		nu[k] = nu[k>>1]
 		nu[k+1] = nu[k] + 1
-//line back-pi-day/back-pi-day.gw:144
+//line back-pi-day/back-pi-day.gw:143
 		gnu[k] = gnu[k>>1]
 		gnu[k+1] = gnu[k] << 1
-//line back-pi-day/back-pi-day.gw:145
+//line back-pi-day/back-pi-day.gw:144
 	}
 	for k = 1; k <= maxd; k++ {
 		mems++
 		un[1<<k] = k
-//line back-pi-day/back-pi-day.gw:148
+//line back-pi-day/back-pi-day.gw:147
 	}
 
-//line back-pi-day/back-pi-day.gw:119
+//line back-pi-day/back-pi-day.gw:118
 
-//line back-pi-day/back-pi-day.gw:157
+//line back-pi-day/back-pi-day.gw:156
 	for i = 0; i < 10; i++ {
 		for j = 0; j < 10; j++ {
 			v = inx(i, j)
 			name[v] = fmt.Sprintf("%02d", v)
 
-//line back-pi-day/back-pi-day.gw:174
+//line back-pi-day/back-pi-day.gw:173
 			known[v] = -1
 			if johan[i][j]&0xf != 0 {
 				known[v] = johan[i][j] & 0xf
@@ -120,87 +120,87 @@ func main() {
 				for k = 0; k < i; k++ {
 					u = inx(k, j)
 
-//line back-pi-day/back-pi-day.gw:206
+//line back-pi-day/back-pi-day.gw:205
 					mems += 8
 					arcptr++
 					next[arcptr] = arcs[v]
 					tip[arcptr] = u
 					arcs[v] = arcptr
-//line back-pi-day/back-pi-day.gw:208
+//line back-pi-day/back-pi-day.gw:207
 					arcptr++
 					next[arcptr] = scra[u]
 					tip[arcptr] = v
 					scra[u] = arcptr
-//line back-pi-day/back-pi-day.gw:209
+//line back-pi-day/back-pi-day.gw:208
 					d++
 
-//line back-pi-day/back-pi-day.gw:184
+//line back-pi-day/back-pi-day.gw:183
 				}
 			case S >> 4:
 				for k = 9; k > i; k-- {
 					u = inx(k, j)
 
-//line back-pi-day/back-pi-day.gw:206
+//line back-pi-day/back-pi-day.gw:205
 					mems += 8
 					arcptr++
 					next[arcptr] = arcs[v]
 					tip[arcptr] = u
 					arcs[v] = arcptr
-//line back-pi-day/back-pi-day.gw:208
+//line back-pi-day/back-pi-day.gw:207
 					arcptr++
 					next[arcptr] = scra[u]
 					tip[arcptr] = v
 					scra[u] = arcptr
-//line back-pi-day/back-pi-day.gw:209
+//line back-pi-day/back-pi-day.gw:208
 					d++
 
-//line back-pi-day/back-pi-day.gw:189
+//line back-pi-day/back-pi-day.gw:188
 				}
 			case E >> 4:
 				for k = 9; k > j; k-- {
 					u = inx(i, k)
 
-//line back-pi-day/back-pi-day.gw:206
+//line back-pi-day/back-pi-day.gw:205
 					mems += 8
 					arcptr++
 					next[arcptr] = arcs[v]
 					tip[arcptr] = u
 					arcs[v] = arcptr
-//line back-pi-day/back-pi-day.gw:208
+//line back-pi-day/back-pi-day.gw:207
 					arcptr++
 					next[arcptr] = scra[u]
 					tip[arcptr] = v
 					scra[u] = arcptr
-//line back-pi-day/back-pi-day.gw:209
+//line back-pi-day/back-pi-day.gw:208
 					d++
 
-//line back-pi-day/back-pi-day.gw:194
+//line back-pi-day/back-pi-day.gw:193
 				}
 			case W >> 4:
 				for k = 0; k < j; k++ {
 					u = inx(i, k)
 
-//line back-pi-day/back-pi-day.gw:206
+//line back-pi-day/back-pi-day.gw:205
 					mems += 8
 					arcptr++
 					next[arcptr] = arcs[v]
 					tip[arcptr] = u
 					arcs[v] = arcptr
-//line back-pi-day/back-pi-day.gw:208
+//line back-pi-day/back-pi-day.gw:207
 					arcptr++
 					next[arcptr] = scra[u]
 					tip[arcptr] = v
 					scra[u] = arcptr
-//line back-pi-day/back-pi-day.gw:209
+//line back-pi-day/back-pi-day.gw:208
 					d++
 
-//line back-pi-day/back-pi-day.gw:199
+//line back-pi-day/back-pi-day.gw:198
 				}
 			}
 
-//line back-pi-day/back-pi-day.gw:162
+//line back-pi-day/back-pi-day.gw:161
 
-//line back-pi-day/back-pi-day.gw:212
+//line back-pi-day/back-pi-day.gw:211
 			if d > maxd {
 				errw.Flush()
 				fmt.Fprintf(os.Stderr, "%s의 나가는 차수는 %d 이하여야 한다. %d는 안 된다!\n",
@@ -208,28 +208,28 @@ func main() {
 				os.Exit(-1)
 			}
 
-//line back-pi-day/back-pi-day.gw:163
+//line back-pi-day/back-pi-day.gw:162
 			mems++
 			deg[v] = d
-//line back-pi-day/back-pi-day.gw:164
+//line back-pi-day/back-pi-day.gw:163
 			if d <= 1 {
 				known[v] = d // 이 이름표는 주어진 것으로 여겨도 된다
 			}
 		}
 	}
 
-//line back-pi-day/back-pi-day.gw:120
+//line back-pi-day/back-pi-day.gw:119
 
-//line back-pi-day/back-pi-day.gw:234
+//line back-pi-day/back-pi-day.gw:233
 	for i = 0; i < 10; i++ {
 		for j = 0; j < 10; j++ {
 			mems++
 			v = inx(i, j)
-//line back-pi-day/back-pi-day.gw:237
+//line back-pi-day/back-pi-day.gw:236
 			if known[v] >= 0 {
 				mems++
 				bits[v] = 1 << known[v]
-//line back-pi-day/back-pi-day.gw:239
+//line back-pi-day/back-pi-day.gw:238
 			} else {
 				mems += 2
 				if deg[v] != 0 {
@@ -241,13 +241,13 @@ func main() {
 		}
 	}
 
-//line back-pi-day/back-pi-day.gw:121
+//line back-pi-day/back-pi-day.gw:120
 
-//line back-pi-day/back-pi-day.gw:298
+//line back-pi-day/back-pi-day.gw:297
 	for v = 0; v < verts; v++ {
 		mems += 2
 		rlink[v] = v + 1
-//line back-pi-day/back-pi-day.gw:300
+//line back-pi-day/back-pi-day.gw:299
 		llink[v] = active
 		if v != 0 {
 			llink[v] = v - 1
@@ -256,28 +256,28 @@ func main() {
 		for p, a = 1, arcs[v]; a != 0; a = next[a] {
 			mems += 3
 			p *= uint64(nu[bits[tip[a]]])
-//line back-pi-day/back-pi-day.gw:307
+//line back-pi-day/back-pi-day.gw:306
 			mems++
 		}
 		mems += 2
 		isactive[v] = 1
 		size[v] = p
-//line back-pi-day/back-pi-day.gw:310
+//line back-pi-day/back-pi-day.gw:309
 	}
 	mems += 2
 	llink[active] = active - 1
 	rlink[active] = 0
 
-//line back-pi-day/back-pi-day.gw:122
+//line back-pi-day/back-pi-day.gw:121
 
-//line back-pi-day/back-pi-day.gw:482
+//line back-pi-day/back-pi-day.gw:481
 	for {
 		mems++
 		if rlink[active] == active {
 			break
 		}
 
-//line back-pi-day/back-pi-day.gw:507
+//line back-pi-day/back-pi-day.gw:506
 		mems++
 		for u, q = rlink[active], roundno+2; u != active; u = rlink[u] {
 			mems++
@@ -286,29 +286,29 @@ func main() {
 				q = isactive[u]
 				p = size[u]
 				v = u
-//line back-pi-day/back-pi-day.gw:512
+//line back-pi-day/back-pi-day.gw:511
 			} else if isactive[u] == q {
 				mems++
 				if size[u] < p {
 					p = size[u]
 					v = u
-//line back-pi-day/back-pi-day.gw:516
+//line back-pi-day/back-pi-day.gw:515
 				}
 			}
 			mems++
 		}
 
-//line back-pi-day/back-pi-day.gw:488
+//line back-pi-day/back-pi-day.gw:487
 		mems++
 		isactive[v] = 0
 		roundno = q
-//line back-pi-day/back-pi-day.gw:489
+//line back-pi-day/back-pi-day.gw:488
 		mems += 4
 		u = llink[v]
 		t = rlink[v]
 		rlink[u] = t
 		llink[t] = u
-//line back-pi-day/back-pi-day.gw:490
+//line back-pi-day/back-pi-day.gw:489
 		tests++
 		if debug {
 			fmt.Fprintf(errw, "%d: ", tests)
@@ -320,19 +320,19 @@ func main() {
 			fmt.Fprintf(errw, "\n")
 		}
 
-//line back-pi-day/back-pi-day.gw:350
+//line back-pi-day/back-pi-day.gw:349
 		mems += 4
 		w[0] = v
 		wb[0] = bits[v]
 		wbp[0] = 0
-//line back-pi-day/back-pi-day.gw:351
+//line back-pi-day/back-pi-day.gw:350
 		mems++
 		for a, d = arcs[v], 0; a != 0; a, d = next[a], d+1 {
 			mems += 5
 			w[d+1] = tip[a]
 			wb[d+1] = bits[tip[a]]
 			wbp[d+1] = 0
-//line back-pi-day/back-pi-day.gw:354
+//line back-pi-day/back-pi-day.gw:353
 			mems++
 		}
 		mems++
@@ -340,51 +340,51 @@ func main() {
 			mems++
 			goal[k] = g
 			g = (g | g>>1) & (1<<k - 1)
-//line back-pi-day/back-pi-day.gw:359
+//line back-pi-day/back-pi-day.gw:358
 		}
 		l = 1
 
-//line back-pi-day/back-pi-day.gw:367
+//line back-pi-day/back-pi-day.gw:366
 	b2:
 		if l > d {
 
-//line back-pi-day/back-pi-day.gw:401
+//line back-pi-day/back-pi-day.gw:400
 			if debug {
 
-//line back-pi-day/back-pi-day.gw:415
+//line back-pi-day/back-pi-day.gw:414
 				fmt.Fprintf(errw, " %s->", name[w[0]])
 				for k = 1; k <= d; k++ {
 					fmt.Fprintf(errw, "%d", un[move[k]])
 				}
 				fmt.Fprintf(errw, "\n")
 
-//line back-pi-day/back-pi-day.gw:403
+//line back-pi-day/back-pi-day.gw:402
 			}
 			for k = 1; k < l; k++ {
 				mems += 2
 				wbp[k] |= move[k]
-//line back-pi-day/back-pi-day.gw:406
+//line back-pi-day/back-pi-day.gw:405
 			}
 			mems += 3
 			wbp[0] |= gnu[s[l-1]]
-//line back-pi-day/back-pi-day.gw:408
+//line back-pi-day/back-pi-day.gw:407
 			goto b5
 
-//line back-pi-day/back-pi-day.gw:370
+//line back-pi-day/back-pi-day.gw:369
 		}
 		mems++
 		x = wb[l] & -wb[l] // 가장 낮은 비트
-//line back-pi-day/back-pi-day.gw:372
+//line back-pi-day/back-pi-day.gw:371
 	b3:
 		mems += 2
 		s[l] = s[l-1] | x
-//line back-pi-day/back-pi-day.gw:374
+//line back-pi-day/back-pi-day.gw:373
 		mems += 2
 		if gnu[s[l]]&goal[l] != 0 {
 			mems++
 			move[l] = x
 			l++
-//line back-pi-day/back-pi-day.gw:377
+//line back-pi-day/back-pi-day.gw:376
 			goto b2
 		}
 	b4:
@@ -402,16 +402,16 @@ func main() {
 		if l != 0 {
 			mems++
 			x = move[l]
-//line back-pi-day/back-pi-day.gw:393
+//line back-pi-day/back-pi-day.gw:392
 			goto b4
 		}
 
-//line back-pi-day/back-pi-day.gw:427
+//line back-pi-day/back-pi-day.gw:426
 		for k = 0; k <= d; k++ {
 			mems += 2
 			if wbp[k] != wb[k] {
 
-//line back-pi-day/back-pi-day.gw:444
+//line back-pi-day/back-pi-day.gw:443
 				if wbp[k] == 0 {
 					errw.Flush()
 					fmt.Fprintf(os.Stderr, "%s의 안정성을 시험하다가 모순에 이르렀다!\n",
@@ -419,20 +419,20 @@ func main() {
 					os.Exit(-666)
 				}
 
-//line back-pi-day/back-pi-day.gw:431
+//line back-pi-day/back-pi-day.gw:430
 				mems++
 				u = w[k]
-//line back-pi-day/back-pi-day.gw:432
+//line back-pi-day/back-pi-day.gw:431
 				mems += 2
 				bits[u] = wbp[k]
-//line back-pi-day/back-pi-day.gw:433
+//line back-pi-day/back-pi-day.gw:432
 				if debug {
 					fmt.Fprintf(errw, "  이제 ")
 					printvert(u, errw)
 					fmt.Fprintf(errw, "\n")
 				}
 
-//line back-pi-day/back-pi-day.gw:466
+//line back-pi-day/back-pi-day.gw:465
 				mems++
 				if isactive[u] == 0 {
 					mems += 5
@@ -440,26 +440,26 @@ func main() {
 					rlink[t] = u
 					llink[active] = u
 					llink[u] = t
-//line back-pi-day/back-pi-day.gw:470
+//line back-pi-day/back-pi-day.gw:469
 					rlink[u] = active
 					mems++
 					isactive[u] = roundno + 1
-//line back-pi-day/back-pi-day.gw:472
+//line back-pi-day/back-pi-day.gw:471
 				}
 
-//line back-pi-day/back-pi-day.gw:439
+//line back-pi-day/back-pi-day.gw:438
 
-//line back-pi-day/back-pi-day.gw:455
+//line back-pi-day/back-pi-day.gw:454
 				mems++
 				for a = scra[u]; a != 0; a = next[a] {
 					mems++
 					u = tip[a]
-//line back-pi-day/back-pi-day.gw:458
+//line back-pi-day/back-pi-day.gw:457
 					mems += 3
 					size[u] = size[u] / uint64(nu[wb[k]]) * uint64(nu[wbp[k]])
-//line back-pi-day/back-pi-day.gw:459
+//line back-pi-day/back-pi-day.gw:458
 
-//line back-pi-day/back-pi-day.gw:466
+//line back-pi-day/back-pi-day.gw:465
 					mems++
 					if isactive[u] == 0 {
 						mems += 5
@@ -467,27 +467,27 @@ func main() {
 						rlink[t] = u
 						llink[active] = u
 						llink[u] = t
-//line back-pi-day/back-pi-day.gw:470
+//line back-pi-day/back-pi-day.gw:469
 						rlink[u] = active
 						mems++
 						isactive[u] = roundno + 1
-//line back-pi-day/back-pi-day.gw:472
+//line back-pi-day/back-pi-day.gw:471
 					}
 
-//line back-pi-day/back-pi-day.gw:460
+//line back-pi-day/back-pi-day.gw:459
 					mems++
 				}
 
-//line back-pi-day/back-pi-day.gw:440
+//line back-pi-day/back-pi-day.gw:439
 			}
 		}
 
-//line back-pi-day/back-pi-day.gw:501
+//line back-pi-day/back-pi-day.gw:500
 	}
 
-//line back-pi-day/back-pi-day.gw:123
+//line back-pi-day/back-pi-day.gw:122
 
-//line back-pi-day/back-pi-day.gw:528
+//line back-pi-day/back-pi-day.gw:527
 	fmt.Fprintf(errw, "%d번 시험하고 %d라운드 만에 안정에 이르렀다. mem %d개.\n",
 		tests, roundno, mems)
 	errw.Flush()
@@ -499,5 +499,5 @@ func main() {
 	}
 	fmt.Printf("\n")
 
-//line back-pi-day/back-pi-day.gw:124
+//line back-pi-day/back-pi-day.gw:123
 }

@@ -1,11 +1,8 @@
+@i ../types.gw
 \input kotexgweb
 \input luamplib.sty
 
 \def\title{코다--러스키}
-\datethis
-
-% 그림 설명. \centerline과 달리 길면 여러 줄로 접힌다.
-\def\figcap#1{\smallskip{\narrower\noindent #1\par}\medskip}
 
 @* 들어가며.
 이 프로그램은 Yasunori Koda와 Frank Ruskey가 1993년에 내놓은 알고리즘

@@ -1,4 +1,4 @@
-//line back-warnsdorf/back-warnsdorf.gw:50
+//line back-warnsdorf/back-warnsdorf.gw:49
 package main
 
 import (
@@ -10,20 +10,20 @@ import (
 	"github.com/sjnam/go-sgb/gbsave"
 )
 
-//line back-warnsdorf/back-warnsdorf.gw:112
+//line back-warnsdorf/back-warnsdorf.gw:111
 var (
 	g     *gbgraph.Graph // 훑을 그래프
 	n     int            // 그 꼭짓점의 수
 	start int            // 길이 떠나는 꼭짓점
 )
 
-//line back-warnsdorf/back-warnsdorf.gw:129
+//line back-warnsdorf/back-warnsdorf.gw:128
 var (
 	deg     []int  // 덮이지 않은 이웃의 수, 그리고 덤
 	covered []bool // 이미 덮였나?
 )
 
-//line back-warnsdorf/back-warnsdorf.gw:148
+//line back-warnsdorf/back-warnsdorf.gw:147
 var (
 	vstack []int // 후보 꼭짓점들
 	sptr   int   // 스택의 꼭대기
@@ -32,7 +32,7 @@ var (
 	bestl  int   // 지금까지 찾은 가장 긴 길의 길이
 )
 
-//line back-warnsdorf/back-warnsdorf.gw:162
+//line back-warnsdorf/back-warnsdorf.gw:161
 var (
 	nodes, count, hcount   uint64    // 노드, 해, 해밀턴 길의 수
 	lnodes, lcount, vcount []uint64  // 수준마다, 끝 꼭짓점마다
@@ -40,10 +40,10 @@ var (
 	totalpr                float64   // 모든 해의 확률을 더한 것
 )
 
-//line back-warnsdorf/back-warnsdorf.gw:308
+//line back-warnsdorf/back-warnsdorf.gw:307
 var out = bufio.NewWriter(os.Stdout) // 길을 찍을 버퍼
 
-//line back-warnsdorf/back-warnsdorf.gw:100
+//line back-warnsdorf/back-warnsdorf.gw:99
 func findvert(str string) int {
 	for v := 0; v < n; v++ {
 		if g.Vertices[v].Name == str {
@@ -55,10 +55,10 @@ func findvert(str string) int {
 	return -1 // 여기에는 닿지 않지만 컴파일러가 바란다
 }
 
-//line back-warnsdorf/back-warnsdorf.gw:139
+//line back-warnsdorf/back-warnsdorf.gw:138
 func idx(v *gbgraph.Vertex) int { return int(g.Index(v)) }
 
-//line back-warnsdorf/back-warnsdorf.gw:367
+//line back-warnsdorf/back-warnsdorf.gw:366
 func printVert(v int) {
 	var l, r string
 	if covered[v] {
@@ -67,14 +67,14 @@ func printVert(v int) {
 	fmt.Fprintf(os.Stderr, " %s %s%d%s\n", g.Vertices[v].Name, l, deg[v], r)
 }
 
-//line back-warnsdorf/back-warnsdorf.gw:378
+//line back-warnsdorf/back-warnsdorf.gw:377
 func printState() {
 	for k := 0; k < n; k++ {
 		printVert(k)
 	}
 }
 
-//line back-warnsdorf/back-warnsdorf.gw:388
+//line back-warnsdorf/back-warnsdorf.gw:387
 func printArcs(v int) {
 	fmt.Fprintf(os.Stderr, "%s ->", g.Vertices[v].Name)
 	for a := g.Vertices[v].Arcs; a != nil; a = a.Next {
@@ -88,13 +88,13 @@ func printArcs(v int) {
 	fmt.Fprintf(os.Stderr, "\n")
 }
 
-//line back-warnsdorf/back-warnsdorf.gw:64
+//line back-warnsdorf/back-warnsdorf.gw:63
 func main() {
 	var d, k, l, x, u, v int
 	var a *gbgraph.Arc
 	var p float64
 
-//line back-warnsdorf/back-warnsdorf.gw:80
+//line back-warnsdorf/back-warnsdorf.gw:79
 	if len(os.Args) < 3 {
 		fmt.Fprintf(os.Stderr, "Usage: %s foo.gb start [dest]*\n", os.Args[0])
 		os.Exit(-1)
@@ -106,19 +106,19 @@ func main() {
 	}
 	n = int(g.N)
 
-//line back-warnsdorf/back-warnsdorf.gw:180
+//line back-warnsdorf/back-warnsdorf.gw:179
 	deg, covered = make([]int, n), make([]bool, n)
 	vstack = make([]int, g.M+1)
 	ht, mv = make([]int, n+1), make([]int, n+1)
 	lnodes, lcount, vcount = make([]uint64, n+1), make([]uint64, n+1), make([]uint64, n)
 	pr, lpr, vpr = make([]float64, n+1), make([]float64, n+1), make([]float64, n)
 
-//line back-warnsdorf/back-warnsdorf.gw:91
+//line back-warnsdorf/back-warnsdorf.gw:90
 	start = findvert(os.Args[2])
 
-//line back-warnsdorf/back-warnsdorf.gw:69
+//line back-warnsdorf/back-warnsdorf.gw:68
 
-//line back-warnsdorf/back-warnsdorf.gw:225
+//line back-warnsdorf/back-warnsdorf.gw:224
 	for v = 0; v < n; v++ {
 		for d, a = 0, g.Vertices[v].Arcs; a != nil; a = a.Next {
 			d++
@@ -129,23 +129,23 @@ func main() {
 		deg[findvert(os.Args[k])] += n // 이 꼭짓점을 달갑지 않게 만든다
 	}
 
-//line back-warnsdorf/back-warnsdorf.gw:197
+//line back-warnsdorf/back-warnsdorf.gw:196
 	l, v, ht[0] = 0, start, 0
 	vstack[0], sptr, x = v, 1, 0
 	p = 1.0
 b2:
 	nodes++
 	lnodes[l]++ // 여기서 |v==vstack[x]|다
-//line back-warnsdorf/back-warnsdorf.gw:202
+//line back-warnsdorf/back-warnsdorf.gw:201
 	mv[l] = x
 	l++
 	ht[l] = sptr
 	x = sptr
-//line back-warnsdorf/back-warnsdorf.gw:203
+//line back-warnsdorf/back-warnsdorf.gw:202
 	p /= float64(ht[l] - ht[l-1])
 	pr[l] = p // 나무를 무작위로 걸어 내려온 이가 여기 닿을 확률
 
-//line back-warnsdorf/back-warnsdorf.gw:247
+//line back-warnsdorf/back-warnsdorf.gw:246
 	covered[v] = true
 	for d, a = n+n, g.Vertices[v].Arcs; a != nil; a = a.Next {
 		u = idx(a.Tip)
@@ -154,7 +154,7 @@ b2:
 		}
 		k = deg[u] - 1
 		deg[u] = k
-//line back-warnsdorf/back-warnsdorf.gw:254
+//line back-warnsdorf/back-warnsdorf.gw:253
 		if k > d {
 			continue
 		}
@@ -163,41 +163,41 @@ b2:
 		}
 		vstack[sptr] = u
 		sptr++
-//line back-warnsdorf/back-warnsdorf.gw:261
+//line back-warnsdorf/back-warnsdorf.gw:260
 	}
 
-//line back-warnsdorf/back-warnsdorf.gw:206
+//line back-warnsdorf/back-warnsdorf.gw:205
 	if x == sptr {
 
-//line back-warnsdorf/back-warnsdorf.gw:277
+//line back-warnsdorf/back-warnsdorf.gw:276
 		count++
 		lcount[l]++
 		lpr[l] += p
 		totalpr += p
-//line back-warnsdorf/back-warnsdorf.gw:278
+//line back-warnsdorf/back-warnsdorf.gw:277
 		nodes++
 		lnodes[l]++ // 해 노드도 가지 노드와 함께 센다
-//line back-warnsdorf/back-warnsdorf.gw:279
+//line back-warnsdorf/back-warnsdorf.gw:278
 		if l >= bestl {
 			bestl = l
 
-//line back-warnsdorf/back-warnsdorf.gw:295
+//line back-warnsdorf/back-warnsdorf.gw:294
 			for k = 0; k < l; k++ {
 				fmt.Fprintf(out, "%s ", g.Vertices[vstack[mv[k]]].Name)
 			}
 			fmt.Fprintf(out, "(%d,%.6g) #%d, %.6g\n", l, p, count, totalpr)
 
-//line back-warnsdorf/back-warnsdorf.gw:282
+//line back-warnsdorf/back-warnsdorf.gw:281
 			if l == n {
 				hcount++
 				vcount[v]++
 				vpr[v] += p
-//line back-warnsdorf/back-warnsdorf.gw:284
+//line back-warnsdorf/back-warnsdorf.gw:283
 			}
 		}
 		goto b5
 
-//line back-warnsdorf/back-warnsdorf.gw:208
+//line back-warnsdorf/back-warnsdorf.gw:207
 	}
 b3:
 	v = vstack[x]
@@ -209,7 +209,7 @@ b4:
 b5:
 	if l--; l > 0 {
 
-//line back-warnsdorf/back-warnsdorf.gw:315
+//line back-warnsdorf/back-warnsdorf.gw:314
 		x, p = mv[l], pr[l]
 		v, sptr = vstack[x], ht[l+1]
 		covered[v] = false
@@ -220,18 +220,18 @@ b5:
 		}
 		goto b4
 
-//line back-warnsdorf/back-warnsdorf.gw:219
+//line back-warnsdorf/back-warnsdorf.gw:218
 	}
 
-//line back-warnsdorf/back-warnsdorf.gw:70
+//line back-warnsdorf/back-warnsdorf.gw:69
 
-//line back-warnsdorf/back-warnsdorf.gw:331
+//line back-warnsdorf/back-warnsdorf.gw:330
 	out.Flush()
 	fmt.Fprintf(os.Stderr, "Altogether %d nodes, %d paths, %d hpaths.\n",
 		nodes, count, hcount)
 	for l = 0; l <= bestl; l++ {
 
-//line back-warnsdorf/back-warnsdorf.gw:348
+//line back-warnsdorf/back-warnsdorf.gw:347
 		s := "s"
 		if lnodes[l] == 1 {
 			s = ""
@@ -242,7 +242,7 @@ b5:
 		}
 		fmt.Fprintf(os.Stderr, "\n")
 
-//line back-warnsdorf/back-warnsdorf.gw:336
+//line back-warnsdorf/back-warnsdorf.gw:335
 	}
 	for k = 0; k < n; k++ {
 		if vcount[k] != 0 {
@@ -251,5 +251,5 @@ b5:
 		}
 	}
 
-//line back-warnsdorf/back-warnsdorf.gw:71
+//line back-warnsdorf/back-warnsdorf.gw:70
 }

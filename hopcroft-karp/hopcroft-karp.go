@@ -1,4 +1,4 @@
-//line hopcroft-karp/hopcroft-karp.gw:138
+//line hopcroft-karp/hopcroft-karp.gw:135
 package main
 
 import (
@@ -8,13 +8,13 @@ import (
 	"strconv"
 )
 
-//line hopcroft-karp/hopcroft-karp.gw:172
+//line hopcroft-karp/hopcroft-karp.gw:169
 const (
 	maxn = 1000  // $n$은 이보다 작아야 한다
 	maxt = 10000 // $t$는 이보다 작아야 한다
 )
 
-//line hopcroft-karp/hopcroft-karp.gw:178
+//line hopcroft-karp/hopcroft-karp.gw:175
 const (
 	showRounds   = 0x1  // 지금 몇 번째 판인지
 	showPartials = 0x2  // 판마다의 부분 짝짓기
@@ -24,19 +24,19 @@ const (
 	showCover    = 0x20 // 최소 꼭짓점 덮개
 )
 
-//line hopcroft-karp/hopcroft-karp.gw:188
+//line hopcroft-karp/hopcroft-karp.gw:185
 var vbose uint = showRounds // 켜진 비트마다 곁들이는 출력이 늘어난다
 
-//line hopcroft-karp/hopcroft-karp.gw:311
+//line hopcroft-karp/hopcroft-karp.gw:308
 var (
 	blink, glink [maxn]int               // 짝 후보 목록의 머리
 	next, tip    [maxt + maxt + maxn]int // 이음줄과 어울리는 짝
 )
 
-//line hopcroft-karp/hopcroft-karp.gw:320
+//line hopcroft-karp/hopcroft-karp.gw:317
 var mate, imate [maxn]int
 
-//line hopcroft-karp/hopcroft-karp.gw:446
+//line hopcroft-karp/hopcroft-karp.gw:443
 var (
 	queue  [maxn]int // 너비 우선 탐색에서 본 소녀들
 	iqueue [maxn]int // 앞의 |f|칸에 대한 역순열
@@ -45,24 +45,24 @@ var (
 	dlink  int       // dag 안 짝 없는 소년 목록의 머리
 )
 
-//line hopcroft-karp/hopcroft-karp.gw:551
+//line hopcroft-karp/hopcroft-karp.gw:548
 var boy [maxn]int // 깊이 우선 탐색에서 훑고 있는 소년들
 
-//line hopcroft-karp/hopcroft-karp.gw:809
+//line hopcroft-karp/hopcroft-karp.gw:806
 var inz [maxn]bool // 소녀가 $Z$ 안에 있는가
 
-//line hopcroft-karp/hopcroft-karp.gw:150
+//line hopcroft-karp/hopcroft-karp.gw:147
 func main() {
 
-//line hopcroft-karp/hopcroft-karp.gw:211
+//line hopcroft-karp/hopcroft-karp.gw:208
 	var b, f, g, i, j, k, l, m, n, p, q, qq, r, t, tt, marks, finalLevel int
 	var buf string
 	var in *bufio.Scanner
 	var greedy bool
 
-//line hopcroft-karp/hopcroft-karp.gw:152
+//line hopcroft-karp/hopcroft-karp.gw:149
 
-//line hopcroft-karp/hopcroft-karp.gw:194
+//line hopcroft-karp/hopcroft-karp.gw:191
 	for _, a := range os.Args[1:] {
 		if a == "-g" {
 			greedy = true
@@ -76,24 +76,24 @@ func main() {
 		vbose = uint(v)
 	}
 
-//line hopcroft-karp/hopcroft-karp.gw:153
+//line hopcroft-karp/hopcroft-karp.gw:150
 
-//line hopcroft-karp/hopcroft-karp.gw:248
+//line hopcroft-karp/hopcroft-karp.gw:245
 	in = bufio.NewScanner(os.Stdin)
 	if in.Scan() {
 		buf = in.Text()
 	}
 
-//line hopcroft-karp/hopcroft-karp.gw:260
+//line hopcroft-karp/hopcroft-karp.gw:257
 	if err := in.Err(); err != nil {
 		fmt.Fprintf(os.Stderr, "행렬을 읽다가 탈이 났다: %v\n", err)
 		os.Exit(7)
 	}
 
-//line hopcroft-karp/hopcroft-karp.gw:253
+//line hopcroft-karp/hopcroft-karp.gw:250
 	n = len(buf)
 
-//line hopcroft-karp/hopcroft-karp.gw:266
+//line hopcroft-karp/hopcroft-karp.gw:263
 	if n == 0 {
 		fmt.Fprintln(os.Stderr, "소녀가 적어도 하나는 있어야 한다!")
 		os.Exit(2)
@@ -102,14 +102,14 @@ func main() {
 		os.Exit(2)
 	}
 
-//line hopcroft-karp/hopcroft-karp.gw:224
+//line hopcroft-karp/hopcroft-karp.gw:221
 	for t, m = 0, 1; ; m++ {
 		if m > n {
 			fmt.Fprintf(os.Stderr, "소녀가 %d명뿐이니 소년이 %d명을 넘을 수 없다!\n", n, n)
 			os.Exit(3)
 		}
 
-//line hopcroft-karp/hopcroft-karp.gw:285
+//line hopcroft-karp/hopcroft-karp.gw:282
 		for j = n; j != 0; j-- {
 			p = int(buf[j-1]) - '0'
 			if p < 0 || p > 1 {
@@ -118,7 +118,7 @@ func main() {
 			}
 			if p != 0 {
 
-//line hopcroft-karp/hopcroft-karp.gw:297
+//line hopcroft-karp/hopcroft-karp.gw:294
 				t++
 				if t >= maxt {
 					fmt.Fprintf(os.Stderr, "나를 다시 컴파일해 다오: 있을 수 있는 짝 %d개 이상은 감당하지 못한다!\n", maxt)
@@ -128,55 +128,55 @@ func main() {
 				next[t] = glink[j]
 				glink[j] = t
 
-//line hopcroft-karp/hopcroft-karp.gw:293
+//line hopcroft-karp/hopcroft-karp.gw:290
 			}
 		}
 
-//line hopcroft-karp/hopcroft-karp.gw:230
+//line hopcroft-karp/hopcroft-karp.gw:227
 		if !in.Scan() {
 			break
 		}
 		buf = in.Text()
 
-//line hopcroft-karp/hopcroft-karp.gw:275
+//line hopcroft-karp/hopcroft-karp.gw:272
 		if len(buf) != n {
 			fmt.Fprintf(os.Stderr, "소년 %d에 대한 입력이 소녀 %d명을 적고 있지 않다!\n", m+1, n)
 			os.Exit(4)
 		}
 
-//line hopcroft-karp/hopcroft-karp.gw:235
+//line hopcroft-karp/hopcroft-karp.gw:232
 	}
 
-//line hopcroft-karp/hopcroft-karp.gw:260
+//line hopcroft-karp/hopcroft-karp.gw:257
 	if err := in.Err(); err != nil {
 		fmt.Fprintf(os.Stderr, "행렬을 읽다가 탈이 났다: %v\n", err)
 		os.Exit(7)
 	}
 
-//line hopcroft-karp/hopcroft-karp.gw:237
+//line hopcroft-karp/hopcroft-karp.gw:234
 	fmt.Fprintf(os.Stderr, "좋다, 소년 %d명, 소녀 %d명, 있을 수 있는 짝 %d개짜리 행렬을 읽었다.\n",
 		m, n, t)
 
-//line hopcroft-karp/hopcroft-karp.gw:558
+//line hopcroft-karp/hopcroft-karp.gw:555
 	for g = 1; g <= n; g++ {
 		queue[g-1] = g
 		iqueue[g] = g - 1
 	}
 
-//line hopcroft-karp/hopcroft-karp.gw:154
+//line hopcroft-karp/hopcroft-karp.gw:151
 	for r, f = 1, n; f > n-m; r++ {
 
-//line hopcroft-karp/hopcroft-karp.gw:331
+//line hopcroft-karp/hopcroft-karp.gw:328
 		if vbose&showRounds != 0 {
 			fmt.Fprintf(os.Stderr, "%d번째 판을 시작한다...\n", r)
 		}
 
-//line hopcroft-karp/hopcroft-karp.gw:156
+//line hopcroft-karp/hopcroft-karp.gw:153
 
-//line hopcroft-karp/hopcroft-karp.gw:942
+//line hopcroft-karp/hopcroft-karp.gw:939
 		if r == 1 && greedy {
 
-//line hopcroft-karp/hopcroft-karp.gw:921
+//line hopcroft-karp/hopcroft-karp.gw:918
 			for g = 1; g <= n; g++ {
 				for k = glink[g]; k != 0; k = next[k] {
 					b = tip[k]
@@ -184,44 +184,44 @@ func main() {
 						mate[b] = g
 						imate[g] = b
 
-//line hopcroft-karp/hopcroft-karp.gw:568
+//line hopcroft-karp/hopcroft-karp.gw:565
 						f-- // |f|는 짝 없는 소녀의 수
 						j = iqueue[g]
 						i = queue[f]
 						queue[j] = i
 						iqueue[i] = j
 
-//line hopcroft-karp/hopcroft-karp.gw:928
+//line hopcroft-karp/hopcroft-karp.gw:925
 						break
 					}
 				}
 			}
 
-//line hopcroft-karp/hopcroft-karp.gw:944
+//line hopcroft-karp/hopcroft-karp.gw:941
 			finalLevel = 0
 
-//line hopcroft-karp/hopcroft-karp.gw:342
+//line hopcroft-karp/hopcroft-karp.gw:339
 			if vbose&showRounds != 0 {
 				fmt.Fprintf(os.Stderr, " ... 이제 %d쌍이 짝지어졌다 (등급 %d).\n", n-f, finalLevel+1)
 			}
 			if vbose&showPartials != 0 {
 
-//line hopcroft-karp/hopcroft-karp.gw:325
+//line hopcroft-karp/hopcroft-karp.gw:322
 				for p = 1; p <= m; p++ {
 					fmt.Fprintf(os.Stderr, " %d", mate[p])
 				}
 				fmt.Fprintln(os.Stderr)
 
-//line hopcroft-karp/hopcroft-karp.gw:347
+//line hopcroft-karp/hopcroft-karp.gw:344
 			}
 
-//line hopcroft-karp/hopcroft-karp.gw:946
+//line hopcroft-karp/hopcroft-karp.gw:943
 			continue
 		}
 
-//line hopcroft-karp/hopcroft-karp.gw:157
+//line hopcroft-karp/hopcroft-karp.gw:154
 
-//line hopcroft-karp/hopcroft-karp.gw:379
+//line hopcroft-karp/hopcroft-karp.gw:376
 		finalLevel, tt = -1, t
 		marks, l, i, q = 0, 0, 0, f
 		for {
@@ -229,13 +229,13 @@ func main() {
 			for ; i < qq; i++ {
 				g = queue[i]
 
-//line hopcroft-karp/hopcroft-karp.gw:394
+//line hopcroft-karp/hopcroft-karp.gw:391
 				for k = glink[g]; k != 0; k = next[k] {
 					b = tip[k]
 					p = mark[b]
 					if p == 0 {
 
-//line hopcroft-karp/hopcroft-karp.gw:420
+//line hopcroft-karp/hopcroft-karp.gw:417
 						if finalLevel >= 0 && mate[b] != 0 {
 							continue
 						} else if finalLevel < 0 && mate[b] == 0 {
@@ -250,7 +250,7 @@ func main() {
 							q++
 						} else {
 
-//line hopcroft-karp/hopcroft-karp.gw:437
+//line hopcroft-karp/hopcroft-karp.gw:434
 							if vbose&showDags != 0 {
 								fmt.Fprintf(os.Stderr, " top->%d\n", b)
 							}
@@ -259,15 +259,15 @@ func main() {
 							next[tt] = dlink
 							dlink = tt
 
-//line hopcroft-karp/hopcroft-karp.gw:434
+//line hopcroft-karp/hopcroft-karp.gw:431
 						}
 
-//line hopcroft-karp/hopcroft-karp.gw:399
+//line hopcroft-karp/hopcroft-karp.gw:396
 					} else if p <= l {
 						continue
 					}
 
-//line hopcroft-karp/hopcroft-karp.gw:408
+//line hopcroft-karp/hopcroft-karp.gw:405
 					if vbose&showDags != 0 {
 						fmt.Fprintf(os.Stderr, " %d->%d=>%d\n", b, g, imate[g])
 					}
@@ -276,10 +276,10 @@ func main() {
 					next[tt] = blink[b]
 					blink[b] = tt
 
-//line hopcroft-karp/hopcroft-karp.gw:403
+//line hopcroft-karp/hopcroft-karp.gw:400
 				}
 
-//line hopcroft-karp/hopcroft-karp.gw:386
+//line hopcroft-karp/hopcroft-karp.gw:383
 			}
 			if q == qq {
 				break // 다음 층으로 넘길 것이 없다
@@ -287,42 +287,42 @@ func main() {
 			l++
 		}
 
-//line hopcroft-karp/hopcroft-karp.gw:158
+//line hopcroft-karp/hopcroft-karp.gw:155
 		if finalLevel < 0 {
 			break // 증대 경로가 없다
 		}
 
-//line hopcroft-karp/hopcroft-karp.gw:474
+//line hopcroft-karp/hopcroft-karp.gw:471
 		for dlink != 0 {
 			b, dlink = tip[dlink], next[dlink]
 			l = finalLevel
 			boy[l] = b
 
-//line hopcroft-karp/hopcroft-karp.gw:488
+//line hopcroft-karp/hopcroft-karp.gw:485
 			for {
 				if blink[b] != 0 {
 
-//line hopcroft-karp/hopcroft-karp.gw:504
+//line hopcroft-karp/hopcroft-karp.gw:501
 					g = tip[blink[b]]
 					blink[b] = next[blink[b]]
 					if imate[g] == 0 {
 
-//line hopcroft-karp/hopcroft-karp.gw:520
+//line hopcroft-karp/hopcroft-karp.gw:517
 						if l != 0 {
 							fmt.Fprintln(os.Stderr, "어리둥절하다!")
 						} // 짝 없는 소녀는 $0$층에만 있어야 한다
 
-//line hopcroft-karp/hopcroft-karp.gw:568
+//line hopcroft-karp/hopcroft-karp.gw:565
 						f-- // |f|는 짝 없는 소녀의 수
 						j = iqueue[g]
 						i = queue[f]
 						queue[j] = i
 						iqueue[i] = j
 
-//line hopcroft-karp/hopcroft-karp.gw:524
+//line hopcroft-karp/hopcroft-karp.gw:521
 						for {
 
-//line hopcroft-karp/hopcroft-karp.gw:542
+//line hopcroft-karp/hopcroft-karp.gw:539
 							if vbose&showUpdates != 0 {
 								head := " 짝"
 								if l != 0 {
@@ -331,7 +331,7 @@ func main() {
 								fmt.Fprintf(os.Stderr, "%s %d-%d", head, b, g)
 							}
 
-//line hopcroft-karp/hopcroft-karp.gw:526
+//line hopcroft-karp/hopcroft-karp.gw:523
 							mark[b] = -1
 							j = mate[b]
 							mate[b] = g
@@ -347,7 +347,7 @@ func main() {
 						}
 						break
 
-//line hopcroft-karp/hopcroft-karp.gw:508
+//line hopcroft-karp/hopcroft-karp.gw:505
 					}
 					if mark[imate[g]] >= 0 {
 						b, l = imate[g], l-1
@@ -355,7 +355,7 @@ func main() {
 					}
 					continue
 
-//line hopcroft-karp/hopcroft-karp.gw:491
+//line hopcroft-karp/hopcroft-karp.gw:488
 				}
 				l++
 				if l > finalLevel {
@@ -364,65 +364,65 @@ func main() {
 				b = boy[l] // 한 층 물러선다
 			}
 
-//line hopcroft-karp/hopcroft-karp.gw:479
+//line hopcroft-karp/hopcroft-karp.gw:476
 		}
 
-//line hopcroft-karp/hopcroft-karp.gw:455
+//line hopcroft-karp/hopcroft-karp.gw:452
 		for marks != 0 {
 			marks--
 			mark[marked[marks]] = 0
 		}
 
-//line hopcroft-karp/hopcroft-karp.gw:162
+//line hopcroft-karp/hopcroft-karp.gw:159
 
-//line hopcroft-karp/hopcroft-karp.gw:342
+//line hopcroft-karp/hopcroft-karp.gw:339
 		if vbose&showRounds != 0 {
 			fmt.Fprintf(os.Stderr, " ... 이제 %d쌍이 짝지어졌다 (등급 %d).\n", n-f, finalLevel+1)
 		}
 		if vbose&showPartials != 0 {
 
-//line hopcroft-karp/hopcroft-karp.gw:325
+//line hopcroft-karp/hopcroft-karp.gw:322
 			for p = 1; p <= m; p++ {
 				fmt.Fprintf(os.Stderr, " %d", mate[p])
 			}
 			fmt.Fprintln(os.Stderr)
 
-//line hopcroft-karp/hopcroft-karp.gw:347
+//line hopcroft-karp/hopcroft-karp.gw:344
 		}
 
-//line hopcroft-karp/hopcroft-karp.gw:163
+//line hopcroft-karp/hopcroft-karp.gw:160
 	}
 
-//line hopcroft-karp/hopcroft-karp.gw:353
+//line hopcroft-karp/hopcroft-karp.gw:350
 	if f == n-m {
 		r-- // 마지막 판은 돌지 않았다
 	}
 	fmt.Fprintf(os.Stderr, "크기 %d짜리 최대 짝짓기를 %d판 만에 찾았다.\n", n-f, r)
 	if vbose&showAnswer != 0 {
 
-//line hopcroft-karp/hopcroft-karp.gw:325
+//line hopcroft-karp/hopcroft-karp.gw:322
 		for p = 1; p <= m; p++ {
 			fmt.Fprintf(os.Stderr, " %d", mate[p])
 		}
 		fmt.Fprintln(os.Stderr)
 
-//line hopcroft-karp/hopcroft-karp.gw:359
+//line hopcroft-karp/hopcroft-karp.gw:356
 	}
 	if vbose&showCover != 0 {
 
-//line hopcroft-karp/hopcroft-karp.gw:780
+//line hopcroft-karp/hopcroft-karp.gw:777
 		fmt.Fprintf(os.Stderr, "크기 %d짜리 최소 꼭짓점 덮개:", n-f)
 		if f == n-m {
 
-//line hopcroft-karp/hopcroft-karp.gw:789
+//line hopcroft-karp/hopcroft-karp.gw:786
 			for b = 1; b <= m; b++ {
 				fmt.Fprintf(os.Stderr, " b%d", b)
 			}
 
-//line hopcroft-karp/hopcroft-karp.gw:783
+//line hopcroft-karp/hopcroft-karp.gw:780
 		} else {
 
-//line hopcroft-karp/hopcroft-karp.gw:794
+//line hopcroft-karp/hopcroft-karp.gw:791
 			for i = 0; i < q; i++ {
 				inz[queue[i]] = true
 			}
@@ -437,12 +437,12 @@ func main() {
 				}
 			}
 
-//line hopcroft-karp/hopcroft-karp.gw:785
+//line hopcroft-karp/hopcroft-karp.gw:782
 		}
 		fmt.Fprintln(os.Stderr)
 
-//line hopcroft-karp/hopcroft-karp.gw:362
+//line hopcroft-karp/hopcroft-karp.gw:359
 	}
 
-//line hopcroft-karp/hopcroft-karp.gw:165
+//line hopcroft-karp/hopcroft-karp.gw:162
 }

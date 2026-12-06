@@ -1,11 +1,9 @@
 \input kotexgweb
 \input luamplib.sty
 @i ../types.gw
-\datethis
 
 \def\caret/{\smash{\lower4pt\hbox to0pt{\hss$\scriptscriptstyle\land$\hss}}}
 \def\qcaret/{`\thinspace\caret/\thinspace'} % 따옴표 친 캐럿
-\def\figcap#1{\smallskip{\narrower\noindent #1\par}\medskip}
 
 \def\title{다항체 세기}
 

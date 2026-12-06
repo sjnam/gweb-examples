@@ -1,3 +1,4 @@
+@i ../types.gw
 \input kotexgweb
 \input luamplib.sty
 
@@ -18,9 +19,6 @@ cell[4][0]:="reset"; cell[4][1]:="extra"; cell[4][2]:="strap"; cell[4][3]:="eras
 \endmplibcode
 
 \def\title{대칭 단어 정육면체}
-
-% 그림 설명. \centerline과 달리 길면 여러 줄로 접힌다.
-\def\figcap#1{\smallskip{\narrower\noindent #1\par}\medskip}
 
 @* 들어가며.
 가로줄도 낱말, 세로줄도 낱말인 글자 격자를 {\it 단어 정사각형\/}({\it word square\/})이라

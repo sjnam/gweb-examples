@@ -1,4 +1,4 @@
-//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:51
+//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:48
 package main
 
 import (
@@ -12,20 +12,20 @@ import (
 
 // \.{SGB}의 자료형을 짧은 이름으로 그대로 쓴다.
 //
-//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:62
-//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:63
+//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:59
+//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:60
 type (
 	Graph  = gbgraph.Graph
 	Vertex = gbgraph.Vertex
 	Arc    = gbgraph.Arc
 
-//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:67
+//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:64
 )
 
 // 꼭짓점 하나에 딸린 알고리즘~T와~W의 밭들.
 //
-//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:277
-//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:278
+//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:274
+//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:275
 type Node struct {
 	par   int  // \.{PARENT}: 나무에서의 부모
 	low   int  // \.{LOW}, 또는 성분이 정해진 뒤에는 \.{REP}
@@ -38,7 +38,7 @@ type Node struct {
 	src   int  // \.{SRC}
 }
 
-//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:297
+//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:294
 const null = -1 // 없음(\CEE/의 \.{NULL})
 
 var (
@@ -54,15 +54,15 @@ var (
 	settled       int    // 성분이 정해진 꼭짓점들의 목록
 )
 
-//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:316
+//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:313
 func name(v int) string { return g.Vertices[v].Name }
 
 func idx(v *Vertex) int { return int(g.Index(v)) }
 
 // 꼭짓점 하나를 사람이 읽을 이름으로.
 //
-//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:835
-//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:836
+//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:832
+//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:833
 func symlink(u int) string {
 	switch {
 	case u == n:
@@ -74,7 +74,7 @@ func symlink(u int) string {
 	}
 }
 
-//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:848
+//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:845
 func printVert(v int) {
 	switch {
 	case v == null:
@@ -85,7 +85,7 @@ func printVert(v int) {
 		fmt.Fprintf(os.Stderr, " (out of range)")
 	default:
 
-//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:866
+//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:863
 		fmt.Fprintf(os.Stderr, "%s:", name(v))
 		u := vert[v].par
 		if u == null {
@@ -106,7 +106,7 @@ func printVert(v int) {
 		}
 		if vert[v].low == rep0+v {
 
-//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:889
+//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:886
 			fmt.Fprintf(os.Stderr, " srank=%d", vert[v].srank)
 			if vert[v].hit {
 				fmt.Fprintf(os.Stderr, " hit")
@@ -117,32 +117,32 @@ func printVert(v int) {
 			fmt.Fprintf(os.Stderr, " wlink=%s", symlink(vert[v].wlink))
 			fmt.Fprintf(os.Stderr, " src=%s", symlink(vert[v].src))
 
-//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:886
+//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:883
 		}
 
-//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:858
+//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:855
 	}
 	fmt.Fprintf(os.Stderr, "\n")
 }
 
-//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:900
+//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:897
 func printSettled() {
 	for w := settled; w != null; w = vert[w].link {
 		printVert(w)
 	}
 }
 
-//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:73
+//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:70
 func main() {
 
-//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:325
+//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:322
 	var p, lowv int
 	var v, u, w, t, root, sink, wp, prev int
 	var a *Arc
 
-//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:75
+//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:72
 
-//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:330
+//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:327
 	if len(os.Args)&1 == 1 {
 		fmt.Fprintf(os.Stderr, "Usage: %s foo.gb [-U --V]*\n", os.Args[0])
 		os.Exit(1)
@@ -157,7 +157,7 @@ func main() {
 	sent, rep0 = n, n+1
 	vert = make([]Node, n+1)
 
-//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:354
+//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:351
 	for p = 2; p < len(os.Args); p += 2 {
 		if os.Args[p][0] != '-' || !strings.HasPrefix(os.Args[p+1], "--") {
 			fmt.Fprintf(os.Stderr, "improper command-line arguments %s %s!\n",
@@ -167,7 +167,7 @@ func main() {
 		from, to := os.Args[p][1:], os.Args[p+1][2:]
 		gone := false
 
-//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:370
+//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:367
 		for x := 0; x < n; x++ {
 			if g.Vertices[x].Name != from {
 				continue
@@ -189,28 +189,28 @@ func main() {
 			break
 		}
 
-//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:363
+//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:360
 		if !gone {
 			fmt.Fprintf(os.Stderr, "I don't see the arc %s->%s!\n", from, to)
 			os.Exit(4)
 		}
 	}
 
-//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:347
+//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:344
 	fmt.Printf("Strong components of %s", g.ID)
 	for p = 2; p < len(os.Args); p += 2 {
 		fmt.Printf(" %s %s", os.Args[p], os.Args[p+1])
 	}
 	fmt.Printf(":\n")
 
-//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:76
+//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:73
 
-//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:409
+//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:406
 	vert[sent].low, vert[sent].hit, vert[sent].srank = 0, false, n
 	wpsr = n
 	wp, prev = sent, sent
 
-//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:433
+//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:430
 	for w = 0; w < sent; w++ {
 		mems++
 		vert[w].par = null
@@ -220,10 +220,10 @@ func main() {
 	p = 0 // 이 자리에서 |w|는 |sent|다
 	sink, settled = sent, null
 
-//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:413
+//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:410
 t2:
 
-//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:443
+//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:440
 	if w == 0 {
 		goto done
 	}
@@ -235,20 +235,20 @@ t2:
 	v, root = w, w
 	vert[v].par = sent
 
-//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:415
+//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:412
 t3:
 
-//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:455
+//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:452
 	mems++
 	a = g.Vertices[v].Arcs
 	p++
 	mems += 2
 	lowv, vert[v].low, vert[v].link = p, p, sent
 
-//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:417
+//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:414
 t4:
 
-//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:462
+//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:459
 	if a == nil {
 		goto t7
 	}
@@ -262,7 +262,7 @@ t4:
 		goto t3
 	}
 
-//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:488
+//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:485
 	if u == root && p == n {
 		for v != root {
 			mems += 2
@@ -273,7 +273,7 @@ t4:
 		goto t8
 	}
 
-//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:475
+//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:472
 	mems++
 	if vert[u].low < lowv {
 		mems += 2
@@ -282,10 +282,10 @@ t4:
 	}
 	goto t4
 
-//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:419
+//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:416
 t7:
 
-//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:499
+//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:496
 	mems++
 	u = vert[v].par
 	mems++
@@ -301,10 +301,10 @@ t7:
 	vert[v].link, sink = sink, v
 	goto t9
 
-//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:421
+//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:418
 t8:
 
-//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:537
+//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:534
 	comps++
 	xmems += 2
 	vert[v].srank, vert[v].src = n-comps, prev
@@ -314,7 +314,7 @@ t8:
 	vert[v].link = sink
 	t = v
 
-//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:560
+//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:557
 	for {
 		mems++
 		if vert[sink].low < lowv {
@@ -328,18 +328,18 @@ t8:
 		sink = vert[sink].link
 	}
 
-//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:546
+//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:543
 	mems++
 	vert[v].low = rep0 + v
 	xmems++
 	vert[t].link = settled
 	settled = v
 
-//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:592
+//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:589
 	{
 		var u, w, up, vp int // 바깥의 |u|, |w|를 가린다
 
-//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:616
+//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:613
 		w = settled
 		vp = sent
 		for {
@@ -366,9 +366,9 @@ t8:
 			w = vert[w].link
 		}
 
-//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:595
+//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:592
 
-//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:654
+//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:651
 		if vp == sent {
 			wp, wcomps, wpsr = sent, 1, n
 			goto w6
@@ -390,10 +390,10 @@ t8:
 		}
 		u = w
 
-//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:596
+//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:593
 	w4:
 
-//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:685
+//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:682
 		if u == sent {
 			wcomps++
 			goto w5
@@ -416,10 +416,10 @@ t8:
 		}
 		goto w4
 
-//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:598
+//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:595
 	w5:
 
-//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:723
+//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:720
 		xmems++
 		wp = w
 		wpsr = vert[wp].srank
@@ -429,17 +429,17 @@ t8:
 			vert[v].src = sent
 		}
 
-//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:600
+//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:597
 	w6:
 
-//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:733
+//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:730
 		xmems++
 		vert[v].wlink = wp
 		fmt.Printf(" weak to %s(%d)\n", symlink(wp), wpsr)
 
-//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:602
+//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:599
 
-//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:743
+//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:740
 		w = settled
 		for {
 			xmems++
@@ -451,7 +451,7 @@ t8:
 					xmems++
 					vert[u].whit = false
 
-//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:766
+//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:763
 					if c1p {
 						xmems++
 						if vert[u].srank < wpsr {
@@ -460,7 +460,7 @@ t8:
 						}
 					}
 
-//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:754
+//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:751
 				}
 				xmems++
 				a = a.Next
@@ -472,16 +472,16 @@ t8:
 			w = vert[w].link
 		}
 
-//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:603
+//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:600
 		if debugging {
 			printSettled()
 		}
 	}
 
-//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:424
+//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:421
 t9:
 
-//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:515
+//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:512
 	if u == sent {
 		goto t2
 	}
@@ -491,12 +491,12 @@ t9:
 	lowv = vert[v].low
 	goto t4
 
-//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:426
+//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:423
 done:
 
-//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:77
+//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:74
 
-//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:775
+//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:772
 	s, ws := "s", "s"
 	if comps == 1 {
 		s = ""
@@ -508,5 +508,5 @@ done:
 		"Altogether %d strong component%s and %d weak component%s;", comps, s, wcomps, ws)
 	fmt.Fprintf(os.Stderr, " %d+%d mems.\n", mems, xmems)
 
-//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:78
+//line tarjan-strong-and-weak/tarjan-strong-and-weak.gw:75
 }

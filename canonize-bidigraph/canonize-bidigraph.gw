@@ -1,13 +1,11 @@
 \input kotexgweb
 \input luamplib.sty
 @i ../types.gw
-\datethis
 
 \def\title{양방향 그래프의 정규형}
 \let\swap=\leftrightarrow
 \def\0#1#2{\mathrel{\.{#1#2}}}
 \def\adj{\mathrel{\!\mathrel-\mkern-8mu\mathrel-\mkern-8mu\mathrel-\!}}
-\def\figcap#1{\smallskip{\narrower\noindent #1\par}\medskip}
 
 @* 들어가며.
 양방향 그래프~$B$가 주어지면 이 프로그램은 그와 동치인 양방향 그래프~$[B]$를

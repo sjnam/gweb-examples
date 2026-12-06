@@ -1,4 +1,4 @@
-//line koda-ruskey/koda-ruskey.gw:57
+//line koda-ruskey/koda-ruskey.gw:54
 package main
 
 import (
@@ -6,14 +6,14 @@ import (
 	"os"
 )
 
-//line koda-ruskey/koda-ruskey.gw:176
+//line koda-ruskey/koda-ruskey.gw:173
 var (
 	scope []int  // |scope[j]|는 |j|의 자손 가운데 가장 작은 번호
 	nn    int    // 숲의 노드 수
 	bits  []byte // 지금의 비트열. 각 칸은 '0' 아니면 '1'
 )
 
-//line koda-ruskey/koda-ruskey.gw:312
+//line koda-ruskey/koda-ruskey.gw:309
 type cnode struct {
 	id     int           // 이 노드가 맡은 비트의 자리
 	child  *cnode        // 맨 오른쪽 자식
@@ -22,14 +22,14 @@ type cnode struct {
 	result chan bool     // 대답이 나오는 통로
 }
 
-//line koda-ruskey/koda-ruskey.gw:518
+//line koda-ruskey/koda-ruskey.gw:515
 type lnode struct {
 	left, right int // 숲에서의, 또는 프린지에서의 이웃
 	lchild      int // 맨 왼쪽 자식. 없으면 $-1$
 	focus       int // 잔심부름을 건너뛰는 지름길
 }
 
-//line koda-ruskey/koda-ruskey.gw:185
+//line koda-ruskey/koda-ruskey.gw:182
 func emit() {
 	fmt.Println(string(bits))
 }
@@ -39,7 +39,7 @@ func die(format string, a ...any) {
 	os.Exit(1)
 }
 
-//line koda-ruskey/koda-ruskey.gw:324
+//line koda-ruskey/koda-ruskey.gw:321
 func call(q *cnode) bool {
 	if q == nil {
 		return false
@@ -48,13 +48,13 @@ func call(q *cnode) bool {
 	return <-q.result
 }
 
-//line koda-ruskey/koda-ruskey.gw:336
+//line koda-ruskey/koda-ruskey.gw:333
 func (p *cnode) yield(v bool) {
 	p.result <- v
 	<-p.resume
 }
 
-//line koda-ruskey/koda-ruskey.gw:346
+//line koda-ruskey/koda-ruskey.gw:343
 func (p *cnode) run() {
 	<-p.resume
 	for {
@@ -73,10 +73,10 @@ func (p *cnode) run() {
 	}
 }
 
-//line koda-ruskey/koda-ruskey.gw:68
+//line koda-ruskey/koda-ruskey.gw:65
 func main() {
 
-//line koda-ruskey/koda-ruskey.gw:132
+//line koda-ruskey/koda-ruskey.gw:129
 	spec := "((())(()()))"
 	if len(os.Args) > 1 {
 		spec = os.Args[1]
@@ -88,7 +88,7 @@ func main() {
 			stack = append(stack, nn)
 		case ')':
 
-//line koda-ruskey/koda-ruskey.gw:150
+//line koda-ruskey/koda-ruskey.gw:147
 			if len(stack) == 0 {
 				die("%s: 닫는 괄호가 남습니다", spec)
 			}
@@ -96,13 +96,13 @@ func main() {
 			stack = stack[:len(stack)-1]
 			nn++
 
-//line koda-ruskey/koda-ruskey.gw:143
+//line koda-ruskey/koda-ruskey.gw:140
 		default:
 			die("숲은 괄호로만 적어야 하는데 %q가 있습니다", ch)
 		}
 	}
 
-//line koda-ruskey/koda-ruskey.gw:161
+//line koda-ruskey/koda-ruskey.gw:158
 	if len(stack) > 0 {
 		die("%s: 여는 괄호가 남습니다", spec)
 	}
@@ -115,13 +115,13 @@ func main() {
 		bits[k] = '0'
 	}
 
-//line koda-ruskey/koda-ruskey.gw:70
+//line koda-ruskey/koda-ruskey.gw:67
 	fmt.Printf("%s에서 나오는 비트열:\n", spec)
 
-//line koda-ruskey/koda-ruskey.gw:394
+//line koda-ruskey/koda-ruskey.gw:391
 	c := make([]cnode, nn+1)
 
-//line koda-ruskey/koda-ruskey.gw:377
+//line koda-ruskey/koda-ruskey.gw:374
 	for k := 0; k <= nn; k++ {
 		c[k].id = k
 		c[k].resume = make(chan struct{})
@@ -134,13 +134,13 @@ func main() {
 		}
 	}
 
-//line koda-ruskey/koda-ruskey.gw:396
+//line koda-ruskey/koda-ruskey.gw:393
 	for k := 0; k < nn; k++ {
 		go c[k].run()
 	}
 	root := c[nn].child
 
-//line koda-ruskey/koda-ruskey.gw:409
+//line koda-ruskey/koda-ruskey.gw:406
 	emit()
 	for call(root) {
 		emit()
@@ -151,14 +151,14 @@ func main() {
 		emit()
 	}
 
-//line koda-ruskey/koda-ruskey.gw:72
+//line koda-ruskey/koda-ruskey.gw:69
 	fmt.Printf("\n이번에는 고리 없이 다시:\n")
 
-//line koda-ruskey/koda-ruskey.gw:528
+//line koda-ruskey/koda-ruskey.gw:525
 	f := make([]lnode, nn+1)
 	head := nn
 
-//line koda-ruskey/koda-ruskey.gw:618
+//line koda-ruskey/koda-ruskey.gw:615
 	for k := 0; k <= nn; k++ {
 		f[k].focus = k
 		f[k].lchild = -1
@@ -174,7 +174,7 @@ func main() {
 		}
 	}
 
-//line koda-ruskey/koda-ruskey.gw:639
+//line koda-ruskey/koda-ruskey.gw:636
 	f[head].left = head - 1
 	f[head-1].right = head
 	f[head].right = f[head].lchild
@@ -183,20 +183,20 @@ func main() {
 		bits[k] = '0'
 	}
 
-//line koda-ruskey/koda-ruskey.gw:531
+//line koda-ruskey/koda-ruskey.gw:528
 	reversing := false
 	for {
 		emit()
 
-//line koda-ruskey/koda-ruskey.gw:552
+//line koda-ruskey/koda-ruskey.gw:549
 		q := f[head].left
 		p := f[q].focus
 		f[q].focus = q
 
-//line koda-ruskey/koda-ruskey.gw:535
+//line koda-ruskey/koda-ruskey.gw:532
 		if p == head {
 
-//line koda-ruskey/koda-ruskey.gw:607
+//line koda-ruskey/koda-ruskey.gw:604
 			if reversing {
 				break
 			}
@@ -204,14 +204,14 @@ func main() {
 			reversing = true
 			continue
 
-//line koda-ruskey/koda-ruskey.gw:537
+//line koda-ruskey/koda-ruskey.gw:534
 		}
 
-//line koda-ruskey/koda-ruskey.gw:561
+//line koda-ruskey/koda-ruskey.gw:558
 		if bits[p] == '0' {
 			bits[p] = '1'
 
-//line koda-ruskey/koda-ruskey.gw:574
+//line koda-ruskey/koda-ruskey.gw:571
 			if f[p].lchild >= 0 {
 				q = f[p].right
 				f[q].left = p - 1
@@ -220,28 +220,28 @@ func main() {
 				f[f[p].lchild].left = p
 			}
 
-//line koda-ruskey/koda-ruskey.gw:564
+//line koda-ruskey/koda-ruskey.gw:561
 		} else {
 			bits[p] = '0'
 
-//line koda-ruskey/koda-ruskey.gw:587
+//line koda-ruskey/koda-ruskey.gw:584
 			if f[p].lchild >= 0 {
 				q = f[p-1].right
 				f[p].right = q
 				f[q].left = p
 			}
 
-//line koda-ruskey/koda-ruskey.gw:567
+//line koda-ruskey/koda-ruskey.gw:564
 		}
 
-//line koda-ruskey/koda-ruskey.gw:539
+//line koda-ruskey/koda-ruskey.gw:536
 
-//line koda-ruskey/koda-ruskey.gw:599
+//line koda-ruskey/koda-ruskey.gw:596
 		f[p].focus = f[f[p].left].focus
 		f[f[p].left].focus = f[p].left
 
-//line koda-ruskey/koda-ruskey.gw:540
+//line koda-ruskey/koda-ruskey.gw:537
 	}
 
-//line koda-ruskey/koda-ruskey.gw:74
+//line koda-ruskey/koda-ruskey.gw:71
 }

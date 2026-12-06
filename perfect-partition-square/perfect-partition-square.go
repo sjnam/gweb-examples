@@ -1,4 +1,4 @@
-//line perfect-partition-square/perfect-partition-square.gw:65
+//line perfect-partition-square/perfect-partition-square.gw:64
 package main
 
 import (
@@ -10,10 +10,10 @@ import (
 	"sync/atomic"
 )
 
-//line perfect-partition-square/perfect-partition-square.gw:87
+//line perfect-partition-square/perfect-partition-square.gw:86
 const modulus = 1000 // 번호가 이것의 배수인 해만 찍는다
 
-//line perfect-partition-square/perfect-partition-square.gw:145
+//line perfect-partition-square/perfect-partition-square.gw:144
 type worker struct {
 	rparts, cparts [8][8]int  // 수준마다 가로줄과 세로줄에 남은 분할
 	a              [8][8]int8 // 지금의 배치
@@ -26,7 +26,7 @@ type unit struct {
 	sols [][7]int32 // 찾은 해. 가로줄마다 일곱 자리 십진수 하나로 적는다
 }
 
-//line perfect-partition-square/perfect-partition-square.gw:90
+//line perfect-partition-square/perfect-partition-square.gw:89
 var (
 	parts = [14]int{
 		0x6100000,
@@ -46,7 +46,7 @@ var (
 	count uint64 // 차례대로 찍어 내며 센 해의 수
 )
 
-//line perfect-partition-square/perfect-partition-square.gw:121
+//line perfect-partition-square/perfect-partition-square.gw:120
 func lobits(k int) int {
 	return 1<<k - 1
 }
@@ -57,7 +57,7 @@ func gosper(b int) int {
 	return y + ((y^b)/x)>>2
 }
 
-//line perfect-partition-square/perfect-partition-square.gw:247
+//line perfect-partition-square/perfect-partition-square.gw:246
 func (w *worker) place(l int) {
 	a, rparts, cparts := &w.a, &w.rparts, &w.cparts
 	var b, i, j, m, p, max, abits, bbits, thisrow, nc int
@@ -65,7 +65,7 @@ func (w *worker) place(l int) {
 	thiscol := -1
 	if l == 0 {
 
-//line perfect-partition-square/perfect-partition-square.gw:485
+//line perfect-partition-square/perfect-partition-square.gw:484
 		var s [7]int32
 		for i = 0; i < 7; i++ {
 			for j = 0; j < 7; j++ {
@@ -75,7 +75,7 @@ func (w *worker) place(l int) {
 		w.u.sols = append(w.u.sols, s)
 		return
 
-//line perfect-partition-square/perfect-partition-square.gw:254
+//line perfect-partition-square/perfect-partition-square.gw:253
 	}
 	for i = 0; i < 7; i++ {
 		if rparts[l][i] > max {
@@ -89,13 +89,13 @@ func (w *worker) place(l int) {
 	}
 	if thiscol >= 0 {
 
-//line perfect-partition-square/perfect-partition-square.gw:350
+//line perfect-partition-square/perfect-partition-square.gw:349
 		p = max >> 24 // |thiscol|에 들어갈 |l|의 수(분할의 가장 큰 부분)
 		for m = 0; max != 0; max >>= 4 {
 			m += max & 0xf // |m|은 빈칸의 수
 		}
 
-//line perfect-partition-square/perfect-partition-square.gw:377
+//line perfect-partition-square/perfect-partition-square.gw:376
 		nc = 0
 		for j = 0; j < 7; j++ {
 			if j != thiscol {
@@ -108,7 +108,7 @@ func (w *worker) place(l int) {
 			}
 		}
 
-//line perfect-partition-square/perfect-partition-square.gw:355
+//line perfect-partition-square/perfect-partition-square.gw:354
 		for abits = lobits(p); abits < 1<<m; abits = gosper(abits) {
 			for b, i = 1, 0; i < 7; i++ {
 				if a[i][thiscol] == 0 {
@@ -120,7 +120,7 @@ func (w *worker) place(l int) {
 			}
 			for bbits = lobits(7 - p); bbits < 1<<(7*l-m); bbits = gosper(bbits) {
 
-//line perfect-partition-square/perfect-partition-square.gw:314
+//line perfect-partition-square/perfect-partition-square.gw:313
 				for c := bbits; c != 0; c &= c - 1 {
 					*cell[bits.TrailingZeros64(uint64(c))] = int8(l)
 				}
@@ -129,7 +129,7 @@ func (w *worker) place(l int) {
 					*cell[bits.TrailingZeros64(uint64(c))] = 0 // 넣었던 것을 치운다
 				}
 
-//line perfect-partition-square/perfect-partition-square.gw:366
+//line perfect-partition-square/perfect-partition-square.gw:365
 			}
 			for i = 0; i < 7; i++ {
 				if a[i][thiscol] == int8(l) {
@@ -138,16 +138,16 @@ func (w *worker) place(l int) {
 			}
 		}
 
-//line perfect-partition-square/perfect-partition-square.gw:267
+//line perfect-partition-square/perfect-partition-square.gw:266
 	} else {
 
-//line perfect-partition-square/perfect-partition-square.gw:278
+//line perfect-partition-square/perfect-partition-square.gw:277
 		p = max >> 24 // |thisrow|에 들어갈 |l|의 수(분할의 가장 큰 부분)
 		for m = 0; max != 0; max >>= 4 {
 			m += max & 0xf // |m|은 빈칸의 수
 		}
 
-//line perfect-partition-square/perfect-partition-square.gw:334
+//line perfect-partition-square/perfect-partition-square.gw:333
 		nc = 0
 		for i = 0; i < 7; i++ {
 			if i != thisrow {
@@ -160,7 +160,7 @@ func (w *worker) place(l int) {
 			}
 		}
 
-//line perfect-partition-square/perfect-partition-square.gw:283
+//line perfect-partition-square/perfect-partition-square.gw:282
 		for abits = lobits(p); abits < 1<<m; abits = gosper(abits) {
 			for b, j = 1, 0; j < 7; j++ {
 				if a[thisrow][j] == 0 {
@@ -172,7 +172,7 @@ func (w *worker) place(l int) {
 			}
 			for bbits = lobits(7 - p); bbits < 1<<(7*l-m); bbits = gosper(bbits) {
 
-//line perfect-partition-square/perfect-partition-square.gw:314
+//line perfect-partition-square/perfect-partition-square.gw:313
 				for c := bbits; c != 0; c &= c - 1 {
 					*cell[bits.TrailingZeros64(uint64(c))] = int8(l)
 				}
@@ -181,7 +181,7 @@ func (w *worker) place(l int) {
 					*cell[bits.TrailingZeros64(uint64(c))] = 0 // 넣었던 것을 치운다
 				}
 
-//line perfect-partition-square/perfect-partition-square.gw:294
+//line perfect-partition-square/perfect-partition-square.gw:293
 			}
 			for j = 0; j < 7; j++ {
 				if a[thisrow][j] == int8(l) {
@@ -190,25 +190,25 @@ func (w *worker) place(l int) {
 			}
 		}
 
-//line perfect-partition-square/perfect-partition-square.gw:269
+//line perfect-partition-square/perfect-partition-square.gw:268
 	}
 }
 
-//line perfect-partition-square/perfect-partition-square.gw:399
+//line perfect-partition-square/perfect-partition-square.gw:398
 func (w *worker) verify(l int) {
 	a, rparts, cparts := &w.a, &w.rparts, &w.cparts
 	var i, j, k, m, q int
 rows:
 	for i = 0; i < 7; i++ { // 가로줄 |i|가 어긋나지 않는지 살핀다
 
-//line perfect-partition-square/perfect-partition-square.gw:439
+//line perfect-partition-square/perfect-partition-square.gw:438
 		for j, k = 0, 0; j < 7; j++ {
 			if a[i][j] == int8(l) {
 				k++ // |l|이 |k|번 나온다
 			}
 		}
 
-//line perfect-partition-square/perfect-partition-square.gw:405
+//line perfect-partition-square/perfect-partition-square.gw:404
 		m = rparts[l][i]
 		if k > 0 {
 			for ; m != 0; m >>= 4 {
@@ -224,14 +224,14 @@ rows:
 cols:
 	for j = 0; j < 7; j++ { // 세로줄 |j|가 어긋나지 않는지 살핀다
 
-//line perfect-partition-square/perfect-partition-square.gw:446
+//line perfect-partition-square/perfect-partition-square.gw:445
 		for i, k = 0, 0; i < 7; i++ {
 			if a[i][j] == int8(l) {
 				k++ // |l|이 |k|번 나온다
 			}
 		}
 
-//line perfect-partition-square/perfect-partition-square.gw:420
+//line perfect-partition-square/perfect-partition-square.gw:419
 		m = cparts[l][j]
 		if k > 0 {
 			for ; m != 0; m >>= 4 {
@@ -245,17 +245,17 @@ cols:
 		}
 	}
 
-//line perfect-partition-square/perfect-partition-square.gw:458
+//line perfect-partition-square/perfect-partition-square.gw:457
 	for i = 0; i < 7; i++ { // 가로줄 |i|의 남은 분할을 고친다
 
-//line perfect-partition-square/perfect-partition-square.gw:439
+//line perfect-partition-square/perfect-partition-square.gw:438
 		for j, k = 0, 0; j < 7; j++ {
 			if a[i][j] == int8(l) {
 				k++ // |l|이 |k|번 나온다
 			}
 		}
 
-//line perfect-partition-square/perfect-partition-square.gw:460
+//line perfect-partition-square/perfect-partition-square.gw:459
 		if k > 0 { // 부분 |k|를 빼야 하는데, 그것은 반드시 있다
 			for m, q = rparts[l][i], 24; (m>>q)&0xf != k; q -= 4 {
 			}
@@ -266,14 +266,14 @@ cols:
 	}
 	for j = 0; j < 7; j++ { // 세로줄 |j|의 남은 분할을 고친다
 
-//line perfect-partition-square/perfect-partition-square.gw:446
+//line perfect-partition-square/perfect-partition-square.gw:445
 		for i, k = 0, 0; i < 7; i++ {
 			if a[i][j] == int8(l) {
 				k++ // |l|이 |k|번 나온다
 			}
 		}
 
-//line perfect-partition-square/perfect-partition-square.gw:470
+//line perfect-partition-square/perfect-partition-square.gw:469
 		if k > 0 { // 부분 |k|를 빼야 하는데, 그것은 반드시 있다
 			for m, q = cparts[l][j], 24; (m>>q)&0xf != k; q -= 4 {
 			}
@@ -284,21 +284,21 @@ cols:
 	}
 	w.place(l - 1)
 
-//line perfect-partition-square/perfect-partition-square.gw:433
+//line perfect-partition-square/perfect-partition-square.gw:432
 }
 
-//line perfect-partition-square/perfect-partition-square.gw:81
+//line perfect-partition-square/perfect-partition-square.gw:80
 func main() {
 
-//line perfect-partition-square/perfect-partition-square.gw:160
+//line perfect-partition-square/perfect-partition-square.gw:159
 	var units []unit
 	for bits := lobits(6); bits < 1<<13; bits = gosper(bits) {
 		units = append(units, unit{bits: bits})
 	}
 
-//line perfect-partition-square/perfect-partition-square.gw:83
+//line perfect-partition-square/perfect-partition-square.gw:82
 
-//line perfect-partition-square/perfect-partition-square.gw:169
+//line perfect-partition-square/perfect-partition-square.gw:168
 	var next int64
 	var wg sync.WaitGroup
 	var emit sync.Mutex
@@ -316,7 +316,7 @@ func main() {
 				}
 				w.u = &units[n]
 
-//line perfect-partition-square/perfect-partition-square.gw:196
+//line perfect-partition-square/perfect-partition-square.gw:195
 				bits := w.u.bits
 				for b, i, j, k := 1<<12, 0, 0, 0; b != 0; b, k = b>>1, k+1 {
 					if bits&b != 0 {
@@ -329,14 +329,14 @@ func main() {
 				}
 				w.place(7)
 
-//line perfect-partition-square/perfect-partition-square.gw:186
+//line perfect-partition-square/perfect-partition-square.gw:185
 
-//line perfect-partition-square/perfect-partition-square.gw:212
+//line perfect-partition-square/perfect-partition-square.gw:211
 				emit.Lock()
 				units[n].done = true
 				for ndone < len(units) && units[ndone].done {
 
-//line perfect-partition-square/perfect-partition-square.gw:225
+//line perfect-partition-square/perfect-partition-square.gw:224
 					u := &units[ndone]
 					for _, s := range u.sols {
 						count++
@@ -347,16 +347,16 @@ func main() {
 					fmt.Fprintf(os.Stderr, "부분 문제 %x 끝. 여태 찾은 해는 %d개다.\n", u.bits, count)
 					u.sols = nil
 
-//line perfect-partition-square/perfect-partition-square.gw:216
+//line perfect-partition-square/perfect-partition-square.gw:215
 					ndone++
 				}
 				emit.Unlock()
 
-//line perfect-partition-square/perfect-partition-square.gw:187
+//line perfect-partition-square/perfect-partition-square.gw:186
 			}
 		}()
 	}
 	wg.Wait()
 
-//line perfect-partition-square/perfect-partition-square.gw:84
+//line perfect-partition-square/perfect-partition-square.gw:83
 }

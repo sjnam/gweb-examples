@@ -1,4 +1,4 @@
-//line co-debruijn/co-debruijn.gw:36
+//line co-debruijn/co-debruijn.gw:32
 package main
 
 import (
@@ -9,7 +9,7 @@ import (
 	"os"
 )
 
-//line co-debruijn/co-debruijn.gw:153
+//line co-debruijn/co-debruijn.gw:149
 const (
 	S = 0  // S 꼴의 자리 번호의 바탕
 	R = 10 // R 꼴의 자리 번호의 바탕
@@ -23,7 +23,7 @@ var (
 	n          []int // 코루틴마다 제가 내는 순환의 차수
 )
 
-//line co-debruijn/co-debruijn.gw:178
+//line co-debruijn/co-debruijn.gw:174
 func initco(r int) {
 	q := r - 1
 	n[q] = r
@@ -38,22 +38,22 @@ func initco(r int) {
 		p[q] = D + 1
 		x[q], xp[q] = 2, 2
 
-//line co-debruijn/co-debruijn.gw:206
+//line co-debruijn/co-debruijn.gw:202
 		qq := q >> 1
 		initco(qq + 1)
 		for k := q - 1; k > qq; k-- {
 			p[k], x[k], xp[k], n[k] = p[k-qq], x[k-qq], xp[k-qq], n[k-qq]
 		}
 
-//line co-debruijn/co-debruijn.gw:192
+//line co-debruijn/co-debruijn.gw:188
 	}
 }
 
-//line co-debruijn/co-debruijn.gw:244
+//line co-debruijn/co-debruijn.gw:240
 func co(q int) int {
 	switch p[q] {
 
-//line co-debruijn/co-debruijn.gw:258
+//line co-debruijn/co-debruijn.gw:254
 	case S + 1:
 		p[q] = S + 2
 		return 0
@@ -67,17 +67,17 @@ func co(q int) int {
 		p[q] = S + 1
 		return 1
 
-//line co-debruijn/co-debruijn.gw:247
+//line co-debruijn/co-debruijn.gw:243
 
-//line co-debruijn/co-debruijn.gw:280
+//line co-debruijn/co-debruijn.gw:276
 	case R:
 		goto r1
 	case R + 1:
 		goto r1b
 
-//line co-debruijn/co-debruijn.gw:248
+//line co-debruijn/co-debruijn.gw:244
 
-//line co-debruijn/co-debruijn.gw:327
+//line co-debruijn/co-debruijn.gw:323
 	case D + 1:
 		goto d1
 	case D + 4:
@@ -85,10 +85,10 @@ func co(q int) int {
 	case D + 8:
 		goto d7b
 
-//line co-debruijn/co-debruijn.gw:249
+//line co-debruijn/co-debruijn.gw:245
 	}
 
-//line co-debruijn/co-debruijn.gw:301
+//line co-debruijn/co-debruijn.gw:297
 r1:
 	p[q] = R + 1
 	return x[q]
@@ -110,9 +110,9 @@ r3:
 	x[q] = (x[q] + y[q]) & 1 // R5
 	goto r1
 
-//line co-debruijn/co-debruijn.gw:251
+//line co-debruijn/co-debruijn.gw:247
 
-//line co-debruijn/co-debruijn.gw:347
+//line co-debruijn/co-debruijn.gw:343
 d1:
 	if t[q] != n[q-1] || x[q] >= 2 {
 		y[q] = co(q - n[q]/2)
@@ -126,7 +126,7 @@ d3:
 	p[q] = D + 4
 	return x[q]
 
-//line co-debruijn/co-debruijn.gw:373
+//line co-debruijn/co-debruijn.gw:369
 d4:
 	yp[q] = co(q - 1)
 	if xp[q] != yp[q] { // D5
@@ -150,23 +150,23 @@ d7b:
 	}
 	goto d1
 
-//line co-debruijn/co-debruijn.gw:252
+//line co-debruijn/co-debruijn.gw:248
 }
 
-//line co-debruijn/co-debruijn.gw:416
+//line co-debruijn/co-debruijn.gw:412
 func debruijn(r int) iter.Seq[int] {
 	return func(yield func(int) bool) {
 		switch {
 		case r == 2:
 
-//line co-debruijn/co-debruijn.gw:434
+//line co-debruijn/co-debruijn.gw:430
 			for yield(0) && yield(0) && yield(1) && yield(1) {
 			}
 
-//line co-debruijn/co-debruijn.gw:421
+//line co-debruijn/co-debruijn.gw:417
 		case r&1 == 1:
 
-//line co-debruijn/co-debruijn.gw:446
+//line co-debruijn/co-debruijn.gw:442
 			f, stop := iter.Pull(debruijn(r - 1))
 			defer stop()
 			k := r - 1 // 책의 $n$
@@ -192,10 +192,10 @@ func debruijn(r int) iter.Seq[int] {
 			x = (x + y) & 1 // R5
 			goto r1
 
-//line co-debruijn/co-debruijn.gw:423
+//line co-debruijn/co-debruijn.gw:419
 		default:
 
-//line co-debruijn/co-debruijn.gw:474
+//line co-debruijn/co-debruijn.gw:470
 			f, stopf := iter.Pull(debruijn(r / 2))
 			defer stopf()
 			g, stopg := iter.Pull(debruijn(r / 2))
@@ -204,7 +204,7 @@ func debruijn(r int) iter.Seq[int] {
 			x, xp := 2, 2
 			var y, yp, t, tp int
 
-//line co-debruijn/co-debruijn.gw:487
+//line co-debruijn/co-debruijn.gw:483
 		d1:
 			if t != k || x >= 2 {
 				y, _ = f()
@@ -241,15 +241,15 @@ func debruijn(r int) iter.Seq[int] {
 			}
 			goto d1
 
-//line co-debruijn/co-debruijn.gw:425
+//line co-debruijn/co-debruijn.gw:421
 		}
 	}
 }
 
-//line co-debruijn/co-debruijn.gw:49
+//line co-debruijn/co-debruijn.gw:45
 func main() {
 
-//line co-debruijn/co-debruijn.gw:68
+//line co-debruijn/co-debruijn.gw:64
 	var nn int
 	flag.IntVar(&nn, "n", 10, "순환의 차수(2 이상 62 이하)")
 	pull := flag.Bool("pull", false, "흉내 대신 iter.Pull로 만든 진짜 코루틴을 쓴다")
@@ -259,12 +259,12 @@ func main() {
 		os.Exit(2)
 	}
 
-//line co-debruijn/co-debruijn.gw:51
+//line co-debruijn/co-debruijn.gw:47
 	w := bufio.NewWriter(os.Stdout)
 	defer w.Flush()
 	if *pull {
 
-//line co-debruijn/co-debruijn.gw:530
+//line co-debruijn/co-debruijn.gw:526
 		next, stop := iter.Pull(debruijn(nn))
 		defer stop()
 		for k := 0; k < 1<<nn; k++ {
@@ -272,21 +272,21 @@ func main() {
 			w.WriteByte(byte('0' + b))
 		}
 
-//line co-debruijn/co-debruijn.gw:55
+//line co-debruijn/co-debruijn.gw:51
 	} else {
 
-//line co-debruijn/co-debruijn.gw:215
+//line co-debruijn/co-debruijn.gw:211
 		p, n = make([]int, nn), make([]int, nn)
 		x, y, t = make([]int, nn), make([]int, nn), make([]int, nn)
 		xp, yp, tp = make([]int, nn), make([]int, nn), make([]int, nn)
 		initco(nn)
 
-//line co-debruijn/co-debruijn.gw:224
+//line co-debruijn/co-debruijn.gw:220
 		for k := 0; k < 1<<nn; k++ {
 			w.WriteByte(byte('0' + co(nn-1)))
 		}
 
-//line co-debruijn/co-debruijn.gw:57
+//line co-debruijn/co-debruijn.gw:53
 	}
 	w.WriteByte('\n')
 }
