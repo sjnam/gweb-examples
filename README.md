@@ -6,7 +6,7 @@ in GWEB, most of them ports of Knuth's CWEB programs. All the documents are in
 Korean and are best read as typeset PDFs.
 
 Each example directory includes the typeset PDF and the Go source, so you can
-read and run everything without building: try `go run ./floyd` or
+read and run everything without building: try `go run ./pipe-organ` or
 `go test ./ziptree`.
 
 ## Building
@@ -72,21 +72,14 @@ make clean        # remove intermediate files and change-file variants
 ### Numbers and counting
 
 * [back-pdi](back-pdi) — Finds all *perfect digital invariants* of order m.
-* [prjeuler152](prjeuler152) — Solves Project Euler problem 152 with exact
-  rational arithmetic.
-* [floyd](floyd) — Floyd's problem of splitting √1…√50 into two nearly equal
-  parts.
 * [pipe-organ](pipe-organ) — Counts the sounds that the pipe organ in Knuth's
   home can make, and checks the answer to TAOCP exercise 7.2.2-79.
 
 ### Algorithms and data structures
 
 * [ziptree](ziptree) — Tarjan, Levy, and Timmel's zip trees.
-* [pairsums](pairsums) — Finds, with a Li Chao tree, the largest sum of
-  pairwise products over all subarrays.
 * [ntt](ntt) — A guide to the fast Fourier transform and number-theoretic
   transforms.
 * [boj1067](boj1067) — Solves Baekjoon Online Judge problem 1067 ("Shift"),
   a circular cross-correlation, by folding a linear NTT convolution.
 * [perm](perm) — Floyd's random sampling algorithm.
-* [squint](squint) — Handles lazy power series with a network of channels.
