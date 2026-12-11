@@ -1,4 +1,4 @@
-//line ntt/ntt.gw:45
+//line ntt/ntt.gw:62
 package main
 
 import (
@@ -9,11 +9,11 @@ import (
 )
 
 const (
-	mod   = 998244353 // $998244353 = 119\cdot2^{23}+1$, 소수
-	proot = 3         // |mod|의 원시근
+	mod   = 998244353 // $998244353 = 119\cdot2^{23}+1$, a prime
+	proot = 3         // a primitive root of |mod|
 )
 
-//line ntt/ntt.gw:366
+//line ntt/ntt.gw:414
 func power(base, exp int) int {
 	base %= mod
 	result := 1
@@ -27,11 +27,11 @@ func power(base, exp int) int {
 	return result
 }
 
-//line ntt/ntt.gw:385
+//line ntt/ntt.gw:434
 func ntt(a []int, invert bool) {
 	n := len(a)
 
-//line ntt/ntt.gw:395
+//line ntt/ntt.gw:445
 	for i, j := 1, 0; i < n; i++ {
 		bit := n >> 1
 		for ; j&bit != 0; bit >>= 1 {
@@ -43,9 +43,9 @@ func ntt(a []int, invert bool) {
 		}
 	}
 
-//line ntt/ntt.gw:388
+//line ntt/ntt.gw:437
 
-//line ntt/ntt.gw:411
+//line ntt/ntt.gw:462
 	for length := 2; length <= n; length <<= 1 {
 		w := power(proot, (mod-1)/length)
 		if invert {
@@ -63,9 +63,9 @@ func ntt(a []int, invert bool) {
 		}
 	}
 
-//line ntt/ntt.gw:389
+//line ntt/ntt.gw:438
 
-//line ntt/ntt.gw:431
+//line ntt/ntt.gw:483
 	if invert {
 		ninv := power(n, mod-2)
 		for i := range a {
@@ -73,10 +73,10 @@ func ntt(a []int, invert bool) {
 		}
 	}
 
-//line ntt/ntt.gw:390
+//line ntt/ntt.gw:439
 }
 
-//line ntt/ntt.gw:444
+//line ntt/ntt.gw:498
 func convolution(a, b []int) []int {
 	size := len(a) + len(b) - 1
 	n := 1
@@ -96,31 +96,31 @@ func convolution(a, b []int) []int {
 	return fa[:size]
 }
 
-//line ntt/ntt.gw:63
+//line ntt/ntt.gw:80
 func main() {
 
-//line ntt/ntt.gw:468
+//line ntt/ntt.gw:523
 	sc := bufio.NewScanner(os.Stdin)
 	sc.Buffer(make([]byte, 1<<20), 1<<26)
 	sc.Split(bufio.ScanWords)
 	readInt := func() int {
 
-//line ntt/ntt.gw:504
+//line ntt/ntt.gw:560
 		if !sc.Scan() {
 			if err := sc.Err(); err != nil {
-				fmt.Fprintf(os.Stderr, "입력을 읽다가 탈이 났다: %v\n", err)
+				fmt.Fprintf(os.Stderr, "error while reading input: %v\n", err)
 			} else {
-				fmt.Fprintln(os.Stderr, "입력이 모자란다!")
+				fmt.Fprintln(os.Stderr, "not enough input!")
 			}
 			os.Exit(1)
 		}
 		v, err := strconv.Atoi(sc.Text())
 		if err != nil {
-			fmt.Fprintf(os.Stderr, "수가 아닌 낱말이 끼어 있다: %q\n", sc.Text())
+			fmt.Fprintf(os.Stderr, "found a word that is not a number: %q\n", sc.Text())
 			os.Exit(1)
 		}
 
-//line ntt/ntt.gw:473
+//line ntt/ntt.gw:528
 		return v
 	}
 
@@ -146,5 +146,5 @@ func main() {
 	}
 	out.WriteByte('\n')
 
-//line ntt/ntt.gw:65
+//line ntt/ntt.gw:82
 }

@@ -2,8 +2,9 @@
 
 [GWEB](https://github.com/sjnam/gweb) is a literate programming system for Go,
 modeled on Knuth and Levy's **CWEB**. This repository collects programs written
-in GWEB, most of them ports of Knuth's CWEB programs. All the documents are in
-Korean and are best read as typeset PDFs.
+in GWEB, most of them ports of Knuth's CWEB programs. The documents are in
+Korean, except [ntt](ntt), which is in English; all are best read as typeset
+PDFs.
 
 Each example directory includes the typeset PDF and the Go source, so you can
 read and run everything without building: try `go run ./pipe-organ` or

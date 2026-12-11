@@ -5,7 +5,7 @@ A friendly guide to the **fast Fourier transform** and its integer cousin, the
 Checker's *Convolution (mod 998244353)*, that is, polynomial multiplication in
 O(n log n).
 
-- Document: [ntt.gw](ntt.gw)
+- Document: [ntt.gw](ntt.gw), in English (the only English document here)
 - Figures: three MetaPost figures
 
 ## What it covers
