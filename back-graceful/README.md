@@ -1,46 +1,49 @@
 # back-graceful
 
-스탠퍼드 그래프베이스 파일에서 읽은 그래프의 *우아한 이름표*를 모두 찾는다.
-꼭짓점 이름표는 0..m에서 서로 다르고, 변의 차이가 정확히 1..m이어야 한다.
+Finds all *graceful labelings* of a graph read from a Stanford GraphBase file:
+the vertex labels must be distinct numbers in 0..m, and the edge differences must
+be exactly 1..m.
 
-- 문서: [back-graceful.gw](back-graceful.gw)
-- 바탕: 커누스의 CWEB 프로그램
-- 필요한 것: [go-sgb](https://github.com/sjnam/go-sgb)(그래프를 `gbsave`로
-  읽는다)
+- Document: [back-graceful.gw](back-graceful.gw)
+- Based on: Knuth's CWEB program
+- Requires: [go-sgb](https://github.com/sjnam/go-sgb) (reads the graph with
+  `gbsave`)
 
-인자 `VERTEX=label`로 이름표 몇 개를 미리 정해 둘 수도 있다.
+Some labels can be fixed in advance with arguments `VERTEX=label`.
 
-## 방법
+## Method
 
-워커의 백트래킹(알고리즘 7.2.2W)이다.
+Walker's backtrack (Algorithm 7.2.2W).
 
-- 층마다 아직 없는 가장 큰 변 이름표를 겨냥한다.
-- 쓴 이름표와 안 쓴 이름표를 64비트 맵에 담는다.
-- 고를 것이 하나로 줄어든 꼭짓점은 강제한다.
-- 미리 정한 이름표가 없으면 "정규" 이름표만 세어, 여집합으로 일을 절반으로
-  줄인다.
+- At each level, aim for the largest edge label not yet present.
+- Keep used and unused labels in 64-bit maps.
+- Force a vertex whose choices have narrowed to one.
+- With no labels fixed in advance, count only "normal" labelings, halving the
+  work by complementation.
 
-## 원본에서 고친 결함
+## Defects fixed in the original
 
-옮기다가 흠 셋을 만나 모두 고치고 적어 두었다.
+Three flaws turned up during the port; all are fixed and documented.
 
-- 변수 `bad`가 `int`라서 32 이상인 변 이름표의 중복을 놓친다. 답에는 해가
-  없지만(찍힌 이름표가 모두 옳다는 것은 popcount 논증으로 보인다) 빽빽한
-  그래프에서 마디를 최대 8.9배까지 더 훑는다.
-- 2층에서 강제된 수가 정규 조건을 건너뛰어, P₃의 정규 이름표를 2개가 아니라
-  4개로 센다.
-- 두 꼭짓점에 같은 이름표를 미리 정해 두어도 막지 않아 엉뚱한 답이 나온다.
+- The variable `bad` is an `int`, so duplicate edge labels of 32 or more go
+  unnoticed. The answers are unaffected (a popcount argument shows that every
+  printed labeling is correct), but on dense graphs it visits up to 8.9 times as
+  many nodes.
+- A forced move at level 2 skips the normality condition, so it counts 4 normal
+  labelings of P₃ instead of 2.
+- Fixing the same label on two vertices is not rejected, and the answers come out
+  wrong.
 
-## 검증
+## Verification
 
-고친 C판과 382번의 실행에서 마디 수까지 바이트 하나 다르지 않고, 답은 무차별
-계수기로 확인했다.
+Over 382 runs it matches the fixed C version byte for byte, node counts
+included, and the answers were confirmed with a brute-force counter.
 
-## 빌드
+## Building
 
-저장소 루트에서 부른다. 규칙은 [../Makefile](../Makefile)에 있다.
+Run from the repository root; the rules are in [../Makefile](../Makefile).
 
 ```sh
 make back-graceful  # back-graceful/back-graceful.go + back-graceful/back-graceful.pdf
-make clean          # 모든 예제의 중간 파일 삭제
+make clean          # remove intermediate files of every example
 ```

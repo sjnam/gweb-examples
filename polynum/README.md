@@ -1,40 +1,44 @@
 # polynum
 
-고정 다항체(폴리오미노)를 세는 Jensen의 전이 행렬 방법을 커누스가 구현한
-것(2017)이다.
+Knuth's implementation (2017) of Jensen's transfer-matrix method for counting
+fixed polyominoes.
 
-- 문서: [polynum.gw](polynum.gw)
-- 바탕: 커누스의 CWEB 프로그램
-- 그림: MetaPost 그림 하나(커누스의 `polyomino.mp`)
+- Document: [polynum.gw](polynum.gw)
+- Based on: Knuth's CWEB program
+- Figures: one MetaPost figure (Knuth's `polyomino.mp`)
 
-## 방법
+## Method
 
-- h×w 직사각형을 칸마다 훑으며, 줄 끝의 점유와 연결 성분을 `0 1 ( ) -` 다섯 글자
-  짜임으로 묶는다.
-- 최소-합 행렬 곱셈으로 셈한 연결 비용으로 쓸모없는 짜임을 잘라 낸다.
-- 셈 자체는 하지 않고, 짝 프로그램 POLYSLAVE가 해석할 이진 명령어 파일을
-  내놓는다.
-- 짜임 풀을 위아래로 번갈아 굴리며 구멍까지 다시 쓴다.
+- Sweep an h×w rectangle cell by cell, packing the occupancy and connected
+  components along the frontier into configurations over the five characters
+  `0 1 ( ) -`.
+- Prune useless configurations by connection costs computed with min-plus
+  matrix multiplication.
+- Do no counting itself; instead write a binary instruction file for the
+  companion program POLYSLAVE to interpret.
+- Run the configuration pool alternately up and down, reusing even the holes.
 
-## 원본과 다른 점
+## Differences from the original
 
-한 반복문에서 다른 반복문 몸통으로 뛰어드는 `goto`는 `case` 몸통을 함수 바깥
-수준의 이름표로 펴서 옮겼다. 원본의 결함 셋을 고쳤다.
+A `goto` that jumps from one loop into the body of another was ported by
+unrolling the `case` bodies into labels at function level. Three defects of the
+original are fixed.
 
-- n≥127이면 `char` 지수가 넘쳐 버스 오류로 죽는다.
-- confsize가 0이면 배열 밖을 읽는다.
-- slavesize가 2³⁰을 넘으면 명령어의 주소가 깨진다.
+- For n≥127 a `char` exponent overflows and it dies with a bus error.
+- When confsize is 0 it reads outside an array.
+- When slavesize exceeds 2³⁰ the instruction addresses are corrupted.
 
-## 검증
+## Verification
 
-- 파이썬 슬레이브로 세어 20칸까지 OEIS A001168과 맞았다.
-- 원본과 실행 스무 가지에서 명령어 파일까지 바이트가 같다.
+- Counted with a Python slave, it agrees with OEIS A001168 up to 20 cells.
+- In twenty runs the instruction files are byte-for-byte identical to the
+  original's.
 
-## 빌드
+## Building
 
-저장소 루트에서 부른다. 규칙은 [../Makefile](../Makefile)에 있다.
+Run from the repository root; the rules are in [../Makefile](../Makefile).
 
 ```sh
 make polynum  # polynum/polynum.go + polynum/polynum.pdf
-make clean    # 모든 예제의 중간 파일 삭제
+make clean    # remove intermediate files of every example
 ```

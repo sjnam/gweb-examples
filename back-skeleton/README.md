@@ -1,47 +1,52 @@
 # back-skeleton
 
-타케 준야가 고안한 곱셈 뼈대 퍼즐을 *짓는다*.
+*Composes* skeleton multiplication puzzles of the kind devised by Junya Take.
 
-- 문서: [back-skeleton.gw](back-skeleton.gw)
-- 바탕: 커누스의 CWEB 프로그램(2026년 10월 31일 판)
+- Document: [back-skeleton.gw](back-skeleton.gw)
+- Based on: Knuth's CWEB program (version of 31 October 2026)
 
-## 문제
+## The problem
 
-별표 무늬가 주어지면, 곱해지는 수와 곱하는 수와 특별한 숫자 d를 찾는다. 곱하는
-수의 0들이 줄을 밀어 놓는 모든 경우에 대해, d가 부분 곱과 곱에서 무늬가 말하는
-자리에 정확히 나타나야 한다.
+Given a pattern of asterisks, find a multiplicand, a multiplier, and a special
+digit d such that, for every way the zeros of the multiplier shift the rows, d
+appears in the partial products and the product exactly where the pattern says.
 
-## 방법
+## Method
 
-- 곱해지는 수의 자릿수를 오른쪽부터 고르는 백트래킹이다.
-- 제약마다 둔 선택 목록이 곱하는 수의 자릿수를 그때그때 강제한다.
-- 살아남은 m짝들 위의 안쪽 반복문이 맨 아랫줄을 검사한다.
+- Backtracking that chooses the digits of the multiplicand from the right.
+- Choice lists kept for each constraint force the digits of the multiplier as
+  they go.
+- An inner loop over the surviving m-pairs checks the bottom line.
 
-## 원본의 결함과 고침
+## The original's defect and its fix
 
-처음 옮긴 2017년 판에서 결함을 만났다. 식 `o,tt=(constr[k][0]<=l? 0:
-o,constr[k][l+1])`에서 쉼표가 `?:`보다 느슨하게 묶여 길이 검사가 사라지고, 앞선
-밀림이 남긴 낡은 자릿수가 "d이면 안 된다"를 "d여야 한다"로 뒤집는다. 그래서
-들어가며에 나오는 타케 자신의 퍼즐(2208068 × 357029)을 놓쳤다.
+The first port, of the 2017 version, ran into a defect. In the expression
+`o,tt=(constr[k][0]<=l? 0: o,constr[k][l+1])` the comma binds more loosely than
+`?:`, so the length test disappears, and a stale digit left over from an earlier
+shift turns "must not be d" into "must be d". As a result it missed Take's own
+puzzle (2208068 × 357029) from the introduction.
 
-이것을 알렸더니 커누스가 2026년 10월 31일 판에서 고쳤고, 옮긴 판은 그 판을
-따른다.
+After this was reported, Knuth fixed it in the version of 31 October 2026, and
+the port follows that version.
 
-그 판은 해를 찾은 뒤 곱해지는 수를 더 늘이지 않고 물러나 "확장"을 찾지 않는다.
-쉼표만 고친 판(독립 검사기와 맞춘 판)과 견주면, 그 물러나기가 같은 곱하는 수의
-확장뿐 아니라 곱하는 수가 다른 해까지 버리는 경우가 70가지 가운데 26가지다.
-이를테면 O 무늬(m=5, z=2)에서 37235578 × 8760209를 찾은 뒤 8337235578 ×
-8760201을 잃는다.
+That version backs off after finding a solution instead of lengthening the
+multiplicand further, so it does not look for "extensions". Compared with a
+version that fixes only the comma (the one checked against an independent
+checker), in 26 of 70 cases this backing off discards not only extensions with
+the same multiplier but also solutions with a different multiplier. For
+example, on the O pattern (m=5, z=2) it finds 37235578 × 8760209 and then loses
+8337235578 × 8760201.
 
-## 검증
+## Verification
 
-옮긴 판은 원본과 74가지 경우에서 출력과 노드, mems까지 바이트 하나 다르지 않다.
+In 74 cases the port's output, node counts, and mems are byte-for-byte identical
+to the original.
 
-## 빌드
+## Building
 
-저장소 루트에서 부른다. 규칙은 [../Makefile](../Makefile)에 있다.
+Run from the repository root; the rules are in [../Makefile](../Makefile).
 
 ```sh
 make back-skeleton  # back-skeleton/back-skeleton.go + back-skeleton/back-skeleton.pdf
-make clean          # 모든 예제의 중간 파일 삭제
+make clean          # remove intermediate files of every example
 ```

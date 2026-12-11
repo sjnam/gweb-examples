@@ -1,43 +1,50 @@
 # nqueens-takaken
 
-[nqueens-somers](../nqueens-somers)의 뒷이야기. N 여왕 문제의 해를 **다카켄(高橋謙一郎)의
-여덟 대칭**으로 세고, 원본에 없던 요령 몇 가지와 고루틴으로 더 쥐어짠다.
+The sequel to [nqueens-somers](../nqueens-somers). Counts the solutions of the N
+queens problem with **Takaken's (Kenichiro Takahashi's) eight symmetries**, and
+squeezes further with a few tricks not in the original and with goroutines.
 
-- 문서: [nqueens-takaken.gw](nqueens-takaken.gw)
-- 바탕: 다카켄이 소머즈의 프로그램을 고친 것(`Backtrack1`, `Backtrack2`, `Check`)
-- 그림: MetaPost 그림 둘
+- Document: [nqueens-takaken.gw](nqueens-takaken.gw)
+- Based on: Takaken's modification of Somers's program (`Backtrack1`,
+  `Backtrack2`, `Check`)
+- Figures: two MetaPost figures
 
-## 방법
+## Method
 
-- 판의 대칭 여덟 가지로 해들을 궤도로 묶고, 궤도마다 대표 하나만 찾아 궤도의 크기(8, 4, 2)를 곱한다.
-- 모서리에 여왕이 있는 해와 없는 해를 따로 센다. 없는 쪽은 가장자리 여왕까지의 거리로 위쪽 줄부터 가지를 친다.
-- 세로줄은 "이미 쓴 것" 대신 "아직 빈 것"을 비트열로 든다.
-- 마지막 두 줄은 분기 없이 두 순서를 한꺼번에 따진다.
-- 위쪽 두 줄의 여왕으로 탐색 나무를 작업 수백 개로 잘라 고루틴들에 나눈다.
+- Group the solutions into orbits under the eight symmetries of the board, find
+  just one representative per orbit, and multiply by the orbit size (8, 4, or 2).
+- Count solutions with and without a queen in a corner separately. For those
+  without, prune from the top rows using the distance to the edge queens.
+- Carry the columns as a bit string of "still empty" instead of "already used".
+- Evaluate both orders of the last two rows at once, without branching.
+- Cut the search tree into hundreds of work items by the queens in the top two
+  rows and hand them out to goroutines.
 
-## 검증
+## Verification
 
-N=1부터 18까지 해의 수는 OEIS A000170, 대칭으로 서로 다른 해의 수는 A002562와 같다.
+For N=1 to 18 the solution counts agree with OEIS A000170, and the counts of
+solutions distinct under symmetry agree with A002562.
 
-## 성능
+## Performance
 
-Apple M1 Max에서 잰 초.
+Seconds measured on an Apple M1 Max.
 
-| N | 소머즈 판 | 이 판(일꾼 1) | 소머즈 병렬판 | 이 판(일꾼 10) |
+| N | Somers | this version (1 worker) | Somers parallel | this version (10 workers) |
 | --- | ---: | ---: | ---: | ---: |
 | 16 | 3.58 | 1.42 | 0.50 | 0.19 |
 | 17 | 25.40 | 9.77 | 3.60 | 1.20 |
 | 18 | 187.0 | 71.42 | 25.90 | 8.63 |
 
-코어 하나로 2.6배, 병렬판끼리 3배 빠르다. 여덟 대칭이 2.2배를, 빈 세로줄과 분기 없는
-마지막 두 줄이 나머지를 준다.
+It is 2.6 times faster on one core, and 3 times faster comparing the parallel
+versions. The eight symmetries give a factor of 2.2; the empty-column bit string
+and the branch-free last two rows give the rest.
 
-## 빌드
+## Building
 
-저장소 루트에서 부른다. 규칙은 [../Makefile](../Makefile)에 있다.
+Run from the repository root; the rules are in [../Makefile](../Makefile).
 
 ```sh
 make nqueens-takaken     # nqueens-takaken/nqueens-takaken.go + nqueens-takaken/nqueens-takaken.pdf
-go run ./nqueens-takaken 17      # 일꾼은 코어 수만큼
-go run ./nqueens-takaken 17 1    # 일꾼 하나
+go run ./nqueens-takaken 17      # as many workers as cores
+go run ./nqueens-takaken 17 1    # a single worker
 ```

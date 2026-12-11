@@ -1,68 +1,78 @@
 # sliding/ui
 
-커누스의 미닫이 블록 퍼즐 엔진 [sliding](..)에 브라우저 얼굴을 달아 주는
-작은 웹 서버다.
+A small web server that gives Knuth's sliding block puzzle engine
+[sliding](..) a browser front end.
 
-- 문서: [sliding-ui.gw](sliding-ui.gw)
-- 브라우저 쪽: [web/](web) (`index.html`, `style.css`, `app.js`)
-- 엔진: 한 층 위의 [sliding](..)에는 손대지 않았다. 하위 프로세스로 띄워 표준
-  입출력으로 부린다.
+- Document: [sliding-ui.gw](sliding-ui.gw)
+- Browser side: [web/](web) (`index.html`, `style.css`, `app.js`)
+- Engine: [sliding](..), one level up, is left untouched. It is launched as a
+  subprocess and driven through standard input and output.
 
-## 쓰는 법
+## Usage
 
-저장소 루트에서 짜 낸 뒤 띄우고, 찍혀 나온 주소를 브라우저로 연다.
+Build from the repository root, start the server, and open the printed address
+in a browser.
 
 ```sh
-make sliding sliding-ui   # 엔진과 서버를 모두 짜 낸다
-go run ./sliding/ui            # 엔진을 임시 디렉터리에 지어 쓴다
+make sliding sliding-ui   # builds both the engine and the server
+go run ./sliding/ui            # builds the engine in a temporary directory
 # http://localhost:8080/
 ```
 
-| 플래그 | 기본값 | 뜻 |
+| Flag | Default | Meaning |
 | --- | --- | --- |
-| `-addr` | `localhost:8080` | 들을 주소 |
-| `-engine` | (비움) | 엔진 실행 파일. 비우면 `go build`로 지어 쓴다 |
-| `-timeout` | `10m` | 풀이 한 번에 허락하는 시간 |
-| `-jobs` | `2` | 동시에 돌릴 수 있는 엔진의 수 |
+| `-addr` | `localhost:8080` | address to listen on |
+| `-engine` | (empty) | engine executable; if empty, it is built with `go build` |
+| `-timeout` | `10m` | time allowed for one solve |
+| `-jobs` | `2` | number of engines that may run at once |
 
-## 하는 일
+## What it does
 
-- 예제 퍼즐 열둘: 커누스의 이상한 5×5 퍼즐, 여덟 퍼즐과 그 변종 셋(답이 없는
-  로이드의 함정, 쌍둥이의 도움, `feed a bed`를 `deadbeef`로 바꾸는 낱말 놀이),
-  화용도(華容道), 아빠의 퍼즐, 128수짜리 화용도보다 먼 길, 막대 둘 바꾸기, 깨진
-  하트, 기차 뒤집기, 초조각 없이는 한 수도 둘 수 없는 고리와 구슬
-- 퍼즐 편집기: 판 크기, 막힌 칸, 조각 무늬, 처음과 마지막 배치를 마우스로 그린다.
-  엔진의 입력 형식으로 보여 주고, 그 형식의 글을 읽어 들이기도 한다.
-- 풀이 재생: 여섯 방식 가운데 하나로 풀게 하고, 최단 풀이를 움직그림으로 본다.
-  거리별 배치 수도 그린다.
-- 손으로 두기: 끌거나 방향키로 민다. 수는 방식의 규칙대로 센다. 막히면 남은 최단
-  수순을 엔진에게 묻는다.
+- Twelve example puzzles: Knuth's strange 5×5 puzzle, the eight puzzle and three
+  variants (Loyd's trap with no solution, help from a twin, and a word game that
+  turns `feed a bed` into `deadbeef`), Huarong Dao (華容道), Dad's puzzle, a
+  128-move road longer than Huarong Dao, swapping two bars, the broken heart,
+  reversing a train, and a ring and beads that cannot make a single move without
+  superpieces
+- Puzzle editor: draw the board size, blocked cells, piece patterns, and the
+  starting and final positions with the mouse. It shows them in the engine's
+  input format and can also read text in that format.
+- Solution playback: have the engine solve with any of the six styles and watch
+  the shortest solution as an animation. It also plots the number of positions at
+  each distance.
+- Play by hand: drag blocks or push them with the arrow keys. Moves are counted
+  by the rules of the chosen style. When stuck, ask the engine for the shortest
+  remaining line.
 
-## 방법
+## Method
 
-- 엔진은 배치만 찍으므로 배치 사이의 수를 되살린다. 움직였어야 할 블록에서 변위
-  후보를 얻고, 겹치는 블록을 끌어들여 움직인 집합을 닫는다. 이것은 커누스가
-  "부딪힌다" 그래프에서 쓴 이상과 같다. 그런 다음 방식에 맞는 길을 너비 우선으로
-  찾는다.
-- 브라우저와는 JSON으로, 풀이 진행은 한 줄짜리 JSON 흐름(NDJSON)으로 주고받는다.
-- 다른 출처의 요청은 `http.CrossOriginProtection`으로 막는다. 멈추기를 누르거나
-  시간이 다 되거나 서버가 끝나면 엔진 프로세스도 죽는다.
+- The engine prints only positions, so the moves between positions are
+  reconstructed. Candidate displacements come from the blocks that must have
+  moved, and overlapping blocks are pulled in to close the moved set. This is the
+  same ideal Knuth used in the "bumps" graph. Then a path fitting the style is
+  found by breadth-first search.
+- The browser talks JSON, and solving progress is streamed as one-line JSON
+  (NDJSON).
+- Cross-origin requests are blocked with `http.CrossOriginProtection`. The engine
+  process is killed when Stop is pressed, when time runs out, or when the server
+  exits.
 
-브라우저 쪽 파일을 `.gw`의 부수 출력으로 짜지 않은 것은 `gtangle`이 Go가 아닌
-출력에도 `//line` 지시와 `gofmt`를 들이대기 때문이다. 사정은 문서에 적었다.
+The browser-side files are not generated as side outputs of the `.gw` because
+`gtangle` applies `//line` directives and `gofmt` even to non-Go outputs. The
+document explains the details.
 
-## 검증
+## Verification
 
-- `go test ./sliding/ui`: 예제 열둘을 여섯 방식으로 풀어, 되살린 수를 차례로
-  적용하면 다음 배치가 나오는지 본다.
-- 같은 모양의 조각이 많은 무작위 퍼즐 400개(풀린 것 214개, 507수)에서 길을 못
-  찾은 수가 없었다.
+- `go test ./sliding/ui`: solves the twelve examples in all six styles and checks
+  that applying the reconstructed moves in order yields each next position.
+- On 400 random puzzles with many pieces of the same shape (214 solved, 507
+  moves), there was no move whose path could not be found.
 
-## 빌드
+## Building
 
-저장소 루트에서 부른다. 규칙은 [../../Makefile](../../Makefile)에 있다.
+Run from the repository root; the rules are in [../../Makefile](../../Makefile).
 
 ```sh
 make sliding-ui  # sliding/ui/sliding-ui.go + sliding-ui_test.go + sliding-ui.pdf
-make clean       # 모든 예제의 중간 파일 삭제
+make clean       # remove intermediate files of every example
 ```

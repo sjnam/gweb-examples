@@ -1,27 +1,27 @@
 # floyd
 
-플로이드의 분할 문제를 푼다. 커누스가 *장난감 문제는 쓸모 있는가?*에서 다룬
-고전적인 "장난감 문제"로, √1…√50을 거의 같은 두 몫으로 가른다.
+Solves Floyd's partition problem, the classic "toy problem" that Knuth discussed
+in *Are Toy Problems Useful?*: split √1…√50 into two nearly equal parts.
 
-- 문서: [floyd.gw](floyd.gw)
+- Document: [floyd.gw](floyd.gw)
 
-## 방법
+## Method
 
-문학적으로 푼 풀이이고, 다음을 차례로 다룬다.
+A literate solution that covers, in order:
 
-- 제곱 인수 없는 부분으로 묶기: 제곱수 손잡이를 넓혀 √2, √8, √18, …을
-  √2의 계수 하나로 다룬다
-- 대칭으로 탐색을 절반 덜기
-- 법 1의 64비트 고정소수점으로 정확히 더하기
-- 정렬된 두 표를 함께 훑는 중간에서 만나기
-- 오차 한계로 최적임을 증명하고, 최적 분할 여덟 개를 모두 늘어놓기
-- 패키지 `math/big`으로 하는 검증
+- Grouping by squarefree part: widening the "knob" of perfect squares so that
+  √2, √8, √18, … are handled as a single coefficient of √2
+- Halving the search by symmetry
+- Exact addition in 64-bit fixed point modulo 1
+- Meet-in-the-middle, scanning two sorted tables together
+- Proving optimality with error bounds, and listing all eight optimal partitions
+- Verification with the `math/big` package
 
-## 빌드
+## Building
 
-저장소 루트에서 부른다. 규칙은 [../Makefile](../Makefile)에 있다.
+Run from the repository root; the rules are in [../Makefile](../Makefile).
 
 ```sh
 make floyd  # floyd/floyd.go + floyd/floyd.pdf
-make clean  # 모든 예제의 중간 파일 삭제
+make clean  # remove intermediate files of every example
 ```

@@ -1,40 +1,45 @@
 # grayspan
 
-그래프의 신장 나무를 모두 만들되, 이웃한 두 나무가 변 하나만 다르게 늘어놓는다.
+Generates all spanning trees of a graph, listed so that adjacent trees differ in
+a single edge.
 
-- 문서: [grayspan.gw](grayspan.gw)
-- 바탕: 맬컴 스미스의 석사 논문(1997)을 바탕으로 커누스가 "조금 서둘러" 짠 CWEB
-  프로그램
-- 필요한 것: [go-sgb](https://github.com/sjnam/go-sgb)
+- Document: [grayspan.gw](grayspan.gw)
+- Based on: a CWEB program Knuth wrote "somewhat hastily" from Malcolm Smith's
+  master's thesis (1997)
+- Requires: [go-sgb](https://github.com/sjnam/go-sgb)
 
-## 방법
+## Method
 
-- 거의 나무의 첫 변을 줄여 되부르고, 끝나면 그 변을 지워(다리가 아닐 때만) 다시
-  되부른다.
-- 줄이기와 펴기는 이중 연결 리스트 위의 춤추는 고리로 한다.
-- 다리는 차수 1과 나란한 변이라는 어림 둘에 이어, 너비 우선 탐색으로 가린다.
+- Contract the first edge of the near-tree and recurse; when that is done,
+  delete the edge (only if it is not a bridge) and recurse again.
+- Contracting and uncontracting are done with dancing links on doubly linked
+  lists.
+- Bridges are detected by two heuristics, degree 1 and parallel edges, followed
+  by breadth-first search.
 
-## 원본과 다른 점
+## Differences from the original
 
-- 한 반복문에서 다른 반복문 몸통으로 뛰어드는 `goto`는 첫 반복문을 이름표로 펴서
-  옮겼다.
-- 덩치 큰 go-sgb 레코드 대신 작은 꼭짓점·호 구조체로 옮겨 담는다.
-- 원본의 결함 하나, 꼭짓점이 없는 그래프에서 세그폴트로 죽는 것을 고쳤다.
+- A `goto` that jumped from one loop into the body of another was ported by
+  unrolling the first loop into labels.
+- The bulky go-sgb records are copied into small vertex and arc structs.
+- One defect of the original, a segfault on a graph with no vertices, is fixed.
 
-## 검증
+## Verification
 
-- 그래프 396개에서 세 가지 자세함으로 원본과 출력·mems가 바이트까지 같다.
-- 행렬 나무 정리와 그레이 성질로 따로 검사했다.
+- On 396 graphs at three verbosity levels, the output and mems are byte-for-byte
+  identical to the original.
+- Checked separately with the matrix-tree theorem and the Gray property.
 
-## 성능
+## Performance
 
-전역이던 `mems`를 지역 변수로 옮기자, 1.4배 느리던 것이 원본보다 1.4배 빨라졌다.
+Moving `mems` from a global to a local variable turned a 1.4× slowdown into a
+1.4× speedup over the original.
 
-## 빌드
+## Building
 
-저장소 루트에서 부른다. 규칙은 [../Makefile](../Makefile)에 있다.
+Run from the repository root; the rules are in [../Makefile](../Makefile).
 
 ```sh
 make grayspan  # grayspan/grayspan.go + grayspan/grayspan.pdf
-make clean     # 모든 예제의 중간 파일 삭제
+make clean     # remove intermediate files of every example
 ```

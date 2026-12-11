@@ -1,44 +1,52 @@
 # spspan
 
-직병렬 그래프의 신장 나무를 모두 만들되, 이웃한 두 나무가 변 하나만 다르게
-늘어놓는다.
+Generates all spanning trees of a series-parallel graph, listed so that adjacent
+trees differ in a single edge.
 
-- 문서: [spspan.gw](spspan.gw)
-- 바탕: 커누스의 CWEB 프로그램 `spspan.w`(2017)와 그 그림 `spspan.mp`(2003)
-- 그림: [spspan.mp](spspan.mp) — 커누스의 그림 파일을 고쳐 쓴 것. 첫 그림은
-  [spgraph](../spgraph)도 쓴다.
+- Document: [spspan.gw](spspan.gw)
+- Based on: Knuth's CWEB program `spspan.w` (2017) and its figures `spspan.mp`
+  (2003)
+- Figures: [spspan.mp](spspan.mp), an adaptation of Knuth's figure file. Its
+  first figure is also used by [spgraph](../spgraph).
 
-## 방법
+## Method
 
-- 그래프는 `----ps-sp--sp` 같은 역폴란드 식으로 받아, 직렬(S)과 병렬(P) 가지가
-  층마다 번갈아 나오는 나무로 바꾼다.
-- 가지마다 *지정 자식*을 하나 두면 신장 나무가 하나로 정해진다. 지정 자식을
-  혼합 기수의 모듈러 그레이 부호로 돌리면 걸음마다 변이 하나 빠지고 하나 든다.
-- 돌릴 가지는 알고리즘 7.2.1.1L의 초점 포인터로 고른다.
+- The graph is given as a reverse Polish expression such as `----ps-sp--sp` and
+  turned into a tree whose series (S) and parallel (P) branches alternate from
+  level to level.
+- Choosing one *designated child* for each branch determines a spanning tree.
+  Running the designated children through a mixed-radix modular Gray code removes
+  one edge and adds one at each step.
+- The branch to change is chosen with the focus pointers of Algorithm 7.2.1.1L.
 
-## 원본과 다른 점
+## Differences from the original
 
-- 포인터 산술 대신 노드마다 제 번호(`num`)를 적어 두고, 잎과 가지를 두 슬라이스에
-  나눠 담는다. 크기는 식을 읽은 뒤 정하므로 원본의 `maxn` 한도가 없다.
-- 셈 `mems`는 `main`의 지역 변수로 두고, 초기화 함수는 제 셈을 돌려준다.
-- 원본의 결함 하나, 이항 연산자가 255개를 넘으면 나무 수를 틀리거나 세그폴트로
-  죽는 것을 고쳤다.
+- Instead of pointer arithmetic, each node records its own number (`num`), and
+  leaves and branches are kept in two slices. Their sizes are set after reading
+  the expression, so there is no `maxn` limit as in the original.
+- The `mems` counter is a local variable of `main`, and the initialization
+  functions return their own counts.
+- One defect of the original is fixed: with more than 255 binary operators it
+  miscounted the trees or died with a segfault.
 
-## 검증
+## Verification
 
-- 식 514개에서 세 가지 자세함으로 원본과 출력·mems·종료 부호가 바이트까지 같다.
-- 나무의 수를 닫힌 점화식으로, 그레이 성질을 출력을 따라가며 따로 검사했다.
+- On 514 expressions at three verbosity levels, the output, mems, and exit
+  status are byte-for-byte identical to the original.
+- The number of trees was checked separately with a closed recurrence, and the
+  Gray property by following the output.
 
-## 성능
+## Performance
 
-나무가 7억 개인 식에서 원본 3.3초, 이 판 5.3초. 셈과 출력을 빼도 그대로라,
-포인터를 쓸 때의 쓰기 장벽 검사와 경계 검사 탓으로 본다.
+On an expression with 700 million trees: original 3.3 s, this version 5.3 s. The
+gap stays the same with counting and output removed, so it is attributed to
+write-barrier checks for pointers and to bounds checks.
 
-## 빌드
+## Building
 
-저장소 루트에서 부른다. 규칙은 [../Makefile](../Makefile)에 있다.
+Run from the repository root; the rules are in [../Makefile](../Makefile).
 
 ```sh
 make spspan   # spspan/spspan.go + spspan/spspan.pdf
-make clean    # 모든 예제의 중간 파일 삭제
+make clean    # remove intermediate files of every example
 ```

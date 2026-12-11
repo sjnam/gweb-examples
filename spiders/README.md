@@ -1,38 +1,40 @@
 # spiders
 
-삼부작을 닫으며 [koda-ruskey](../koda-ruskey/)와 [li-ruskey](../li-ruskey/)를
-낡은 것으로 만든다. 같은 문제, 곧 완전 비순환 방향 그래프의 `x → y ⟹ 비트 x ≤
-비트 y`를 지키는 0/1 라벨링을 뿌리 비트가 한 번 뒤집히는 그레이 경로로 늘어놓는
-일을 다른 쪽에서 푼다.
+Closes the trilogy and makes [koda-ruskey](../koda-ruskey/) and
+[li-ruskey](../li-ruskey/) obsolete. It solves the same problem from another
+side: listing the 0/1 labelings of a totally acyclic digraph that respect
+`x → y ⟹ bit x ≤ bit y`, as a Gray path in which the root bit flips once.
 
-- 문서: [spiders.gw](spiders.gw)
-- 바탕: 커누스의 CWEB 프로그램
-- 그림: MetaPost 그림 넷
+- Document: [spiders.gw](spiders.gw)
+- Based on: Knuth's CWEB program
+- Figures: four MetaPost figures
 
-## 방법
+## Method
 
-- 준집합 `U_k`/`V_k`를 *조상* 사슬에 암묵적으로 실어, O(n²)어치 집합 전부를 선형
-  시간과 공간에 담는다.
-- 반사 부호의 홀짝을 n비트 산술 대신 `ueven`/`veven` 표 하나에서 읽어 낸다.
-- 깨어 있는 마디와 잠든 마디가 번갈아 있는 *활성 목록*의 블록이 미룬 플래그를
-  남기며 드나들어, 참으로 무반복인 생성기가 된다.
+- The sets `U_k`/`V_k` ride implicitly on *ancestor* chains, so O(n²) worth of
+  sets fit in linear time and space.
+- The parity of the reflected code is read from a single `ueven`/`veven` table
+  instead of n-bit arithmetic.
+- Blocks of an *active list*, alternating awake and asleep nodes, come and go
+  while leaving deferred flags behind, which yields a truly loopless generator.
 
-## 원본의 결함
+## The original's defect
 
-삽입 자리에 대한 커누스의 원래 점화식은 스물다섯 해 동안 틀린 채였고, 꼭짓점
-다섯 개짜리 거미가 그것을 깨뜨린다. 이 문서는 그 실패와 고침을 그림과 함께 짚어
-간다. 커누스가 2026년 6월에 받아들이고 이 저장소 지은이의 공으로 적었다.
+Knuth's original recurrence for the insertion point had been wrong for
+twenty-five years, and a spider with five vertices breaks it. This document walks
+through the failure and the fix, with figures. Knuth accepted the fix in June
+2026 and credited the author of this repository.
 
-## 검증
+## Verification
 
-CWEB 원본과 꼭짓점 7개 이하인 연결된 거미 10,067개 모두에서 `-v` 출력까지 맞춰
-보았다.
+Checked against the CWEB original, `-v` output included, on all 10,067 connected
+spiders with at most 7 vertices.
 
-## 빌드
+## Building
 
-저장소 루트에서 부른다. 규칙은 [../Makefile](../Makefile)에 있다.
+Run from the repository root; the rules are in [../Makefile](../Makefile).
 
 ```sh
 make spiders  # spiders/spiders.go + spiders/spiders.pdf
-make clean    # 모든 예제의 중간 파일 삭제
+make clean    # remove intermediate files of every example
 ```

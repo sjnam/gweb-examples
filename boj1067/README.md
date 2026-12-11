@@ -1,27 +1,32 @@
 # boj1067
 
-백준 온라인 저지 [1067번 「이동」](https://www.acmicpc.net/problem/1067)을 푼다. 길이
-N ≤ 60000인 두 수열을 원형으로 돌려 맞대어 곱의 합 S를 가장 크게 만드는 문제로,
-원형 상호상관을 NTT로 O(N log N)에 구한다.
+Solves Baekjoon Online Judge [problem 1067, "Shift"](https://www.acmicpc.net/problem/1067).
+Two sequences of length N ≤ 60000 are rotated against each other to maximize the
+sum of products S. The program computes the circular cross-correlation with an
+NTT in O(N log N).
 
-- 문서: [boj1067.gw](boj1067.gw)
-- 그림: MetaPost 그림 둘
-- 시험: 문제의 입력 예 셋, 무작위 입력의 무차별 대입 비교, 가장 큰 입력
+- Document: [boj1067.gw](boj1067.gw)
+- Figures: two MetaPost figures
+- Tests: the problem's three sample inputs, a brute-force comparison on random
+  inputs, and the largest input
 
-## 방법
+## Method
 
-- 한쪽 수열만 돌려도 되는 까닭
-- x₀만 제자리에 두고 뒤집어 상관을 원형 합성곱으로 바꾸기
-- 길이 2ⁿ의 선형 합성곱을 N으로 접어 원형 합성곱 얻기(S_k = c_k + c_{k+N})
-- 답이 998244353보다 작아 나머지 계산이 정확한 까닭
-- NTT 코드는 [ntt](../ntt) 예제에서 가져왔다
+- Why it suffices to rotate only one of the sequences
+- Reversing while keeping x₀ in place, which turns the correlation into a
+  circular convolution
+- Folding a linear convolution of length 2ⁿ by N to get the circular convolution
+  (S_k = c_k + c_{k+N})
+- Why arithmetic modulo 998244353 is exact here: every answer is smaller than
+  the modulus
+- The NTT code comes from the [ntt](../ntt) example
 
-## 빌드
+## Building
 
-저장소 루트에서 부른다. 규칙은 [../Makefile](../Makefile)에 있다.
+Run from the repository root; the rules are in [../Makefile](../Makefile).
 
 ```sh
 make boj1067  # boj1067/boj1067.go + boj1067/boj1067_test.go + boj1067/boj1067.pdf
 go test ./boj1067
-make clean    # 모든 예제의 중간 파일 삭제
+make clean    # remove intermediate files of every example
 ```

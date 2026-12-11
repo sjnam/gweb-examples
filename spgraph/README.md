@@ -1,37 +1,42 @@
 # spgraph
 
-`----ps-sp--sp` 같은 직병렬 식을 Stanford GraphBase 그래프 파일로 바꾼다. 커누스가
-`spspan`을 `grayspan`과 견주려고 짠 짧은 프로그램이다.
+Turns a series-parallel expression such as `----ps-sp--sp` into a Stanford
+GraphBase graph file. Knuth wrote this short program to compare `spspan` with
+`grayspan`.
 
-- 문서: [spgraph.gw](spgraph.gw)
-- 바탕: 커누스의 CWEB 프로그램 `spgraph.w`(2017)
-- 함께 볼 것: [spspan](../spspan), [grayspan](../grayspan), [grayspspan](../grayspspan)
-- 그림: [../spspan/spspan.mp](../spspan/spspan.mp)의 첫 그림을 `spspan`과 나눠 쓴다.
-- 필요한 것: [go-sgb](https://github.com/sjnam/go-sgb)
+- Document: [spgraph.gw](spgraph.gw)
+- Based on: Knuth's CWEB program `spgraph.w` (2017)
+- See also: [spspan](../spspan), [grayspan](../grayspan), [grayspspan](../grayspspan)
+- Figures: shares the first figure of [../spspan/spspan.mp](../spspan/spspan.mp)
+  with `spspan`.
+- Requires: [go-sgb](https://github.com/sjnam/go-sgb)
 
-## 방법
+## Method
 
-- 식을 스택으로 읽어 이진 나무로 바꾼다(`spspan`과 같다).
-- 나무를 위에서 내려가며, 직렬 연산마다 가운데 꼭짓점을 하나 들이고 잎마다 변을
-  놓는다.
+- Read the expression with a stack and turn it into a binary tree (as in
+  `spspan`).
+- Walk down the tree, introducing a middle vertex for each series operation and
+  placing an edge at each leaf.
 
-## 원본과 다른 점
+## Differences from the original
 
-- `spspan`과 같은 결함, 이항 연산자가 255개를 넘으면 엉뚱한 그래프를 저장하는
-  것을 고쳤다.
-- go-sgb의 `SaveGraph`는 이상 비트 대신 오류를 돌려주므로, 오류가 나면 원본처럼
-  `-2`로 치고 `fffffffe`로 찍는다.
+- The same defect as in `spspan`, saving a wrong graph when there are more than
+  255 binary operators, is fixed.
+- go-sgb's `SaveGraph` returns an error instead of anomaly bits, so on an error
+  it counts as `-2` and prints `fffffffe`, as the original does.
 
-## 검증
+## Verification
 
-- 식 514개에서 원본과 저장 파일·출력·종료 부호가 바이트까지 같다.
-- 올바른 식 504개에서 `spspan`과 `grayspspan`이 센 나무 수가 같다.
+- On 514 expressions the saved files, output, and exit status are byte-for-byte
+  identical to the original.
+- On 504 valid expressions, `spspan` and `grayspspan` count the same number of
+  trees.
 
-## 빌드
+## Building
 
-저장소 루트에서 부른다. 규칙은 [../Makefile](../Makefile)에 있다.
+Run from the repository root; the rules are in [../Makefile](../Makefile).
 
 ```sh
 make spgraph   # spgraph/spgraph.go + spgraph/spgraph.pdf
-make clean     # 모든 예제의 중간 파일 삭제
+make clean     # remove intermediate files of every example
 ```

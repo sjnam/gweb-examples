@@ -1,56 +1,56 @@
 # tarjan-strong
 
-**타잔의 강한 성분**. 깊이 우선 한 번으로 강한 성분을 모두 찾고, 증서도 함께
-내놓는다.
+**Tarjan's strong components.** A single depth-first search finds every strong
+component and also produces a certificate.
 
-- 문서: [tarjan-strong.gw](tarjan-strong.gw)
-- 바탕: 커누스의 CWEB `tarjan-strong.w`(곧 나올 프리패시클 12a의 알고리즘
-  7.4.1.2T)
-- 필요한 것: [go-sgb](https://github.com/sjnam/go-sgb)
-- 그림: MetaPost 그림 셋. 도우미 [tarjan-strong.mp](tarjan-strong.mp)는
-  [tarjan-strong-and-weak](../tarjan-strong-and-weak/)와 함께 쓴다.
-- 다음 읽을거리: [tarjan-strong-and-weak](../tarjan-strong-and-weak/)
+- Document: [tarjan-strong.gw](tarjan-strong.gw)
+- Based on: Knuth's CWEB `tarjan-strong.w` (Algorithm 7.4.1.2T of the
+  forthcoming prefascicle 12a)
+- Requires: [go-sgb](https://github.com/sjnam/go-sgb)
+- Figures: three MetaPost figures. The helper [tarjan-strong.mp](tarjan-strong.mp)
+  is shared with [tarjan-strong-and-weak](../tarjan-strong-and-weak/).
+- Read next: [tarjan-strong-and-weak](../tarjan-strong-and-weak/)
 
-## 증서
+## The certificate
 
-- 성분마다 강한 연결을 지켜 주는 `tree`와 `inner` 호
-- 응축 그래프의 호마다 `link` 하나
+- `tree` and `inner` arcs that witness the strong connectivity of each component
+- One `link` for each arc of the condensation
 
-## 커누스의 틀린 규칙
+## Knuth's wrong rule
 
-커누스 자신의 노트에는 그가 처음에 잘못 잡았던 규칙, 곧 나무 자식이 LOW를 비길
-때 부모의 안쪽 호를 버리는 규칙이 적혀 있다. 이 문서는 그 틀린 판을 지어 그의
-다섯 호짜리 반례에 돌려 실패를 되살린다.
+Knuth's own notes record a rule he first got wrong: dropping the parent's inner
+arc when a tree child ties on LOW. This document builds that wrong version and
+runs it on his five-arc counterexample to reproduce the failure.
 
-## 커누스의 LOW는 lowlink가 아니다
+## Knuth's LOW is not lowlink
 
-여기서 LOW는 패시클이 *내리막 경로*와 호의 *성숙*으로 정의하는
-이브–쿠르키수오니오 판이지, 타잔의 1972년 lowlink가 아니다.
+LOW here is the Eve–Kurki-Suonio version, which the fascicle defines with
+*downhill paths* and the *maturity* of arcs, not Tarjan's 1972 lowlink.
 
-- 나무가 아닌 호 `v→u`는 PRE(u)가 아니라 LOW(u)를 돌려준다.
-- 그래서 "LOW가 같으면 성분도 같다"는 거짓이다(무작위 방향 그래프 500개 가운데
-  168개에서 깨졌다).
-- 그 때문에 꺼내기 검사가 `≥`다.
+- A non-tree arc `v→u` contributes LOW(u), not PRE(u).
+- So "equal LOW implies the same component" is false (it failed on 168 of 500
+  random digraphs).
+- That is why the pop test is `≥`.
 
-## 원본과 다른 점
+## Differences from the original
 
-옮긴 판은 C의 `low`/`rep` 합집합을 *책*이 정한 부호화(한 필드 안의 `SENT +
-v′`)로 바꾼다. 그래야 mem 수가 맞고, 원본의 포인터 주소 검사 `exit(-666)`도 지울
-수 있다.
+The port replaces C's `low`/`rep` union with the encoding fixed by *the book*
+(`SENT + v′` in a single field). That makes the mem counts agree and lets the
+original's pointer-address check `exit(-666)` go away.
 
-## 검증
+## Verification
 
-C 원본과 출력과 mems가 바이트까지 같다.
+The output and mems are byte-for-byte identical to the C original.
 
-- SGB의 로제 그래프(꼭짓점 1022개, 성분 77개)와 무작위 방향 그래프 1615개에서
-  맞춰 보았다.
-- 증서는 다시 1500개에서 뜻이 맞는지 따로 검사했다.
+- Checked on SGB's Roget graph (1022 vertices, 77 components) and 1615 random
+  digraphs.
+- The certificates were checked separately for meaning on another 1500.
 
-## 빌드
+## Building
 
-저장소 루트에서 부른다. 규칙은 [../Makefile](../Makefile)에 있다.
+Run from the repository root; the rules are in [../Makefile](../Makefile).
 
 ```sh
 make tarjan-strong  # tarjan-strong/tarjan-strong.go + tarjan-strong/tarjan-strong.pdf
-make clean          # 모든 예제의 중간 파일 삭제
+make clean          # remove intermediate files of every example
 ```

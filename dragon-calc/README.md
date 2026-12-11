@@ -1,35 +1,35 @@
 # dragon-calc
 
-데킹의 일반화된 용 곡선과, 그의 *다이아몬드와 용* 노트에 나오는 타일 계산을 위한
-대화형 계산기다.
+An interactive calculator for Dekking's generalized dragon curves and the tile
+computations in his note *Diamonds and dragons*.
 
-- 문서: [dragon-calc.gw](dragon-calc.gw)
-- 바탕: 커누스의 2010년 CWEB 프로그램
-- 그림: MetaPost 그림 둘
+- Document: [dragon-calc.gw](dragon-calc.gw)
+- Based on: Knuth's 2010 CWEB program
+- Figures: two MetaPost figures
 
-## 다루는 것
+## What it covers
 
-- 글자 `D`와 `U`로 된 접기 수열
-- 곡선을 두 배(또는 다섯 배)로 만드는 접기 곱
-- 좌표의 합이 홀수인 가우스 정수로서의 타일
-- 허수부에 유클리드를 돌려 얻은 에르미트 표준형 기저로 나눈 (2+2i)z에 대한
-  합동류
-- 평면을 채우는 경로 위에서의 타일 인수분해
-- MetaPost 출력
+- Folding sequences written with the letters `D` and `U`
+- Folding products, which double (or quintuple) a curve
+- Tiles as Gaussian integers whose coordinates have an odd sum
+- Congruence classes modulo (2+2i)z, reduced by a Hermite normal form basis
+  obtained by running Euclid on the imaginary parts
+- Tile factorizations along plane-filling paths
+- MetaPost output
 
-## 원본과 다른 점
+## Differences from the original
 
-답은 원본과 줄 단위로 같다.
+The answers match the original line for line.
 
-- 원본에서 `goto`의 거미줄은 이름표 붙은 반복문이 되었다.
-- 134 MB짜리 정적 표는 필요한 만큼만 잡는 것이 되었다.
-- 닫힌 경로에서 나던 0으로 나누기는 이제 걸러 낸다.
+- The original's web of `goto`s became labeled loops.
+- A 134 MB static table became one allocated only as large as needed.
+- The division by zero that occurred on closed paths is now caught.
 
-## 빌드
+## Building
 
-저장소 루트에서 부른다. 규칙은 [../Makefile](../Makefile)에 있다.
+Run from the repository root; the rules are in [../Makefile](../Makefile).
 
 ```sh
 make dragon-calc  # dragon-calc/dragon-calc.go + dragon-calc/dragon-calc.pdf
-make clean        # 모든 예제의 중간 파일 삭제
+make clean        # remove intermediate files of every example
 ```

@@ -1,74 +1,82 @@
 # celtic-paths
 
-켈트 매듭을 찍는다. 정사각형 타일마다 모퉁이와 변의 가운데, 여덟 점을 잇는
-선분을 하나나 둘 두어 고리를 짜면, 프로그램이 커누스의 전용 글꼴
-CELTICA/CELTICB로 조판할 TeX 파일을 내놓는다.
+Prints Celtic knots. Weave loops by placing one or two segments on each square
+tile, joining its eight points (the corners and the midpoints of the sides), and
+the program produces a TeX file typeset with Knuth's special fonts
+CELTICA/CELTICB.
 
-- 문서: [celtic-paths.gw](celtic-paths.gw)
-- 바탕: 커누스의 CWEB 프로그램(2026년 10월 29일 판)
-- 그림: MetaPost 그림 하나
+- Document: [celtic-paths.gw](celtic-paths.gw)
+- Based on: Knuth's CWEB program (version of 29 October 2026)
+- Figures: one MetaPost figure
 
-## 방법
+## Method
 
-- 흑백은 한 번 훑어 칠한다.
-- 그림 바깥은 스택을 배열 안에 엮은 깊이 우선 탐색으로 찾는다.
-- 엇갈리지 않는 두 선분의 가운데 영역은 둘레에서 두 토막으로 갈리므로 "마법의
-  표"로 건너뛴다.
+- Black and white are painted in a single sweep.
+- The outside of the picture is found by depth-first search with the stack
+  threaded through an array.
+- The middle region of two non-crossing segments is cut into two pieces by the
+  boundary, so it is skipped with a "magic table".
 
-## 원본과의 관계
+## Relation to the original
 
-처음 옮긴 2017년 판에서 찾아 알린 것들이다.
+These were found in the 2017 version during the first port and reported:
 
-- 배열 `codetable[0x1425]`를 두 번 대입해, 규칙에 맞는 타일 `1427`을 거절하는
-  오타
-- 배열 밖을 읽고 쓰던 곳
-- 글꼴의 결함 둘: `0514`와 `0527`이 이웃 글자와 똑같이 그려져 끈이 끊긴다
+- A typo that assigns `codetable[0x1425]` twice and so rejects the legal tile
+  `1427`
+- Places that read and wrote outside arrays
+- Two defects in the fonts: `0514` and `0527` are drawn exactly like their
+  neighbors, so the strands break
 
-커누스가 앞의 것들과 `0514`를 고쳤다. 글자 `0527`(자리 `0270`)은 아직 그대로라,
-문서에 `.mf`의 고칠 줄을 적었다.
+Knuth fixed the first ones and `0514`. Character `0527` (position `0270`) is
+still unchanged, so the document gives the lines of the `.mf` file to fix.
 
-## 조판에 필요한 것
+## What typesetting needs
 
-이 문서를 조판하려면 커누스 누리집의 `celtica.mf`, `celticb.mf`, `celtica13.mf`,
-`celticb13.mf`를 TeX이 찾는 곳에 두어야 한다.
+To typeset the output, put `celtica.mf`, `celticb.mf`, `celtica13.mf`, and
+`celticb13.mf` from Knuth's home page where TeX can find them.
 
-## 예제 입력
+## Sample inputs
 
-커누스의 1985년 크리스마스 카드 "Adoremus"(*Selected Papers on Fun and Games*
-46장, 640~641쪽)의 그림을 스캔에서 판독해 옮겼다.
+The pictures from Knuth's 1985 Christmas card "Adoremus" (*Selected Papers on
+Fun and Games*, chapter 46, pages 640–641) were read off a scan and transcribed.
 
-- [adoremus-star.txt](adoremus-star.txt): 별. 16×16 타일. 짧은 고리 여덟과 긴
-  고리 둘로, 책이 낸 퍼즐의 답과 같다.
-- [adoremus-kings.txt](adoremus-kings.txt): 세 왕. 50×48 타일, 1269칸. 가닥
-  일곱 개로, 642쪽의 답과 같다.
-- [adoremus.txt](adoremus.txt): 글자 ADOREMUS의 바탕 격자. 11×51 타일. 둥근
-  머리가 한 칸씩 엇갈려 붙어 끈이 한 가닥이고, 642쪽의 답과 같다.
-- [adoremus-letters.txt](adoremus-letters.txt): ADOREMUS의 흰 칸 지도. 안쪽
-  모퉁이 8×48을 한 줄에 하나씩 적고, `#`이 흰 칸이다.
+- [adoremus-star.txt](adoremus-star.txt): the star. 16×16 tiles. Eight short
+  loops and two long ones, matching the answer to the puzzle posed in the book.
+- [adoremus-kings.txt](adoremus-kings.txt): the three kings. 50×48 tiles, 1269
+  cells. Seven strands, matching the answer on page 642.
+- [adoremus.txt](adoremus.txt): the background grid of the letters ADOREMUS.
+  11×51 tiles. The round heads are attached one cell apart in alternation, so the
+  cord is a single strand, matching the answer on page 642.
+- [adoremus-letters.txt](adoremus-letters.txt): the map of white cells for
+  ADOREMUS. The 8×48 inner corners, one row per line; `#` marks a white cell.
 
 ```sh
 go run celtic-paths.go < adoremus-star.txt > star.tex
 ```
 
-내놓은 `star.tex`를 plain TeX 문서에서 `\input`하면 그림이 찍힌다. 세 그림
-모두 선의 경로와 엇갈림의 위아래를 스캔과 견주어 맞췄다.
+`\input` the resulting `star.tex` in a plain TeX document to print the picture.
+For all three pictures the paths of the strands and the over/under of every
+crossing were checked against the scan.
 
-글자 ADOREMUS는 이 프로그램만으로는 나오지 않는다. 이 프로그램은 둘러싸인 칸을
-늘 검게 칠하기 때문이다. 글꼴에는 타일 `1537`의 배경 열여섯 가지(글자 0~15)가
-모두 있으므로, `adoremus.txt`의 출력에서 `1537`의 글자 번호에 흰 귀퉁이의
-비트(오른쪽 위 1, 왼쪽 위 2, 왼쪽 아래 4, 오른쪽 아래 8)를 더하면 된다. 판독한
-방법과 세 그림은 문서의 "크리스마스 카드" 절에 실었다.
+The letters ADOREMUS do not come out of this program alone, because it always
+paints enclosed cells black. The fonts contain all sixteen backgrounds of tile
+`1537` (characters 0–15), so in the output for `adoremus.txt` it is enough to
+add the bits of the white corners (upper right 1, upper left 2, lower left 4,
+lower right 8) to the character numbers of `1537`. How the card was read, and
+the three pictures, are in the document's "Christmas card" section.
 
-## 검증
+## Verification
 
-- 원본과 입력 4525개에서 표준 출력, 표준 오류, 종료 부호가 바이트까지 같다.
-- 안팎 칠하기는 합집합-찾기로 따로 구한 것과 302개에서 같다.
+- On 4525 inputs the standard output, standard error, and exit status are
+  byte-for-byte identical to the original.
+- On 302 inputs the inside/outside painting matches one computed separately with
+  union-find.
 
-## 빌드
+## Building
 
-저장소 루트에서 부른다. 규칙은 [../Makefile](../Makefile)에 있다.
+Run from the repository root; the rules are in [../Makefile](../Makefile).
 
 ```sh
 make celtic-paths  # celtic-paths/celtic-paths.go + celtic-paths/celtic-paths.pdf
-make clean         # 모든 예제의 중간 파일 삭제
+make clean         # remove intermediate files of every example
 ```

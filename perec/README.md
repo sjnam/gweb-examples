@@ -1,31 +1,33 @@
 # perec
 
-조르주 페렉의 *인생 사용법*을 그 두 제약에서 다시 짓는다.
+Rebuilds Georges Perec's *Life A User's Manual* from its two constraints.
 
-- 문서: [perec.gw](perec.gw)
-- 필요한 것: [go-sgb](https://github.com/sjnam/go-sgb)
-- 그림: 그 자리에서 luamplib이 그리는 MetaPost 그림 셋
+- Document: [perec.gw](perec.gw)
+- Requires: [go-sgb](https://github.com/sjnam/go-sgb)
+- Figures: three MetaPost figures drawn on the spot by luamplib
 
-## 두 제약
+## The two constraints
 
-- **나이트 투어.** 소설의 99개 장은 방 10×10 격자의 나이트 투어를 따라가는데,
-  (1,10)의 지하실만 빠진다. 페렉이 일부러 낸 흠인 *클리나멘*이고, 그 때문에
-  65장과 66장 사이에 규칙에 어긋나는 대각 걸음이 하나 생긴다.
-- **그레코라틴 방진.** 장마다 무엇이 담기는지는 10차 그레코라틴 방진이 정한다.
-  그 100쌍 가운데 99쌍이 쓰이고, 빠진 하나가 클리나멘의 몫이다.
+- **A knight's tour.** The novel's 99 chapters follow a knight's tour of a 10×10
+  grid of rooms, skipping only the cellar at (1,10). This is the *clinamen*,
+  Perec's deliberate flaw, and it creates one illegal diagonal step between
+  chapters 65 and 66.
+- **A Graeco-Latin square.** What goes into each chapter is fixed by a
+  Graeco-Latin square of order 10. Of its 100 pairs, 99 are used; the missing one
+  is the clinamen's share.
 
-## 프로그램이 하는 일
+## What the program does
 
-- SGB의 `Board`로 나이트 판을 짓고, 옮겨 적은 것을 믿는 대신 **판 자신의 호에
-  견주어** 페렉의 순서를 확인한다.
-- 견주어 볼 흠 없는 투어를 얻으려고 바른스도르프 규칙도 돌린다.
-- 10차 그레코라틴 방진도 되짚어 짓는다.
+- Builds the knight's board with SGB's `Board` and checks Perec's order **against
+  the board's own arcs** rather than trusting the transcription.
+- Also runs Warnsdorf's rule, to get a flawless tour for comparison.
+- Rebuilds a Graeco-Latin square of order 10 by backtracking.
 
-## 빌드
+## Building
 
-저장소 루트에서 부른다. 규칙은 [../Makefile](../Makefile)에 있다.
+Run from the repository root; the rules are in [../Makefile](../Makefile).
 
 ```sh
 make perec  # perec/perec.go + perec/perec.pdf
-make clean  # 모든 예제의 중간 파일 삭제
+make clean  # remove intermediate files of every example
 ```

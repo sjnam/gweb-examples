@@ -1,57 +1,59 @@
 # back-20q
 
-돈 우즈의 *스무 문제*를 푼다. 스무 개의 객관식 문항이 모두 자기가 인쇄된
-답안지를 두고 하는 말이다("답이 A인 첫 문항은…", "이 시험에서 얻을 수 있는 최고
-점수는…").
+Solves Don Woods's *Twenty Questions*: twenty multiple-choice questions, every
+one of which is about the answer sheet it is printed on ("The first question
+whose answer is A is…", "The maximum score achievable on this test is…").
 
-- 문서: [back-20q.gw](back-20q.gw)
-- 바탕: 커누스의 CWEB 프로그램과 변경 파일 둘
-- 그림: MetaPost 그림 셋
+- Document: [back-20q.gw](back-20q.gw)
+- Based on: Knuth's CWEB program and two change files
+- Figures: three MetaPost figures
 
-## 방법
+## Method
 
-다섯 비트 후보 집합 위의 백트래킹이다. 문항마다 그 자리에서 판정할 수 있는
-부분과 스무 글자가 다 정해져야 알 수 있는 부분으로 갈라 두고, 강제된 글자 하나가
-이웃한 문항들로 줄줄이 번져 간다.
+Backtracking over five-bit candidate sets. Each question is split into the part
+that can be judged on the spot and the part that can only be known once all
+twenty letters are fixed, and a single forced letter propagates through the
+neighboring questions in a chain.
 
-문서는 스무 문항을 모두 인용하고(더 읽기 전에 직접 풀어 보시라) 절 하나에 문항
-하나씩 코드로 옮긴다.
+The document quotes all twenty questions (try solving them yourself before
+reading on) and turns each question into code in its own section.
 
-## 원본에서 고친 결함
+## Defects fixed in the original
 
-발표된 CWEB에서 잘못 둘을 찾아 고쳤다.
+Two mistakes in the published CWEB were found and fixed.
 
-- 닿을 수 없는 줄 때문에 18번을 틀릴 수가 없었다.
-- 뒤집힌 검사 때문에 15번이 사실은 맞는데도 틀린 것으로 매겨질 수 있었다.
+- An unreachable line meant that question 18 could never be wrong.
+- An inverted test meant that question 15 could be marked wrong when it was
+  actually right.
 
-그 탓에 원본은 옳은 답안지 14장을 잃고 그른 답안지 5장을 얻었다. 퍼즐 자체의
-답은 그대로다. 최고 점수는 19점이고, 20번을 맞히면서 그 점수에 닿는 답안지는
-정확히 하나다.
+Because of these the original lost 14 correct answer sheets and gained 5 wrong
+ones. The answer to the puzzle itself is unchanged: the maximum score is 19, and
+exactly one answer sheet reaches it while getting question 20 right.
 
-## 검증
+## Verification
 
-- 고친 원본과 거짓 패턴 211가지 모두에서 맞춰 보았다.
-- 영문 문제에서 새로 쓴 독립 채점기와도 맞춰 보았다.
-- 탐색 순서를 열두 가지로 바꾼 것과도 맞춰 보았다.
+- Checked against the fixed original on all 211 falsity patterns.
+- Checked against an independent grader written from the English statement.
+- Checked against twelve different search orders.
 
-## 변경 파일
+## Change files
 
-커누스의 변경 파일 둘도 GWEB 변경 파일로 함께 옮겼다.
+Knuth's two change files were ported as GWEB change files too.
 
 - [back-20q-backmod9,15.ch](back-20q-backmod9,15.ch)
 - [back-20q-backmod9,15-indet.ch](back-20q-backmod9,15-indet.ch)
 
-저마다 문항 두엇을 고쳐 쓰고 제 답을 보고한다. 그 가운데 첫째는 15번 결함이
-어디서 왔는지 짐작하게 한다. 그 문구대로라면 다섯 선택지가 가지런히 늘어서서
-문제의 경우가 사라지기 때문이다.
+Each rewrites a question or two and reports its own answers. The first one hints
+at where the question 15 defect came from: with its wording the five choices line
+up neatly and the troublesome case disappears.
 
-## 빌드
+## Building
 
-저장소 루트에서 부른다. 규칙은 [../Makefile](../Makefile)에 있다.
+Run from the repository root; the rules are in [../Makefile](../Makefile).
 
 ```sh
 make back-20q                    # back-20q/back-20q.go + back-20q/back-20q.pdf
-make back-20q-backmod9,15        # back-20q-backmod9,15.ch 판 -> back-20q/back-20q-backmod9_15/
-make back-20q-backmod9,15-indet  # back-20q-backmod9,15-indet.ch 판 -> back-20q/back-20q-backmod9_15-indet/
-make clean                       # 모든 예제의 중간 파일 삭제
+make back-20q-backmod9,15        # back-20q-backmod9,15.ch variant -> back-20q/back-20q-backmod9_15/
+make back-20q-backmod9,15-indet  # back-20q-backmod9,15-indet.ch variant -> back-20q/back-20q-backmod9_15-indet/
+make clean                       # remove intermediate files of every example
 ```

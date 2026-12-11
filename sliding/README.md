@@ -1,60 +1,63 @@
 # sliding
 
-미닫이 블록 퍼즐을 두루 푸는 엔진이다.
+A general-purpose engine for sliding block puzzles.
 
-- 문서: [sliding.gw](sliding.gw)
-- 바탕: 커누스의 CWEB 프로그램
-- 필요한 것: [go-sgb](https://github.com/sjnam/go-sgb)
+- Document: [sliding.gw](sliding.gw)
+- Based on: Knuth's CWEB program
+- Requires: [go-sgb](https://github.com/sjnam/go-sgb)
 
-## 풀 수 있는 퍼즐
+## Puzzles it can solve
 
-- 0/1 무늬로 주는 조각이 15종류까지
-- 죽은 칸이 있는 판
-- 이동 방식 여섯: 조각 하나를 한 칸, 조각 하나를 곧게 아무 거리나, 조각 하나를
-  아무 길로나, 그리고 저마다의 "초조각" 판으로 블록 몇 개가 함께 미끄러지는 것
+- Up to 15 kinds of pieces, given as 0/1 patterns
+- Boards with dead cells
+- Six move styles: one piece by one step, one piece any distance in a straight
+  line, one piece along any path, and a "superpiece" version of each, in which
+  several blocks slide together
 
-## 방법
+## Method
 
-- 너비 우선 탐색은 거리 층을 마지막 셋만 들고 있다. 크기가 제각각인 꾸러미를
-  상대 해시 사슬 고리로 엮은 순환 표에 담고, 이기는 수순도 되찾는다.
-- 표가 처음을 잊었으면 더 가까운 목표로 다시 시작한다.
-- 초조각은 "부딪힌다" 방향 그래프의 이상이고, 말끔한 백트래킹이 그것을 만들어
-  낸다.
+- The breadth-first search keeps only the last three distance levels. Packed
+  positions of varying size are stored in a circular table linked by relative
+  hash chains, and the winning line is recovered as well.
+- If the table has forgotten the start, the search restarts toward a nearer
+  goal.
+- Superpieces are ideals of the "bumps" digraph, and a tidy backtrack generates
+  them.
 
-## 원본의 결함
+## The original's defect
 
-옮기다가 진짜 결함을 만났다. 방식 5에서 커누스는 같은 앞 배치에서 이미 닿은
-배치를 만나면 더 나아가지 않는데, 근거는 조각 하나만 움직였다는 것이다. 조각
-하나에는 맞지만 초조각에는 틀리다. 모양이 같은 조각이 있으면 서로 다른 초조각이
-같은 배치에 이를 수 있기 때문이다.
+The port ran into a real defect. In style 5 Knuth stops when he meets a position
+already reached from the same predecessor, on the grounds that only one piece
+moved. That is right for a single piece but wrong for superpieces: if some pieces
+have the same shape, different superpieces can reach the same position.
 
-그래서 원본은 배치를 한 층 늦게 놓고(무작위 1800번 가운데 8번), 4수면 되는 것을
-5수라고 답할 수 있다. 초조각마다 도장을 찍어 고친다.
+So the original can place a position one level too late (8 times in 1800 random
+runs) and report 5 moves where 4 suffice. Stamping each superpiece fixes it.
 
-함께 고친 것들이다.
+Fixed along with it:
 
-- 꾸린 배치를 찍을 때의 부호 확장 오류
-- 정의하지 않은 조각 이름을 막지 않아 `off[-1]`을 읽는 것
+- A sign-extension error when printing packed positions
+- Undefined piece names were not rejected, so `off[-1]` was read
 
-64비트 hi/lo 포인터 쌍은 그냥 `uint64`가 되었다. 훗날의 독자가 이 대목에서
-웃으리라고 커누스가 미리 적어 둔 바다.
+The 64-bit hi/lo pointer pairs simply became `uint64`, just as Knuth had
+predicted that future readers would laugh at this passage.
 
-## 검증
+## Verification
 
-- 고친 C와 2178번의 실행(여섯 방식, 모든 자세히 찍기 단계)에서 바이트까지 같다.
-- 따로 짠 파이썬 너비 우선 탐색기가 층마다 확인해 준다.
+- Byte-for-byte identical to the fixed C in 2178 runs (six styles, every
+  verbosity level).
+- A separately written Python breadth-first searcher confirms each level.
 
-## 얼굴
+## A face
 
-커누스는 멋진 사용자 인터페이스를 마련하지 못한 것을 사과했다. 그 얼굴은
-[ui/](ui)에 따로 달았다. 이 엔진은 손대지 않고 하위
-프로세스로 부린다.
+Knuth apologized for not providing a fancy user interface. That face lives
+separately in [ui/](ui). It drives this engine, unmodified, as a subprocess.
 
-## 빌드
+## Building
 
-저장소 루트에서 부른다. 규칙은 [../Makefile](../Makefile)에 있다.
+Run from the repository root; the rules are in [../Makefile](../Makefile).
 
 ```sh
 make sliding  # sliding/sliding.go + sliding/sliding.pdf
-make clean    # 모든 예제의 중간 파일 삭제
+make clean    # remove intermediate files of every example
 ```

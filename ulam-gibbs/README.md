@@ -1,44 +1,48 @@
 # ulam-gibbs
 
-*울람 수*(1, 2, 3, 4, 6, 8, 11, … — 저마다 앞선 두 수의 합으로 나타나는 방법이
-꼭 하나인 가장 작은 수)를 필립 깁스의 방법으로 수십억 개 셈한다.
+Computes billions of *Ulam numbers* (1, 2, 3, 4, 6, 8, 11, …, each the smallest
+number expressible in exactly one way as a sum of two earlier ones) with Philip
+Gibbs's method.
 
-- 문서: [ulam-gibbs.gw](ulam-gibbs.gw)
-- 바탕: 커누스의 CWEB 프로그램(2026년 10월 29일 판)
-- 그림: 프로그램이 N = 10⁶에 대해 그리는 히스토그램
+- Document: [ulam-gibbs.gw](ulam-gibbs.gw)
+- Based on: Knuth's CWEB program (version of 29 October 2026)
+- Figures: the histogram the program draws for N = 10⁶
 
-## 방법
+## Method
 
-슈타이너베르거는 λ ≈ 2.443443에 대해 U_n/λ mod 1이 거의 언제나 [1/3..2/3]에
-떨어지는 것을 알아챘고, 깁스는 그것을 O(N) 알고리즘으로 바꾸었다.
+Steinerberger noticed that for λ ≈ 2.443443, U_n/λ mod 1 almost always falls in
+[1/3..2/3], and Gibbs turned that into an O(N) algorithm.
 
-- 후보마다 최근 울람 수의 창 위에서 짧은 무차별 탐색을 하거나, 짧게 정렬된
-  *이상값* 목록에 기대어 판정한다.
-- 바이트당 18비트 부호화가 울람 여부 표를 .778N 바이트에 꾸린다.
+- Each candidate is decided either by a short brute-force search over a window of
+  recent Ulam numbers or by consulting a short sorted list of *outliers*.
+- Packing 18 bits into each byte squeezes the table of which numbers are Ulam
+  numbers into .778N bytes.
 
-## 원본의 결함과 고침
+## The original's defect and its fix
 
-2017년 판을 옮기다가 진짜 결함을 만났다. 줄 `else @<outlier tests@>;`가 중괄호
-없이 짜이는 탓에 `else`가 첫 문장만 다스리고, 표현을 찾지 못한 무차별 탐색
-뒤에는 언제나 낡은 한계를 단 채 닻 반복문까지 돌아갔다.
+Porting the 2017 version turned up a real defect. Because the line `else
+@<outlier tests@>;` is tangled without braces, the `else` governs only the first
+statement, and after a brute-force search that found no representation, control
+always went on to the anchor loop with a stale bound.
 
-- 기본 λ에서는 그런 일이 한 번(u = 25) 일어나고 탈이 없다.
-- 그러나 성긴 근삿값에서는 C 프로그램이 틀린 울람 수를 찍었다(선택지 `p22 q9`는
-  U₇₀₀부터 어긋난다).
+- With the default λ this happens once (u = 25) and does no harm.
+- But with a coarse approximation the C program printed wrong Ulam numbers (the
+  option `p22 q9` goes wrong from U₇₀₀ on).
 
-이것과 잔 흠 여섯(`m`의 기본값, `malloc`으로 잡은 간격 통계 등)을 알리자
-커누스가 2026년 10월 29일 판에서 모두 고쳤고, 이 판은 그 새 판을 따른다.
+After this and six minor flaws (the default value of `m`, gap statistics
+allocated with `malloc`, and so on) were reported, Knuth fixed them all in the
+version of 29 October 2026, and this version follows the new one.
 
-## 검증
+## Verification
 
-새 판 C와 선택지 조합 48가지에서 맞춰 보았고, 표준 출력과 표준 오류와 mems와
-끝내기 부호와 METAPOST 히스토그램이 모두 같다.
+Checked against the new C version on 48 combinations of options: standard
+output, standard error, mems, exit status, and the METAPOST histogram all agree.
 
-## 빌드
+## Building
 
-저장소 루트에서 부른다. 규칙은 [../Makefile](../Makefile)에 있다.
+Run from the repository root; the rules are in [../Makefile](../Makefile).
 
 ```sh
 make ulam-gibbs  # ulam-gibbs/ulam-gibbs.go + ulam-gibbs/ulam-gibbs.pdf
-make clean       # 모든 예제의 중간 파일 삭제
+make clean       # remove intermediate files of every example
 ```

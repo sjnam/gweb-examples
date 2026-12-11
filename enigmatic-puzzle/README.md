@@ -1,77 +1,82 @@
 # enigmatic-puzzle
 
-TAOCP 7.2.2.8에 나오는 125글자짜리 에니그마 암호문을 깬다. 암호문과 크립 낱말
-하나(`ENIGMATICALLY`)만 가지고 회전자의 선택과 순서, 링 설정, 시작 위치,
-플러그판, 그리고 평문을 되찾는다. 평문은 영어가 맞고, 1653년의 연금술 책에서
-왔다.
+Breaks the 125-letter Enigma ciphertext from TAOCP 7.2.2.8. From the ciphertext
+and a single crib word (`ENIGMATICALLY`) alone, it recovers the choice and order
+of the rotors, the ring settings, the starting positions, the plugboard, and the
+plaintext. The plaintext is indeed English, taken from an alchemy book of 1653.
 
-- 문서: [enigmatic-puzzle.gw](enigmatic-puzzle.gw)
-- 바탕: 커누스의 C 프로그램 다섯 개
-- 자료: [VOL1TEXT.txt](VOL1TEXT.txt)(5-그램 계수에 쓰는 커누스의 원문)
-- 그림: MetaPost 그림 둘
+- Document: [enigmatic-puzzle.gw](enigmatic-puzzle.gw)
+- Based on: five C programs by Knuth
+- Data: [VOL1TEXT.txt](VOL1TEXT.txt) (Knuth's text used for the 5-gram counts)
+- Figures: two MetaPost figures
 
-## 파이프라인
+## The pipeline
 
-커누스의 프로그램 다섯 개를 하나의 파이프라인으로 엮었으므로, 문서는 그것들을
-모두 훑는다.
+Knuth's five programs are joined into a single pipeline, so the document covers
+all of them.
 
-1. **기계** 자체. 다섯 가운데 회전자 셋, 반사기 B, 이중 전진의 버릇, 그리고 어떤
-   글자도 자기 자신으로 암호화되지 않는 치명적 흠이다. 이 한 줄이 크립 위치
-   113개 가운데 50개를 죽인다.
-2. **델타 나무**. 회전자가 얼마나 돌았는지만 좇아 모르는 링 설정을 비껴가고,
-   k층에 마디가 정확히 2k+1개다.
-3. **봄베**. 순서 없는 글자 쌍 351개 위의 유니온 파인드다. 쌍을 순서 없이 다루는
-   것이 곧 웰치먼의 대각 판이다.
-4. 강제된 류를 모두 하나의 거대한 류로 합치는 개선된 거르개
-5. 살아남은 류와 어긋나지 않는 플러그판을 모두 늘어놓는 간추린 감시 리터럴 SAT
-   솔버
-6. 델타 경로를 다시 시작 위치와 링 설정으로 바꾸는 산술
-7. 후보 3,357,280개 가운데 진짜 영어인 하나를 고르는 5-그램 통계
+1. **The machine** itself: three rotors out of five, reflector B, the
+   double-stepping quirk, and the fatal flaw that no letter ever encrypts to
+   itself. That one line kills 50 of the 113 crib positions.
+2. **The delta tree**, which sidesteps the unknown ring settings by tracking only
+   how far the rotors have turned; level k has exactly 2k+1 nodes.
+3. **The bombe**: union-find over the 351 unordered letter pairs. Treating the
+   pairs as unordered is exactly Welchman's diagonal board.
+4. An improved filter that merges all forced classes into one giant class
+5. A pared-down watched-literal SAT solver that lists every plugboard consistent
+   with the surviving classes
+6. Arithmetic that turns a delta path back into starting positions and ring
+   settings
+7. 5-gram statistics that pick the one genuinely English text out of 3,357,280
+   candidates
 
-역사도 함께 엮었다. 셰르비우스, 레예프스키와 폴란드의 봄바, 피리, 튜링,
-웰치먼이다.
+The history is woven in too: Scherbius, Rejewski and the Polish bomba, Pyry,
+Turing, and Welchman.
 
-## 원본에서 고친 결함
+## Defects fixed in the original
 
-원본에 숨어 있던 버퍼 문제 셋을 고치고 설명해 두었다.
+Three buffer problems hidden in the original are fixed and explained.
 
-- 배열 `move[64]`는 변수 개수만큼 첨자가 붙는데, 그것이 64를 넘을 수 있다고
-  커누스 자신이 적어 두었다. 전체 실행이 정말 그렇다는 것을 보인다(`max vars
-  79`).
-- 배열 `plugs[…][26]`은 플러그가 하나도 없는 플러그판에서 보초를 둘 자리가 없다.
-- 리터럴이 없는 "적어도 하나" 절이 쓰지 않은 칸을 읽는다.
+- The array `move[64]` is indexed by the number of variables, which Knuth himself
+  noted could exceed 64. The full run shows that it really does (`max vars 79`).
+- The array `plugs[…][26]` has no room for a sentinel when the plugboard has no
+  plugs at all.
+- An "at least one" clause with no literals reads an unused cell.
 
-## 검증
+## Verification
 
-커누스의 C 원본과 백만 가지 설정을 모두 훑어 줄 단위로 맞춰 보았다.
+Checked line for line against Knuth's C originals over all one million
+settings.
 
-## 성능
+## Performance
 
-전체 훑기는 고루틴으로 나누었다.
+The full sweep is split among goroutines.
 
-- 프로파일을 떠 보니 시간의 72%가 봄베의 유니온 단계에 있었는데, 경로 압축도, 더
-  좁은 배열도, 필드 구조체 배치도 모두 오히려 느렸다.
-- 그러나 설정들은 서로 아무것도 나누어 쓰지 않으므로, 일꾼 열이 M1 Max에서 2시간
-  4분 26초 걸리던 것을 16분 10초로 줄였다.
+- Profiling showed 72% of the time in the bombe's union step, but path
+  compression, narrower arrays, and field-struct layouts all made it slower.
+- The settings share nothing with one another, though, so ten workers cut the
+  time on an M1 Max from 2 hours 4 minutes 26 seconds to 16 minutes 10 seconds.
 
-출력은 바이트까지 그대로이고, 여전히 흘러나온다. 무엇을 찍을지가 그 앞의 모든
-것에 달려 있어서 한 단위의 줄은 앞선 단위가 모두 끝나야 정해지므로, 일꾼마다
-찍힐 수 있는 것을 넉넉히 모아 두었다가 끝난 앞부분을 차례로 내보낸다.
+The output is unchanged byte for byte, and it still streams. What gets printed
+depends on everything before it, so the lines of a unit are settled only when all
+earlier units are done. Each worker therefore collects enough of what might be
+printed, and the finished prefix is emitted in order.
 
-훑기를 60단위가 아니라 1560단위로 잘랐더니 첫 줄이 6.4초 만에 나오고, 단위마다
-회전자 표를 다시 짓는데도 전체가 오히려 *더 빠르다*(꼬리가 짧다). 표준 오류로
-나가는 진행 표시 13줄까지 그대로다.
+Cutting the sweep into 1560 units instead of 60 makes the first line appear after
+6.4 seconds, and the whole run is actually *faster* even though each unit rebuilds
+the rotor tables (the tail is shorter). Even the 13 progress lines on standard
+error are unchanged.
 
-## 실행
+## Running
 
-프로그램의 기본 파일 이름은 `VOL1TEXT`이므로, 저장소의 원문 `VOL1TEXT.txt`는
-셋째 인자로 넘기면 된다.
+The program's default file name is `VOL1TEXT`, so pass the repository's text
+`VOL1TEXT.txt` as the third argument.
 
-## 빌드
+## Building
 
-저장소 루트에서 부른다. 규칙은 [../Makefile](../Makefile)에 있다.
+Run from the repository root; the rules are in [../Makefile](../Makefile).
 
 ```sh
 make enigmatic-puzzle  # enigmatic-puzzle/enigmatic-puzzle.go + enigmatic-puzzle/enigmatic-puzzle.pdf
-make clean             # 모든 예제의 중간 파일 삭제
+make clean             # remove intermediate files of every example
 ```

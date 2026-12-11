@@ -1,31 +1,33 @@
 # queenon-partition
 
-마이클 심킨이 n×n 격자를 다이아몬드로 자르고 45° 돌린 2N×2N 격자로 보내는 묘한
-사상을 다룬다. 2021년에 그가 n-퀸 개수의 점근을 얻을 때 쓴 칸 나누기다.
+Explores Michael Simkin's curious mapping that cuts an n×n grid into diamonds and
+sends it to a 2N×2N grid rotated by 45°. It is the partition of cells he used in
+2021 to obtain the asymptotics of the number of n-queens solutions.
 
-- 문서: [queenon-partition.gw](queenon-partition.gw)
-- 바탕: 커누스의 CWEB 프로그램
-- 그림: 글 안에 담긴 luamplib 그림 둘
+- Document: [queenon-partition.gw](queenon-partition.gw)
+- Based on: Knuth's CWEB program
+- Figures: two luamplib figures inside the document
 
-## 방법
+## Method
 
-- 배정 규칙은 *(ij)*와 넓이가 양수인 부분을 나누는 칸 가운데 가장 작은 *I*를
-  잡고, 비기면 *더 큰* *J*를 잡는다는 것이다. 이 규칙은 쌍을 `I<<16 - J`로 담아
-  최소를 지키면 저절로 나온다.
-- 넓이 자체는 nN×nN 픽셀 격자 위의 무차별 셈으로 정한다.
-- 프로그램은 그 배정을 그리는 MetaPost 파일을 뽑아낸다. Go의 날문자열이
-  `fprintf` 스물 몇 개를 대신하니, MetaPost를 MetaPost로 읽을 수 있다.
+- The assignment rule takes the smallest *I* among the cells sharing positive
+  area with *(ij)*, breaking ties with the *larger* *J*. The rule comes out
+  automatically by storing the pair as `I<<16 - J` and keeping the minimum.
+- The areas themselves are settled by brute-force counting on an nN×nN pixel
+  grid.
+- The program writes a MetaPost file that draws the assignment. Go's raw strings
+  replace some twenty `fprintf` calls, so the MetaPost reads as MetaPost.
 
-## 검증
+## Verification
 
-CWEB 원본과 (N, n) 쌍 649가지에서 표준 출력과 뽑아낸 `.mp`와 종료 코드가
-바이트까지 같다.
+On 649 pairs (N, n) the standard output, the generated `.mp`, and the exit code
+are byte-for-byte identical to the CWEB original.
 
-## 빌드
+## Building
 
-저장소 루트에서 부른다. 규칙은 [../Makefile](../Makefile)에 있다.
+Run from the repository root; the rules are in [../Makefile](../Makefile).
 
 ```sh
 make queenon-partition  # queenon-partition/queenon-partition.go + queenon-partition/queenon-partition.pdf
-make clean              # 모든 예제의 중간 파일 삭제
+make clean              # remove intermediate files of every example
 ```

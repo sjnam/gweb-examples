@@ -1,45 +1,48 @@
 # perfect-partition-square
 
-마이클 켈러의 퍼즐을 다룬다. 7을 일곱 개, …, 1을 일곱 개를 7×7 정사각형에 놓아,
-그 14개 행과 열이 7을 둘 이상으로 나눈 분할 14가지를 모두 보이게 하라.
+Takes up Michael Keller's puzzle: place seven 7s, …, seven 1s in a 7×7 square
+so that its 14 rows and columns show all 14 partitions of 7 into two or more
+parts.
 
-- 문서: [perfect-partition-square.gw](perfect-partition-square.gw)
-- 바탕: 커누스의 CWEB 프로그램(2026년 10월 28일 판)
+- Document: [perfect-partition-square.gw](perfect-partition-square.gw)
+- Based on: Knuth's CWEB program (version of 28 October 2026)
 
-## 원본의 결함과 고침
+## The original's defect and its fix
 
-커누스는 답이 있을지 의심하면서 무차별 탐색을 "할 수 있는 한 빠르게" 써서
-30885개를 보고했다.
+Doubting that solutions exist, Knuth wrote a brute-force search "as fast as I
+could" and reported 30885 of them.
 
-처음 옮긴 2024년 판에서 답을 바꾸는 결함을 만났다. 안쪽 반복문의 한계
-`1<<(7*l-m)`이 32비트 `int`를 42까지 미는데, 이것은 C에서 정의되지 않은 동작이고
-실제 기계에서는 42 mod 32 = 10만큼 민다. 그래서 남은 자릿수의 놓임새가 거의 다
-시도조차 되지 않는다.
+The first port, of the 2024 version, ran into a defect that changes the answer.
+The inner loop's limit `1<<(7*l-m)` shifts a 32-bit `int` by as much as 42, which
+is undefined behavior in C; on real machines it shifts by 42 mod 32 = 10. So
+almost none of the placements of the remaining digits are even tried.
 
-바로 셈하면 이 정사각형에는 답이 **16,492,083**개 있고, 커누스가 센 것은 그
-0.19%다. 이것을 알렸더니 커누스가 2026년 10월 28일 판에서 `long long`으로 고치고
-서문에 각주를 달았다("I should have spent more time debugging!"). 옮긴 판은 그
-판을 따른다.
+Counted correctly, this square has **16,492,083** solutions, and Knuth had
+counted 0.19% of them. After this was reported, Knuth fixed it with `long long`
+in the version of 28 October 2026 and added a footnote to the preface ("I should
+have spent more time debugging!"). The port follows that version.
 
-## 성능
+## Performance
 
-탐색은 코어 기준 57시간이다. 부분 문제 1716개를 고루틴에 나눠 주고 저마다의 답을
-모아 두어, 찍히는 차례를 커누스의 것과 똑같이 지킨다(벽시계로 6시간 26분).
+The search takes 57 core-hours. The 1716 subproblems are handed out to
+goroutines and each one's solutions are collected, so the printing order stays
+exactly the same as Knuth's (6 hours 26 minutes wall-clock).
 
-커누스 자신의 무작위 탐침 어림잡기는 일의 크기를 미리 재는데, 21% 낮게 잡았다.
+Knuth's own random-probe estimate, which sizes the job in advance, came in 21%
+low.
 
-## 검증
+## Verification
 
-- 2024년 판과는 세 가지로 맞춰 보았다.
-- 2026년 판과는 무작위로 고른 부분 문제 67개에서, 찍힌 답 9461개와 진행 알림이
-  바이트까지 같다.
+- Checked three ways against the 2024 version.
+- Against the 2026 version, on 67 randomly chosen subproblems, the 9461 printed
+  solutions and the progress reports are byte-for-byte identical.
 
-## 빌드
+## Building
 
-저장소 루트에서 부른다. 규칙은 [../Makefile](../Makefile)에 있다.
+Run from the repository root; the rules are in [../Makefile](../Makefile).
 
 ```sh
 # perfect-partition-square/perfect-partition-square.go + .pdf
 make perfect-partition-square
-make clean  # 모든 예제의 중간 파일 삭제
+make clean  # remove intermediate files of every example
 ```

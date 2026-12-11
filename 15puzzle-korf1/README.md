@@ -1,46 +1,52 @@
 # 15puzzle-korf1
 
-15 퍼즐의 최소 수 풀이를 코르프의 반복 깊이 증가로 찾는다.
+Finds minimum-move solutions of the 15 puzzle with Korf's iterative deepening.
 
-- 문서: [15puzzle-korf1.gw](15puzzle-korf1.gw)
-- 바탕: 커누스의 CWEB 프로그램
+- Document: [15puzzle-korf1.gw](15puzzle-korf1.gw)
+- Based on: Knuth's CWEB program
 
-## 방법
+## Method
 
-맨해튼 하한을 써서 먼저 "행복한" 수만으로 해 보고, 안 되면 "슬픈" 수를 하나씩
-늘려 간다.
+Using the Manhattan lower bound, the search first tries only "happy" moves, and
+if that fails, allows "sad" moves one more at a time.
 
-안쪽 반복문은 손으로 펼친 경우 152가지 `(r,c,d,p)`의 유한 상태 오토마톤이다.
+The inner loop is a hand-unrolled finite-state automaton with 152 cases
+`(r,c,d,p)`.
 
-- 상태 `(r,c,d,p)`는 빈칸이 `(r,c)`에 있고, 방향 `p`에서 들어왔으며, 이제 `d`로
-  가 본다는 뜻이다.
-- 경우들은 `goto`로 이어지고, 되짚어 갈 곳은 부호를 쌓는 스택이 기억한다.
-- Go는 `case` 블록 안으로 뛰어들 수 없으므로, 이름표 152개를 한 블록에 나란히
-  두고 `switch`는 분기만 한다.
-- 부호는 16진수 `0xrcdp`라서 분기표와 이름표를 눈으로 바로 맞대어 볼 수 있다.
+- State `(r,c,d,p)` means the blank is at `(r,c)`, came in from direction `p`,
+  and now tries direction `d`.
+- The cases are linked by `goto`, and a stack of codes remembers where to
+  backtrack to.
+- Go cannot jump into a `case` block, so all 152 labels sit side by side in a
+  single block and the `switch` only dispatches.
+- The codes are hexadecimal `0xrcdp`, so the dispatch table and the labels can be
+  matched by eye.
 
-## 검증
+## Verification
 
-- 전이 152가지를 모두 기계로 커누스의 원문과 맞춰 보았고, 틀린 것은 하나도
-  없었다.
-- 배치 1800개에서 C판과 출력이 바이트까지 같고, 풀이는 한 걸음씩 검사했다.
-- 원본의 결함은 하나다. 처음 배치가 이미 목표일 때 1970년부터의 초를 찍는다.
+- All 152 transitions were checked mechanically against Knuth's original; none
+  was wrong.
+- On 1800 positions the output is byte-for-byte identical to the C version, and
+  every solution was checked move by move.
+- The original has one defect: when the starting position is already the goal,
+  it prints the number of seconds since 1970.
 
-## 성능
+## Performance
 
-처음 옮긴 Go판은 C보다 25% 느렸다. 경우 152가지를 모두 품은 `main`을 Go의
-인라이너가 '큰' 함수로 보아 비용 20 이하의 함수만 끼워 넣는데, 값 둘을 돌려주는
-`east(r,c)`는 비용이 26이라 경우마다 진짜 호출이 일어나고 `s`와 `t`가 메모리로
-밀려났다.
+The first Go port was 25% slower than C. Go's inliner treats `main`, which holds
+all 152 cases, as a "big" function and only inlines callees of cost 20 or less.
+The function `east(r,c)`, which returns two values, costs 26, so every case made
+a real call and `s` and `t` were spilled to memory.
 
-조각은 그 자리에서 읽고 값 하나짜리 `happy(x)`(비용 8)만 남기자 해결되었다. 이제
-코르프의 가장 어려운 예 `ca6098dfb73254e1`이 C의 24초에 맞서 Go에서 22초다.
+Reading the pieces in place and keeping only the single-valued `happy(x)` (cost
+8) fixed it. Korf's hardest instance `ca6098dfb73254e1` now takes 22 seconds in
+Go against 24 seconds in C.
 
-## 빌드
+## Building
 
-저장소 루트에서 부른다. 규칙은 [../Makefile](../Makefile)에 있다.
+Run from the repository root; the rules are in [../Makefile](../Makefile).
 
 ```sh
 make 15puzzle-korf1  # 15puzzle-korf1/15puzzle-korf1.go + 15puzzle-korf1/15puzzle-korf1.pdf
-make clean           # 모든 예제의 중간 파일 삭제
+make clean           # remove intermediate files of every example
 ```

@@ -1,40 +1,44 @@
 # hyperbolic
 
-36°-45°-90° 삼각형으로 쌍곡 평면을 덮는 유일한 타일링을 셈한다.
+Computes the unique tiling of the hyperbolic plane by 36°-45°-90° triangles.
 
-- 문서: [hyperbolic.gw](hyperbolic.gw)
-- 바탕: 커누스의 CWEB 프로그램
-- 그림: MetaPost 그림 넷. [hyperbolic-arcs.mp](hyperbolic-arcs.mp)는 프로그램이
-  뽑아내는 호의 좌표다.
+- Document: [hyperbolic.gw](hyperbolic.gw)
+- Based on: Knuth's CWEB program
+- Figures: four MetaPost figures. [hyperbolic-arcs.mp](hyperbolic-arcs.mp) holds
+  the arc coordinates that the program writes out.
 
-## 방법
+## Method
 
-점은 상반 평면에 있고, "직선"은 실축에 중심을 둔 반원이다. 타일링 전체는 삼각형
-하나에서 꼭짓점을 맞은편 변에 거듭 비추어(원에 대한 반전) 자라난다.
+Points live in the upper half-plane, and "lines" are semicircles centered on the
+real axis. The whole tiling grows from a single triangle by repeatedly reflecting
+a vertex in the opposite side (inversion in a circle).
 
-일을 사분 고리 하나로 줄이면 평면 전체에 삼각형 301개면 넉넉하다. 그 제한을
-공짜로 만드는 요령은, 중심이 0인 수직 "원"을 두고 알고리즘이 그것을 넘지 않도록
-하는 것이다.
+Reducing the work to a single ring in one quadrant, 301 triangles are plenty for
+the whole plane. The trick that makes that restriction free is a vertical
+"circle" centered at 0 that the algorithm is not allowed to cross.
 
-이 삼각형 열 개가 정오각형을 이루니 마르겐슈테른의 오각 격자가 모습을 바꾼
-것이고, 시작 좌표에 황금비가 마땅히 나타난다.
+Ten of these triangles form a regular pentagon, so this is Margenstern's
+pentagrid in another guise, and the golden ratio duly appears in the starting
+coordinates.
 
-## 원본과 다른 점
+## Differences from the original
 
-커누스는 이웃 셈을 세 번 따로 쓰고, 호 667개를 손으로 `.mp` 파일에 옮겨 적었다.
-옮긴 Go판은 셋을 첨자 붙은 반복문 하나로 접고, MetaPost를 스스로 뽑아낸다.
+Knuth wrote the neighbor computation out three separate times and copied 667 arcs
+into a `.mp` file by hand. The Go port folds the three into one indexed loop and
+writes the MetaPost itself.
 
-## 검증
+## Verification
 
-호 667개가 모두 그의 것과 찍힌 마지막 자리까지 같다. 바탕 좌표는 컴파일러가
-곱셈과 덧셈을 다르게 융합하는 탓에 3.3e-13까지 다른데도 그렇다. 그런데도 똑같은
-타일링이 나오는 것이야말로 어름한 이진 탐색 사전을 둔 까닭이다.
+All 667 arcs agree with his to the last printed digit, even though the underlying
+coordinates differ by up to 3.3e-13 because compilers fuse multiplications and
+additions differently. That the very same tiling comes out anyway is exactly why
+the binary-search dictionary is tolerant of small differences.
 
-## 빌드
+## Building
 
-저장소 루트에서 부른다. 규칙은 [../Makefile](../Makefile)에 있다.
+Run from the repository root; the rules are in [../Makefile](../Makefile).
 
 ```sh
 make hyperbolic  # hyperbolic/hyperbolic.go + hyperbolic/hyperbolic.pdf
-make clean       # 모든 예제의 중간 파일 삭제
+make clean       # remove intermediate files of every example
 ```

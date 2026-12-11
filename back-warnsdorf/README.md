@@ -1,36 +1,39 @@
 # back-warnsdorf
 
-나이트 투어를 찾는 *바른스도르프 규칙*(늘 덮이지 않은 이웃이 가장 적은 이웃으로
-간다)을 따라 걸을 수 있는 길을, 동률의 갈림까지 모두 훑는다.
+Explores every path that can be walked by *Warnsdorf's rule* for knight's tours
+(always move to the neighbor with the fewest uncovered neighbors), including all
+branches at ties.
 
-- 문서: [back-warnsdorf.gw](back-warnsdorf.gw)
-- 바탕: 커누스의 CWEB 프로그램
-- 필요한 것: [go-sgb](https://github.com/sjnam/go-sgb)(그래프를 `gbsave`로
-  읽는다)
+- Document: [back-warnsdorf.gw](back-warnsdorf.gw)
+- Based on: Knuth's CWEB program
+- Requires: [go-sgb](https://github.com/sjnam/go-sgb) (reads the graph with
+  `gbsave`)
 
-## 하는 일
+## What it does
 
-- 길마다 동률을 무작위로 깨는 걸음이 거기 닿을 확률을 셈한다. 이를테면 8×8
-  판에서는 어느 칸에서 떠나든 97–99퍼센트의 확률로 투어를 얻는다는 것을 알 수
-  있다.
-- 바라는 끝 꼭짓점을 적어 닫힌 투어를 노릴 수도 있다.
-- 같은 꼭짓점을 두 번 적으면, 그것은 막다른 마지막 칸으로만 들어갈 수 있게 된다.
+- For each path it computes the probability that a walk breaking ties at random
+  reaches it. On the 8×8 board, for instance, it shows that a tour is obtained
+  with probability 97–99 percent whichever square you start from.
+- A desired final vertex can be given, to aim for a closed tour.
+- Naming the same vertex twice makes it enterable only as the dead-end last
+  square.
 
-## 원본에서 고친 결함
+## Defect fixed in the original
 
-후보 스택이 1000칸으로 고정이라, 꼭짓점이 1000개에 가까운 그래프에서
-넘친다(3×330 격자는 멀쩡히 끝나면서 1319칸을 쓴다). 옮긴 판은 스택을 호의 수만큼
-잡는다.
+The candidate stack has a fixed size of 1000 entries, so it overflows on graphs
+with close to 1000 vertices (a 3×330 grid finishes normally while using 1319
+entries). The port sizes the stack by the number of arcs.
 
-## 검증
+## Verification
 
-원본과 450가지 경우에서 출력과 종료 부호가 바이트까지 같다.
+In 450 cases the output and exit status are byte-for-byte identical to the
+original.
 
-## 빌드
+## Building
 
-저장소 루트에서 부른다. 규칙은 [../Makefile](../Makefile)에 있다.
+Run from the repository root; the rules are in [../Makefile](../Makefile).
 
 ```sh
 make back-warnsdorf  # back-warnsdorf/back-warnsdorf.go + back-warnsdorf/back-warnsdorf.pdf
-make clean           # 모든 예제의 중간 파일 삭제
+make clean           # remove intermediate files of every example
 ```

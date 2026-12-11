@@ -1,64 +1,69 @@
 # hopcroft-karp
 
-이분 그래프의 최대 매칭을 O((t+n)·sqrt(m))에 찾는다. 회마다 경로를 하나씩 늘리는
-대신, 꼭짓점이 겹치지 않는 *최단* 증가 경로의 극대 집합을 한꺼번에 찾는다.
+Finds a maximum matching of a bipartite graph in O((t+n)·sqrt(m)). Instead of
+augmenting one path per round, each round finds a maximal set of vertex-disjoint
+*shortest* augmenting paths at once.
 
-- 문서: [hopcroft-karp.gw](hopcroft-karp.gw)
-- 바탕: 커누스의 CWEB 프로그램
-- 그림: MetaPost 그림 셋
-- 다음 읽을거리: [matula](../matula/)(안쪽 반복문이 곧 이분 매칭이다)
+- Document: [hopcroft-karp.gw](hopcroft-karp.gw)
+- Based on: Knuth's CWEB program
+- Figures: three MetaPost figures
+- Read next: [matula](../matula/) (its inner loop is a bipartite matching)
 
-## 증명
+## The proofs
 
-문서의 절반은 증명이다.
+Half of the document is proofs.
 
-1. 두 매칭의 대칭차가 순환과 경로로 갈라진다는 데서 베르주의 보조정리가 나온다.
-2. 증가는 성분 하나를 없애면서 더 짧은 것을 만들지 않으므로, 경로 길이가 엄격히
-   는다.
-3. r회가 지나면 매칭이 이미 최적의 r/(r+1)이므로, 회수는 2·sqrt(s)로 묶인다.
+1. Berge's lemma follows from the fact that the symmetric difference of two
+   matchings splits into cycles and paths.
+2. An augmentation removes one component without creating a shorter one, so the
+   path length strictly increases.
+3. After r rounds the matching is already r/(r+1) of optimal, so the number of
+   rounds is bounded by 2·sqrt(s).
 
-## 원본과 다른 점
+## Differences from the original
 
-커누스의 `goto enter_level`과 `goto advance`는 `continue`가 곧 전진인 반복문
-하나가 되었다. 원본에 둘을 덧붙였다.
+Knuth's `goto enter_level` and `goto advance` became a single loop in which
+`continue` means advance. Two things were added to the original.
 
-- **등급의 정의.** 커누스는 길이 2k-1인 경로의 등급을 k로 정의해 놓고는 그보다
-  하나 작은 `final_level`을 찍는다(나중에 그것을 두고 논한다). 옮긴 판은 정의를
-  하나 골라 그렇다고 밝힌다.
-- **쾨니그 증서.** 마지막으로 실패한 너비 우선 탐색이 교대로 닿을 수 있는 집합을
-  이미 셈해 두었으므로, 프로그램은 매칭과 크기가 같은 최소 꼭짓점 덮개를 함께
-  내놓을 수 있다. 답이 최적임을 눈으로 확인할 수 있다.
+- **The definition of level.** Knuth defines the level of a path of length 2k-1
+  as k, yet prints `final_level`, which is one less (and later discusses it). The
+  port picks one definition and says so.
+- **A Kőnig certificate.** The last, failed breadth-first search has already
+  computed the set reachable by alternating paths, so the program can also output
+  a minimum vertex cover of the same size as the matching. You can see with your
+  own eyes that the answer is optimal.
 
-## 검증
+## Verification
 
-C 원본과 무작위 1200개에서 맞춰 보았다.
+Checked against the C original on 1200 random cases.
 
-- 매칭과 회수와 dag의 호가 모두 같다.
-- 따로 구현한 것과도 교차 확인했다.
-- 덮개는 모두 옳고 크기도 정확하다.
+- The matchings, the number of rounds, and the arcs of the dag all agree.
+- Also cross-checked against a separate implementation.
+- Every cover is correct and has exactly the right size.
 
-## 1회를 빠르게
+## A faster first round
 
-마지막 장은 커누스가 끝에 남긴 연습 문제, 곧 1회는 따로 빠르게 구현할 만하다는
-이야기를 다룬다.
+The last chapter takes up the exercise Knuth left at the end: that round 1 is
+worth implementing separately for speed.
 
-정말 그렇다. 1회에서 `final_level`이 반드시 0이라 깊이 우선 탐색이 내려가지
-않으므로, 그 회 전체가 호 t개짜리 dag를 썼다가 곧바로 되읽는 먼 길을 돌아
-욕심쟁이 극대 매칭을 짓는 것이기 때문이다.
+It really is. In round 1 `final_level` is always 0 and the depth-first search
+never descends, so the whole round takes a long detour, writing a dag of t arcs
+and immediately reading it back, just to build a greedy maximal matching.
 
-이것을 욕심쟁이 여덟 줄로 바꾸면 이렇게 된다.
+Replacing it with eight lines of greedy matching gives this:
 
-- 1회가 4배쯤 빨라진다(실행 시간의 69%를 차지하던 것이 41%로).
-- 매칭 전체가 1.6~2.3배 빨라진다.
-- 대신 시작 매칭이 달라져, 다섯에 하나쯤은 회수가 이리저리 바뀐다.
+- Round 1 becomes about 4× faster (from 69% of the running time to 41%).
+- The whole matching becomes 1.6–2.3× faster.
+- But the starting matching changes, so in about one case in five the number of
+  rounds shifts one way or the other.
 
-그래서 플래그 뒤에 두었고, 기본값은 커누스의 출력을 그대로 되살린다.
+So it sits behind a flag, and the default reproduces Knuth's output exactly.
 
-## 빌드
+## Building
 
-저장소 루트에서 부른다. 규칙은 [../Makefile](../Makefile)에 있다.
+Run from the repository root; the rules are in [../Makefile](../Makefile).
 
 ```sh
 make hopcroft-karp  # hopcroft-karp/hopcroft-karp.go + hopcroft-karp/hopcroft-karp.pdf
-make clean          # 모든 예제의 중간 파일 삭제
+make clean          # remove intermediate files of every example
 ```

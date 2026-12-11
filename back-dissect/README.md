@@ -1,38 +1,41 @@
 # back-dissect
 
-정사각형을 칸 단위로 d개의 조각으로 잘라, 돌리고 밀어서 주어진 다른 모양을
-채우는 방법을 모두 찾는다.
+Finds every way to cut a square along grid lines into d pieces that can be
+rotated and shifted to fill a given other shape.
 
-- 문서: [back-dissect.gw](back-dissect.gw)
-- 바탕: 커누스의 CWEB 프로그램
-- 그림: MetaPost 그림 둘
+- Document: [back-dissect.gw](back-dissect.gw)
+- Based on: Knuth's CWEB program
+- Figures: two MetaPost figures
 
-## 방법
+## Method
 
-조각마다 옮김과 회전을 하나씩 정해 두면 남는 것은 이분 매칭이다.
+Once each piece has a translation and a rotation, what remains is a bipartite
+matching.
 
-1. 옮김들이 모양을 덮는지부터 걸러 낸다.
-2. 강제된 짝을 먼저 짓는다.
-3. 그래도 남는 문제는 커누스가 DANCE에서 뜯어 온 춤추는 링크로 푼다.
+1. First filter out translations that fail to cover the shape.
+2. Make the forced pairings first.
+3. Solve whatever is left with the dancing links that Knuth lifted from DANCE.
 
-4×9 직사각형의 계단 자르기가 두 조각으로 나온다. 4×4와 3×3을 나란히 놓은 모양을
-5×5로 만들려면, 조각이 이어져 있기를 바랄 때 네 조각이 든다는 것도 셈해 본다.
+The staircase dissection of a 4×9 rectangle comes out in two pieces. The program
+also confirms that turning a 4×4 and a 3×3 square placed side by side into a
+5×5 square takes four pieces if the pieces must be connected.
 
-## 원본에서 고친 결함
+## Defects fixed in the original
 
-- 칸 하나짜리 모양에서 배열 밖 `s[-1]`을 읽고 죽는다.
-- 함수 `fgets`의 37바이트 버퍼가 긴 줄을 쪼개 모양을 소리 없이 바꾼다.
+- On a one-cell shape it reads `s[-1]`, outside the array, and crashes.
+- The 37-byte buffer of `fgets` splits long lines and silently changes the shape.
 
-## 검증
+## Verification
 
-원본과 무작위 모양 697개, 가장자리 32가지에서 출력과 종료 부호가 바이트까지
-같다. 결함이 걸리는 9가지는 두 결함만 고친 원본과 같다.
+On 697 random shapes and 32 edge cases the output and exit status are
+byte-for-byte identical to the original. The 9 cases that trigger the defects
+match the original with just those two defects fixed.
 
-## 빌드
+## Building
 
-저장소 루트에서 부른다. 규칙은 [../Makefile](../Makefile)에 있다.
+Run from the repository root; the rules are in [../Makefile](../Makefile).
 
 ```sh
 make back-dissect  # back-dissect/back-dissect.go + back-dissect/back-dissect.pdf
-make clean         # 모든 예제의 중간 파일 삭제
+make clean         # remove intermediate files of every example
 ```

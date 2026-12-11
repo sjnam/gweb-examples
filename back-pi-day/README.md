@@ -1,39 +1,40 @@
 # back-pi-day
 
-요한 더라위터르가 2018년 파이 데이에 낸 퍼즐을 푼다.
+Solves the puzzle Johan de Ruiter posed for Pi Day 2018.
 
-- 문서: [back-pi-day.gw](back-pi-day.gw)
-- 바탕: 커누스의 CWEB 프로그램
-- 그림: MetaPost 그림 하나(주어진 이름표와 이끌어 낸 이름표를 함께 보인다)
+- Document: [back-pi-day.gw](back-pi-day.gw)
+- Based on: Knuth's CWEB program
+- Figures: one MetaPost figure (showing the given labels and the derived ones
+  together)
 
-## 문제
+## The problem
 
-10×10 격자의 칸마다 동서남북 가운데 한 방향을 가리키고, 각 칸에는 그 칸이
-가리키는 칸들의 이름표 가운데 *서로 다른* 것의 개수가 들어가야 한다. 주어진
-이름표 32개는 π의 첫 32자리다.
+Every cell of a 10×10 grid points north, south, east, or west, and each cell must
+hold the number of *distinct* labels among the cells it points to. The 32 given
+labels are the first 32 digits of π.
 
-## 방법
+## Method
 
-- 후보 이름표는 비트맵에 담는다.
-- 꼭짓점을 "안정"하게 만드는 일은, 뒤따르는 칸들의 이름표 위에서 작은 백트래킹을
-  하되 ν(popcount)로 셈한 `goal` 마스크로 쳐 낸다. 사실상 일반화된 호
-  일관성이다.
-- 활성 목록이 회마다 가장 불안정한 꼭짓점을 고른다.
+- Candidate labels are kept in bitmaps.
+- Making a vertex "stable" is a small backtrack over the labels of the cells that
+  follow it, pruned with a `goal` mask computed with ν (popcount). It is in effect
+  generalized arc consistency.
+- An active list picks the most unstable vertex in each round.
 
-여섯 회에 걸친 301번의 검사 끝에 모든 비트맵이 홑원소가 된다. 커누스의 낙관이
-들어맞아 경우를 가를 일이 없다.
+After 301 checks over six rounds every bitmap is a singleton. Knuth's optimism
+pays off, and no case analysis is needed.
 
-## 검증
+## Verification
 
-- 옮긴 판은 C와 출력이 바이트까지 같다. 디버깅 흔적 197,802줄과 mems
-  6,865,501까지 같다.
-- 답이 하나뿐이라는 것은 따로 만든 솔버로 확인했다.
+- The port's output is byte-for-byte identical to C, down to 197,802 lines of
+  debugging trace and 6,865,501 mems.
+- That the answer is unique was confirmed with a separately written solver.
 
-## 빌드
+## Building
 
-저장소 루트에서 부른다. 규칙은 [../Makefile](../Makefile)에 있다.
+Run from the repository root; the rules are in [../Makefile](../Makefile).
 
 ```sh
 make back-pi-day  # back-pi-day/back-pi-day.go + back-pi-day/back-pi-day.pdf
-make clean        # 모든 예제의 중간 파일 삭제
+make clean        # remove intermediate files of every example
 ```

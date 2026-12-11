@@ -1,40 +1,45 @@
 # pipe-organ
 
-TAOCP 4B권 연습문제 7.2.2-79를 다룬다. 커누스 집의 파이프 오르간은 파이프가
-812개인데, 콘솔의 건반·페달 144개와 스위치 20개로 실제로 낼 수 있는 소리는 몇
-가지인가?
+Takes up exercise 7.2.2-79 of TAOCP Volume 4B. The pipe organ in Knuth's home
+has 812 pipes. How many different sounds can actually be made with the 144 keys
+and pedals and 20 switches of its console?
 
-- 문서: [pipe-organ.gw](pipe-organ.gw)
-- 바탕: TAOCP 4B권(2022년 10월 1쇄) 연습문제 7.2.2-79와 그 해답
+- Document: [pipe-organ.gw](pipe-organ.gw)
+- Based on: exercise 7.2.2-79 of TAOCP Volume 4B (first printing, October 2022)
+  and its answer
 
-## 해답의 두 오류
+## Two errors in the answer
 
-해답을 처음부터 다시 셈해 보니 두 곳이 틀렸다. 2026년 11월 18일에 커누스에게
-알렸다.
+Recomputing the answer from scratch showed two errors. They were reported to
+Knuth on 18 November 2026.
 
-- **물음 (g):** 파이프 하나만 빠진 소리는 12가지가 아니라 8가지다. 페달
-  p₂₀…p₂₃은 파이프 (0, j+12)와 (1, j+12)를 울리는 유일한 입력이어서, 끄면 파이프가
-  셋 빠진다. 그래서 바른 범위는 12 ≤ j < 20이고, Q(z)의 끝은 8z⁸¹¹ + z⁸¹²이다.
-- **물음 (h):** 페달의 생성함수에 쓰인 h(w, z)의 괄호가 잘못 놓였다.
-  A⁸((B)⁴ − 1)이 아니라 A⁸B⁴ − 1이어야 한다. 인쇄된 계수는 맞고 공식만 어긋난다.
+- **Part (g):** there are 8 sounds missing exactly one pipe, not 12. Pedals
+  p₂₀…p₂₃ are the only inputs that sound pipes (0, j+12) and (1, j+12), so turning
+  one off drops three pipes. The correct range is therefore 12 ≤ j < 20, and Q(z)
+  ends with 8z⁸¹¹ + z⁸¹².
+- **Part (h):** the parentheses in h(w, z), used in the pedals' generating
+  function, are misplaced. It should be A⁸B⁴ − 1, not A⁸((B)⁴ − 1). The printed
+  coefficients are right; only the formula is off.
 
-## 방법
+## Method
 
-서로 기대지 않는 세 가지 셈으로 해답과 견준다.
+Three mutually independent computations are compared with the answer.
 
-- 파이프 하나만 빠진 소리는 오르간 전체를 커플러까지 넣어 문제의 공식대로 따진다.
-- 작은 소리는 건반 소리의 합집합을 모두 늘어놓는다.
-- 모든 소리는 블록 위의 동적 계획으로 센다. 상태는 아직 가능한 스위치 설정의
-  집합이다.
+- Sounds missing exactly one pipe are worked out by the problem's formula on the
+  whole organ, couplers included.
+- Small sounds are found by listing every union of key sounds.
+- All sounds are counted by dynamic programming over blocks, where a state is
+  the set of switch settings still possible.
 
-마지막 셈을 해답의 G_k, S_k, P_k 공식과 설정마다 견주고, 물음 (a), (e), (f)와
-인쇄된 계수도 모두 확인한다. 돌리는 데 6초쯤 걸린다.
+The last count is compared, setting by setting, with the answer's formulas for
+G_k, S_k, and P_k, and parts (a), (e), (f) and the printed coefficients are all
+checked as well. A run takes about 6 seconds.
 
-## 빌드
+## Building
 
-저장소 루트에서 부른다. 규칙은 [../Makefile](../Makefile)에 있다.
+Run from the repository root; the rules are in [../Makefile](../Makefile).
 
 ```sh
 make pipe-organ  # pipe-organ/pipe-organ.go + pipe-organ/pipe-organ.pdf
-make clean       # 모든 예제의 중간 파일 삭제
+make clean       # remove intermediate files of every example
 ```

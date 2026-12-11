@@ -1,34 +1,40 @@
 # infty-queens
 
-끝없는 체스판의 가로줄마다, 앞의 여왕들에게 잡히지 않는 가장 왼쪽 칸에 여왕을
-놓아 가는 탐욕 수열(OEIS A065188)을 계산한다.
+Computes the greedy sequence (OEIS A065188) that, row by row on an infinite
+chessboard, places a queen on the leftmost square not attacked by the earlier
+queens.
 
-- 문서: [infty-queens.gw](infty-queens.gw)
-- 바탕: 커누스의 2017년 CWEB 프로그램
-- 그림: MetaPost 그림 하나
+- Document: [infty-queens.gw](infty-queens.gw)
+- Based on: Knuth's 2017 CWEB program
+- Figures: one MetaPost figure
 
-## 방법
+## Method
 
-Sloane과 Shallit이 밝힌 황금비 구조 덕에 비트 벡터 셋에서 몇 칸만 보면 된다.
-nφ의 분수 부분을 음 피보나치 표현의 비트 무늬로 들고 다니며 어긋남을 정확히
-잰다.
+Thanks to the golden-ratio structure found by Sloane and Shallit, only a few
+cells of three bit vectors need to be examined. The fractional part of nφ is
+carried as the bit pattern of a negaFibonacci representation, which measures the
+deviation exactly.
 
-## 원본에서 고친 것
+## What was fixed in the original
 
-- 원본 첫 문단의 정의는 수열을 q₀부터 세어, 프로그램과 첨자가 하나 어긋난다.
-- 9φ의 예시 식은 첨자와 부호가 틀려, 적힌 대로 셈하면 5.51이 나온다.
-- 음수 n은 거절한다.
-- 13억쯤을 넘으면 int가 넘치던 배열 크기는 64비트로 셈한다.
+- The definition in the original's first paragraph counts the sequence from q₀,
+  one index off from the program.
+- The example formula for 9φ has wrong indices and signs; computed as written it
+  gives 5.51.
+- Negative n is rejected.
+- Array sizes, which overflowed `int` beyond about 1.3 billion, are computed in
+  64 bits.
 
-## 검증
+## Verification
 
-원본과 인자 317가지에서, 일부러 고친 음수 둘만 빼고 바이트까지 같다.
+On 317 arguments it is byte-for-byte identical to the original, except for the
+two negative ones that were deliberately fixed.
 
-## 빌드
+## Building
 
-저장소 루트에서 부른다. 규칙은 [../Makefile](../Makefile)에 있다.
+Run from the repository root; the rules are in [../Makefile](../Makefile).
 
 ```sh
 make infty-queens  # infty-queens/infty-queens.go + infty-queens/infty-queens.pdf
-make clean         # 모든 예제의 중간 파일 삭제
+make clean         # remove intermediate files of every example
 ```

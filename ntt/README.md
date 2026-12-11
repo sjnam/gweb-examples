@@ -1,26 +1,27 @@
 # ntt
 
-**고속 푸리에 변환**과 그 정수 사촌인 **수론 변환**으로 가는 친절한 길잡이다. 이
-글이 향해 가는 프로그램은 Library Checker의 *Convolution (mod 998244353)*, 곧
-O(n log n)의 다항식 곱셈을 푼다.
+A friendly guide to the **fast Fourier transform** and its integer cousin, the
+**number-theoretic transform**. The program it builds toward solves Library
+Checker's *Convolution (mod 998244353)*, that is, polynomial multiplication in
+O(n log n).
 
-- 문서: [ntt.gw](ntt.gw)
-- 그림: MetaPost 그림 셋
+- Document: [ntt.gw](ntt.gw)
+- Figures: three MetaPost figures
 
-## 다루는 것
+## What it covers
 
-- 값매김–곱셈–보간이라는 우회로
-- 제곱이 1의 거듭제곱근을 접어 문제를 절반으로 만드는 까닭
-- 비트 뒤집기와 나비 회로
-- 역변환
-- NTT가 환에 정말로 요구하는 것(그리고 998244353 = 119·2²³+1인 까닭)
-- 가우스(1805)에서 하비와 판데르후번(2021)에 이르는 뜻밖의 역사
+- The detour of evaluation, multiplication, and interpolation
+- Why squaring folds the roots of unity and halves the problem
+- Bit reversal and the butterfly network
+- The inverse transform
+- What the NTT really asks of the ring (and why 998244353 = 119·2²³+1)
+- The surprising history from Gauss (1805) to Harvey and van der Hoeven (2021)
 
-## 빌드
+## Building
 
-저장소 루트에서 부른다. 규칙은 [../Makefile](../Makefile)에 있다.
+Run from the repository root; the rules are in [../Makefile](../Makefile).
 
 ```sh
 make ntt    # ntt/ntt.go + ntt/ntt.pdf
-make clean  # 모든 예제의 중간 파일 삭제
+make clean  # remove intermediate files of every example
 ```

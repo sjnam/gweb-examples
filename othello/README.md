@@ -1,37 +1,39 @@
 # othello
 
-m×n 판에서 p명이 두는 일반화한 오델로(리버시)를 대화형으로 진행한다.
+Plays an interactive generalized Othello (Reversi) for p players on an m×n board.
 
-- 문서: [othello.gw](othello.gw)
-- 바탕: 커누스의 2024년 CWEB 프로그램
-- 그림: MetaPost 그림 하나
+- Document: [othello.gw](othello.gw)
+- Based on: Knuth's 2024 CWEB program
+- Figures: one MetaPost figure
 
-## 쓰는 법
+## Usage
 
-표준 입력으로 칸 이름(`d3`)을 받고, 뒤에 `!`를 붙이면 판을 찍는다.
+It reads square names (`d3`) from standard input; append `!` to print the board.
 
-## 방법
+## Method
 
-- 처음 p²수가 뒤집기 없는 첫 배치다.
-- 판에 빈 테두리를 둘러, 여덟 방향으로 훑을 때 경계 검사가 필요 없다.
+- The first p² moves are the opening placement, with no flipping.
+- An empty border around the board makes boundary checks unnecessary when
+  scanning in the eight directions.
 
-## 원본과 다른 점
+## Differences from the original
 
-- 서술의 오타(표준 판이 "m=n=9")를 고쳤다.
-- 원본은 `void main`이라 게임이 제대로 끝나도 종료 부호가 정해지지 않는다(clang
-  -O2에서 10). 이 판은 0을 돌려준다.
+- A typo in the description (the standard board as "m=n=9") is fixed.
+- The original's `void main` leaves the exit status undefined even when the game
+  ends normally (10 under clang -O2). This version returns 0.
 
-## 검증
+## Verification
 
-- 판 크기와 경기자 수를 열두 가지로 바꾼 원본과 무작위 입력 7200개에서, 표준
-  출력과 표준 오류가 바이트까지 같다.
-- 표준 첫 배치에서의 perft 4, 12, 56, 244, 1396이 그대로 나온다.
+- On 7200 random inputs, against the original compiled for twelve combinations
+  of board size and number of players, the standard output and standard error
+  are byte-for-byte identical.
+- From the standard opening, perft gives 4, 12, 56, 244, 1396 as expected.
 
-## 빌드
+## Building
 
-저장소 루트에서 부른다. 규칙은 [../Makefile](../Makefile)에 있다.
+Run from the repository root; the rules are in [../Makefile](../Makefile).
 
 ```sh
 make othello  # othello/othello.go + othello/othello.pdf
-make clean    # 모든 예제의 중간 파일 삭제
+make clean    # remove intermediate files of every example
 ```

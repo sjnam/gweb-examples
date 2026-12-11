@@ -1,108 +1,118 @@
 # matula
 
-자유 나무 *S*가 자유 나무 *T*의 부분 나무와 동형인가? 부분 그래프 동형은
-일반적으로 NP-완전이지만(클릭과 해밀턴 경로가 특수한 경우다), 나무에 대해서는
-데이비드 마툴라의 1978년 알고리즘이 O(mn·sqrt(최대 내부 차수))에 매듭짓는다.
+Is a free tree *S* isomorphic to a subtree of a free tree *T*? Subgraph
+isomorphism is NP-complete in general (clique and Hamiltonian path are special
+cases), but for trees David Matula's 1978 algorithm settles it in
+O(mn·sqrt(maximum internal degree)).
 
-- 문서: [matula.gw](matula.gw)
-- 바탕: 커누스의 CWEB 프로그램과 변경 파일 셋
-- 그림: MetaPost 그림 셋
-- 먼저 읽을거리: [hopcroft-karp](../hopcroft-karp/)
+- Document: [matula.gw](matula.gw)
+- Based on: Knuth's CWEB program and three change files
+- Figures: three MetaPost figures
+- Read first: [hopcroft-karp](../hopcroft-karp/)
 
-## 방법
+## Method
 
-이것을 [hopcroft-karp.gw](../hopcroft-karp/hopcroft-karp.gw) 바로 다음에 읽을
-까닭은, 안쪽 반복문이 곧 이분 매칭이기 때문이다. 커누스는 매칭 코드를
-HOPCROFT-KARP에서 훔쳐 왔다고 적었는데, 우리는 그것을 막 옮긴 참이었다.
+The reason to read this right after
+[hopcroft-karp.gw](../hopcroft-karp/hopcroft-karp.gw) is that its inner loop is a
+bipartite matching. Knuth wrote that he stole the matching code from
+HOPCROFT-KARP, which we had just ported.
 
-- S의 마디 p가 T의 v에 박히는 것은, 정확히 p의 자식들을 v의 서로 다른 이웃에
-  짝지을 수 있을 때다.
-- 마툴라의 통찰은 그 부분 문제의 s+1가지 판(어느 이웃이 부모 노릇을 하는가에
-  따라)이 하나로 무너져 n배를 아낀다는 것이다.
-- 절정은 마툴라의 정리 3.4다. 완전 매칭에서 풀려날 수 있는 처녀들은 정확히 HK가
-  멈출 때 너비 우선 큐에 남아 있는 것들이므로, 답은 이미 dag 안에 놓여 있다.
+- Node p of S embeds at v of T exactly when the children of p can be matched to
+  distinct neighbors of v.
+- Matula's insight is that the s+1 versions of that subproblem (depending on
+  which neighbor plays the parent) collapse into one, saving a factor of n.
+- The climax is Matula's Theorem 3.4: the girls that can be freed from a perfect
+  matching are exactly those left in the breadth-first queue when HK stops, so
+  the answer is already sitting in the dag.
 
-## mems 맞추기
+## Matching the mems
 
-커누스의 mems를 달아 두었고, 옮긴 판은 그 수를 정확히 되살린다. 그 자신의 예에서
-1917+14760이고, 무작위 나무 쌍 1100개에서 답과 찍힌 박음과 mem 수가 모두 같다.
+Knuth's mem counts are instrumented, and the port reproduces them exactly: in his
+own example 1917+14760, and on 1100 random pairs of trees the answers, the
+printed embeddings, and the mem counts all agree.
 
-거기 닿기까지 조심할 것이 있었다.
+Getting there took some care.
 
-- C의 쉼표 연산자는 앞에 붙인 `mems++`가 되거나, `mems, k = mems+1, next[k]`
-  같은 다중 대입이 된다.
-- 연산자 `&&` 안에 놓인 `o`는 두 조건 가운데 하나에만 매겨진다. 그것을 놓쳐 유령
-  mems 119를 얻은 적이 있다.
+- C's comma operator becomes a leading `mems++`, or a multiple assignment such as
+  `mems, k = mems+1, next[k]`.
+- An `o` inside `&&` is charged to only one of the two conditions. Missing that
+  once produced 119 phantom mems.
 
-## 원본의 결함
+## Defects in the original
 
-옮겨 온 판에는 진짜 결함도 있었다.
+The version ported here also had real defects.
 
-- 배열 `thresh`는 maxn개로 선언되었는데, T의 최대 차수가 61일 때 첨자 maxn으로
-  읽힌다.
-- 그것을 채우는 반복문은, T의 최대 차수가 S의 마디 수에 이를 때마다 solve()가
-  필요로 하는 칸에 미치지 못한 채 멈춘다.
+- The array `thresh` is declared with maxn entries, but is read at index maxn
+  when the maximum degree of T is 61.
+- The loop that fills it stops short of the entries solve() needs whenever the
+  maximum degree of T reaches the number of nodes of S.
 
-이것이 탈 없이 지나간 것은 이웃한 낱말이 마침 0을 담고 있기 때문이다. 거기에
-값을 심어 두면 옛 코드는 61이 옳은 자리에서 62라고 답한다.
+This went unnoticed only because the adjacent word happened to hold 0. Plant a
+value there and the old code answers 62 where 61 is correct.
 
-커누스는 이 글을 쓰는 동안인 2026-08-21에 파일을 고쳤고, 바로 그 두 곳을
-손보았다. 배열은 여기서처럼 한 칸 늘었고, 빠진 자리는 같은 비용의 다른 방법으로
-채워져, 이제 시험한 모든 입력에서 mem 수가 그의 것과 같다.
+Knuth fixed the file on 2026-08-21, while this was being written, and touched
+exactly those two places. The array grew by one entry as it does here, and the
+missing entries are filled by another method of the same cost, so the mem counts
+now agree with his on every input tested.
 
-## 변경 파일
+## Change files
 
-커누스는 제 프로그램 곁에 변경 파일 셋을 두는데, 셋 모두 여기에 옮겨 두었다.
+Knuth keeps three change files next to his program, and all three are ported
+here.
 
 ### [matula-big.ch](matula-big.ch)
 
-명령줄의 부모 포인터 문자열을 *rectree* 파일로 바꾸어 maxn을 62에서 2000으로
-키운다. 그 형식은 S의 뿌리가 잎이라고 약속하지 않으므로, S를 다시 뿌리내리고
-안에서 번호를 새로 매긴 뒤 사용자에게는 그의 번호로 돌려준다.
+Replaces the parent-pointer strings on the command line with *rectree* files,
+raising maxn from 62 to 2000. That format does not promise that the root of S is
+a leaf, so S is re-rooted and renumbered internally, and the user gets back his
+own numbering.
 
 ### [matula-big-planted.ch](matula-big-planted.ch)
 
-T만 받아 거기서 무작위로 잎 d개를 지워 S를 기른다. SGB의 `gb_flip`을
-[go-sgb](https://github.com/sjnam/go-sgb)로 쓰므로, 같은 씨앗이면 커누스의 C와
-같은 잎을 지운다. 그러면 S는 반드시 부분 나무이고, 물음은 알고리즘이 그것을
-얼마나 빨리 찾느냐가 된다.
+Takes only T and grows S from it by deleting d random leaves. It uses SGB's
+`gb_flip` through [go-sgb](https://github.com/sjnam/go-sgb), so with the same
+seed it deletes the same leaves as Knuth's C. Then S is certainly a subtree, and
+the question becomes how fast the algorithm finds it.
 
-이 판의 산문은 그것이 고스란히 물려받은 결함도 적어 둔다. 뿌리 자신이 지워지면
-아직 고치지 않은 `child` 포인터가 이미 지워진 마디를 가리킬 수 있고, 그러면 두
-프로그램 모두 "I'm confused!"로 멈춘다. 마디 127개 가운데 124개를 지울 때 씨앗
-200개 가운데 134개가 그렇다.
+The prose of this version also records a defect it inherits intact. When the root
+itself is deleted, a `child` pointer that has not been updated yet can point to a
+node already deleted, and then both programs stop with "I'm confused!". When
+deleting 124 of 127 nodes, this happens for 134 of 200 seeds.
 
-앞의 두 판은 모두 커누스의 C와 mem까지 같다. 그의 예에서 3221+14939와
-5750+36561이고, 무작위 나무 쌍 660개와 무작위 나무 500개에서 답과 종료 코드와
-mem 수가 모두 같다.
+Both of these versions agree with Knuth's C down to the mems: 3221+14939 and
+5750+36561 in his examples, and on 660 random pairs of trees and 500 random trees
+the answers, exit codes, and mem counts all agree.
 
 ### [matula-exhaustive.ch](matula-exhaustive.ch)
 
-명령줄의 나무 둘을 *개수* 둘로 바꾸어, 마디가 *m*개인 자유 나무와 *n*개인 자유
-나무의 모든 쌍을 돌린다. 그래서 maxn이 62에서 16으로 내려간다.
+Replaces the two trees on the command line with two *sizes* and runs over every
+pair of a free tree with *m* nodes and a free tree with *n* nodes. So maxn drops
+from 62 to 16.
 
-자유 나무를 정확히 한 번씩 얻는 것이 재미있는 대목이다.
+The fun part is getting each free tree exactly once.
 
-- 방향 있는 숲의 정규 층 수열로 만든 트라이(TAOCP 연습 문제 7.2.1.6–90)가 중심
-  나무를 준다.
-- 절반 크기 숲의 쌍이 이중 중심 나무를 준다.
-- 커누스는 그 장치를 S용과 T용으로 두 번 쓰는데, 여기서는 `first`/`next`/`nth`를
-  갖춘 `family` 타입 하나다. 그 덕에 그의 `make_?string` 둘도 하나로 합쳐진다.
+- A trie built from the canonical level sequences of oriented forests (TAOCP
+  exercise 7.2.1.6–90) gives the centered trees.
+- Pairs of half-size forests give the bicentered trees.
+- Knuth uses that machinery twice, once for S and once for T; here it is a single
+  `family` type with `first`/`next`/`nth`. Thanks to that, his two
+  `make_?string` routines merge into one as well.
 
-쌍마다 mems의 웰퍼드 평균과 분산, 가장 어려운 쌍, 그리고 가장 많이 또 가장 적게
-박히는 나무를 보고한다.
+For each pair it reports Welford's mean and variance of the mems, the hardest
+pair, and the trees that embed most and least often.
 
-나무 개수의 곱이 200000 이하인 (m, n) 쌍 79가지 모두에서 C와 맞춰 보았고, 출력과
-종료 코드와 mems가 같다. 이를테면 m = n = 8에서 2407+426125다.
+Checked against C on all 79 pairs (m, n) whose product of tree counts is at most
+200000; the output, exit codes, and mems agree. For example, m = n = 8 gives
+2407+426125.
 
-## 빌드
+## Building
 
-저장소 루트에서 부른다. 규칙은 [../Makefile](../Makefile)에 있다.
+Run from the repository root; the rules are in [../Makefile](../Makefile).
 
 ```sh
 make matula              # matula/matula.go + matula/matula.pdf
-make matula-big          # matula-big.ch 판 -> matula/matula-big/
-make matula-big-planted  # matula-big-planted.ch 판 -> matula/matula-big-planted/
-make matula-exhaustive   # matula-exhaustive.ch 판 -> matula/matula-exhaustive/
-make clean               # 모든 예제의 중간 파일 삭제
+make matula-big          # matula-big.ch variant -> matula/matula-big/
+make matula-big-planted  # matula-big-planted.ch variant -> matula/matula-big-planted/
+make matula-exhaustive   # matula-exhaustive.ch variant -> matula/matula-exhaustive/
+make clean               # remove intermediate files of every example
 ```

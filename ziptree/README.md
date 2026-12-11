@@ -1,35 +1,38 @@
 # ziptree
 
-타잔과 레비와 팀멜의 **짚트리**. 기하 분포 난수 *등급*으로 최대 힙 순서를 지키는
-무작위 이진 탐색 트리이고(비기면 키가 작은 쪽을 민다), 회전 대신 탐색 경로를
-*지퍼처럼 열고 닫아* 갱신한다.
+Tarjan, Levy, and Timmel's **zip trees**: random binary search trees kept in
+max-heap order by geometrically distributed random *ranks* (ties favor the
+smaller key), updated by *unzipping and zipping* the search path instead of by
+rotations.
 
-- 문서: [ziptree.gw](ziptree.gw)
-- 패키지: 라이브러리 `ziptree`(`main`이 없다)
+- Document: [ziptree.gw](ziptree.gw)
+- Package: the library `ziptree` (there is no `main`)
 
-## 세 표현
+## Three representations
 
-논문의 재귀적 insert, zip, delete를 라이브러리로 구현한 뒤, 메모리를 아끼는 두
-가지를 이끌어 낸다.
+After implementing the paper's recursive insert, zip, and delete as a library,
+the document derives two memory-saving variants.
 
-- **아레나**: 첨자 기반, 등급 1바이트, 빈칸 목록. 마디 크기를 절반으로 줄이고,
-  백만 마디 빌드의 할당을 100만 번쯤에서 40번쯤으로 줄인다.
-- **의사 난수 등급**: 등급 필드를 아예 없앤다(키에서 셈한다).
+- **Arena**: index-based, one-byte ranks, a free list. It halves the node size
+  and cuts the allocations of a million-node build from about a million to about
+  40.
+- **Pseudorandom ranks**: drops the rank field altogether (ranks are computed
+  from the keys).
 
-## 시험
+## Tests
 
-명령 `go test`로 돌리는 `@(ziptree_test.go@>` 시험 파일이 하는 일이다.
+The test file `@(ziptree_test.go@>`, run with `go test`:
 
-- 논문의 그림 1을 정확히 되살린다.
-- 세 표현을 교차 확인한다.
-- BST와 힙 불변식을 퍼징으로 검사한다.
-- 할당을 벤치마크한다.
+- reproduces Figure 1 of the paper exactly,
+- cross-checks the three representations,
+- fuzzes the BST and heap invariants,
+- benchmarks allocations.
 
-## 빌드
+## Building
 
-저장소 루트에서 부른다. 규칙은 [../Makefile](../Makefile)에 있다.
+Run from the repository root; the rules are in [../Makefile](../Makefile).
 
 ```sh
 make ziptree  # ziptree/ziptree.go + ziptree/ziptree_test.go + ziptree/ziptree.pdf
-make clean    # 모든 예제의 중간 파일 삭제
+make clean    # remove intermediate files of every example
 ```

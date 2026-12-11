@@ -1,35 +1,38 @@
 # prime-sieve
 
-에라토스테네스의 체를 구간마다 홀수만 비트로 담아 돌리며, 256 이상인 소수 간격의
-기록을 찾는다.
+Runs a segmented sieve of Eratosthenes that stores only the odd numbers as bits,
+looking for record prime gaps of 256 or more.
 
-- 문서: [prime-sieve.gw](prime-sieve.gw)
-- 바탕: 커누스의 2017년 CWEB 프로그램
-- 그림: MetaPost 그림 하나
+- Document: [prime-sieve.gw](prime-sieve.gw)
+- Based on: Knuth's 2017 CWEB program
+- Figures: one MetaPost figure
 
-## 방법
+## Method
 
-- 두 소수 사이에 모두 1인 64비트 낱말이 있어야만 간격을 자세히 본다.
-- 32보다 작은 소수는 낱말마다 비트 무늬를 돌려 찍는다.
+- A gap is examined in detail only if an all-ones 64-bit word lies between two
+  primes.
+- Primes less than 32 are stamped by rotating a bit pattern for each word.
 
-## 원본과 다른 점
+## Differences from the original
 
-- 커누스가 미심쩍어한 구간 경계의 간격 논리는, 구간 크기를 128까지 줄여 시험해
-  보니 옳았다.
-- 명령줄 검사의 결함 둘을 고쳤다. s₀²이 64비트에서 넘쳐 2³²의 배수인 출발점을
-  거절하는 것과, 음수 t에서 0으로 나누고 배열 밖을 읽는 것이다.
-- 이진 로그 표는 패키지 `math/bits`로 바꾸었다.
+- The gap logic at segment boundaries, which Knuth was unsure about, proved
+  correct when tested with segments as small as 128.
+- Two defects in the command-line checks are fixed: s₀² overflowing 64 bits and
+  rejecting starting points that are multiples of 2³², and division by zero plus
+  out-of-bounds reads for negative t.
+- The binary logarithm table was replaced by the `math/bits` package.
 
-## 검증
+## Verification
 
-- 원본은 파이썬 구간 체와 1197건에서 맞았다.
-- 이 판은 원본과 621건에서, 고친 두 경우만 빼고 바이트까지 같다.
+- The original agreed with a Python segmented sieve in 1197 cases.
+- This version is byte-for-byte identical to the original in 621 cases, apart
+  from the two fixed ones.
 
-## 빌드
+## Building
 
-저장소 루트에서 부른다. 규칙은 [../Makefile](../Makefile)에 있다.
+Run from the repository root; the rules are in [../Makefile](../Makefile).
 
 ```sh
 make prime-sieve  # prime-sieve/prime-sieve.go + prime-sieve/prime-sieve.pdf
-make clean        # 모든 예제의 중간 파일 삭제
+make clean        # remove intermediate files of every example
 ```
