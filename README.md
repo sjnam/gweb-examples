@@ -3,7 +3,7 @@
 [GWEB](https://github.com/sjnam/gweb) is a literate programming system for Go,
 modeled on Knuth and Levy's **CWEB**. This repository collects programs written
 in GWEB, most of them ports of Knuth's CWEB programs. The documents are in
-Korean, except [nqueens-somers](nqueens-somers),
+Korean, except [back-20q](back-20q), [nqueens-somers](nqueens-somers),
 [nqueens-takaken](nqueens-takaken), [ntt](ntt), [perec](perec),
 [wordcube](wordcube), and [ziptree](ziptree), which are in English; all are
 best read as typeset PDFs.

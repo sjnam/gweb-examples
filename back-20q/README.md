@@ -4,7 +4,7 @@ Solves Don Woods's *Twenty Questions*: twenty multiple-choice questions, every
 one of which is about the answer sheet it is printed on ("The first question
 whose answer is A is…", "The maximum score achievable on this test is…").
 
-- Document: [back-20q.gw](back-20q.gw)
+- Document: [back-20q.gw](back-20q.gw), in English
 - Based on: Knuth's CWEB program and two change files
 - Figures: three MetaPost figures
 

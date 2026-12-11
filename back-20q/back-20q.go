@@ -1,4 +1,4 @@
-//line back-20q/back-20q.gw:124
+//line back-20q/back-20q.gw:143
 package main
 
 import (
@@ -7,15 +7,15 @@ import (
 	"strconv"
 )
 
-//line back-20q/back-20q.gw:149
+//line back-20q/back-20q.gw:168
 const (
-	A = iota // 첫째 보기
+	A = iota // the first option
 	B
 	C
 	D
 	E
 
-//line back-20q/back-20q.gw:155
+//line back-20q/back-20q.gw:174
 )
 
 const (
@@ -25,99 +25,99 @@ const (
 	DD = 1 << D
 	EE = 1 << E
 
-//line back-20q/back-20q.gw:163
+//line back-20q/back-20q.gw:182
 )
 
-//line back-20q/back-20q.gw:169
+//line back-20q/back-20q.gw:189
 const (
-	tag       = 20          // 꼬리표가 놓이는 자리의 어긋남
-	stackSize = 1000000     // 되돌리기 스택의 크기
-	delta     = 10000000000 // 이만큼 mem마다 형편을 알린다
+	tag       = 20          // offset of the place where tags go
+	stackSize = 1000000     // size of the undo stack
+	delta     = 10000000000 // report progress every this many mems
 )
 
-//line back-20q/back-20q.gw:179
+//line back-20q/back-20q.gw:200
 var (
-	mems, nodes, count uint64             // 메모리 참조, 검색나무의 크기, 찾은 답안지 수
-	thresh             uint64     = delta // 다음 보고를 할 때
-	profile            [22]uint64         // 레벨마다 지나간 노드 수
-	false1, false2     int                // 명령줄로 받은 두 수
-	score              int                // 이번 판에서 나오는 답안지의 점수
-	falsity            [21]int            // 이 문제의 답은 틀려야 하는가?
-	believe3           bool               // $3$번을 믿어도 되는가?
-	vbose              int                // 얼마나 수다스럽게 찍을까?
+	mems, nodes, count uint64             // memory references, size of the search tree, sheets found
+	thresh             uint64     = delta // when to give the next report
+	profile            [22]uint64         // number of nodes passed at each level
+	false1, false2     int                // the two numbers from the command line
+	score              int                // the score of the answer sheets in this run
+	falsity            [21]int            // must the answer to this question be wrong?
+	believe3           bool               // can we trust question $3$?
+	vbose              int                // how chatty should we be?
 )
 
-//line back-20q/back-20q.gw:324
+//line back-20q/back-20q.gw:355
 var (
-	mem      [41]int        // 되돌아가기의 대상이 되는 상태
-	stack    [stackSize]int // |mem|의 변경을 되돌리기 위해
-	stackptr int            // 스택에 지금 몇 개가 쌓여 있는가
-	frame    [21]int        // 레벨마다의 스택 높이
+	mem      [41]int        // the state we backtrack over
+	stack    [stackSize]int // for undoing changes to |mem|
+	stackptr int            // how many entries the stack holds now
+	frame    [21]int        // stack height at each level
 )
 
-//line back-20q/back-20q.gw:369
+//line back-20q/back-20q.gw:401
 var (
 	order        = [21]int{0, 3, 15, 20, 19, 2, 1, 17, 10, 5, 4, 16, 11, 13, 14, 7, 18, 6, 8, 12, 9}
-	loguy, higuy int // 답이 같아도 되는 이웃 한 쌍
+	loguy, higuy int // the one neighboring pair allowed equal answers
 	rho          = [32]int{-1, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 0, 4,
-		0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 0} // 5비트 수의 줄자 함수
+		0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 0} // the ruler function for 5-bit numbers
 )
 
-//line back-20q/back-20q.gw:568
+//line back-20q/back-20q.gw:611
 var (
-	pstack    [21]int // 번져 나갈 씨앗들
-	pstackptr int     // 씨앗이 몇 개 쌓여 있는가
+	pstack    [21]int // seeds waiting to spread
+	pstackptr int     // how many seeds are piled up
 )
 
-//line back-20q/back-20q.gw:741
+//line back-20q/back-20q.gw:785
 var (
-	dist  [5]int // A, B, C, D, E가 몇 번씩 나오는가
-	tie   [5]int // 다른 것과 개수가 같은 보기들
+	dist  [5]int // how many times A, B, C, D, E occur
+	tie   [5]int // options whose count equals another's
 	trick int
 
-//line back-20q/back-20q.gw:745
+//line back-20q/back-20q.gw:789
 )
 
-//line back-20q/back-20q.gw:853
+//line back-20q/back-20q.gw:906
 var nextsame = [5]int{4, 6, 8, 10, 12}
 
-//line back-20q/back-20q.gw:953
+//line back-20q/back-20q.gw:1010
 var same4 = [5][2]int{{10, 13}, {14, 16}, {7, 20}, {1, 15}, {8, 12}}
 
-//line back-20q/back-20q.gw:971
+//line back-20q/back-20q.gw:1030
 var q5ans = [5]int{B, E, C, A, D}
 
-//line back-20q/back-20q.gw:1093
+//line back-20q/back-20q.gw:1156
 var (
 	q9lo = [5]int{59, 52, 44, 59, 44}
 	q9hi = [5]int{62, 55, 49, 67, 53}
 
-//line back-20q/back-20q.gw:1096
+//line back-20q/back-20q.gw:1159
 )
 
-//line back-20q/back-20q.gw:1128
+//line back-20q/back-20q.gw:1192
 var q10ans = [4]int{D, B, A, E}
 
-//line back-20q/back-20q.gw:1323
+//line back-20q/back-20q.gw:1398
 var q16same = [5]int{3, 2, 13, 18, 20}
 
-//line back-20q/back-20q.gw:1364
+//line back-20q/back-20q.gw:1440
 var q17ans = [4]int{C, D, B, A}
 
-//line back-20q/back-20q.gw:1397
+//line back-20q/back-20q.gw:1476
 var (
 	primes = [8]int{2, 3, 5, 7, 11, 13, 17, 19}
 	magic  = [5]int{
-		1<<2 + 1<<3 + 1<<5 + 1<<7,        // 소수
-		1<<0 + 1<<1 + 1<<4,               // 제곱수
-		1<<1 + 1<<3 + 1<<5 + 1<<7,        // 홀수
-		1<<0 + 1<<2 + 1<<4 + 1<<6 + 1<<8, // 짝수
-		1 << 0}                           // 영
+		1<<2 + 1<<3 + 1<<5 + 1<<7,        // prime
+		1<<0 + 1<<1 + 1<<4,               // square
+		1<<1 + 1<<3 + 1<<5 + 1<<7,        // odd
+		1<<0 + 1<<2 + 1<<4 + 1<<6 + 1<<8, // even
+		1 << 0}                           // zero
 )
 
-//line back-20q/back-20q.gw:229
+//line back-20q/back-20q.gw:253
 func usage() {
-	fmt.Fprintf(os.Stderr, "사용법: %s 틀린것1 틀린것2 [수다]\n", os.Args[0])
+	fmt.Fprintf(os.Stderr, "Usage: %s false1 false2 [verbose]\n", os.Args[0])
 	os.Exit(1)
 }
 
@@ -129,84 +129,84 @@ func num(s string) int {
 	return v
 }
 
-//line back-20q/back-20q.gw:384
+//line back-20q/back-20q.gw:418
 func pack(u, q, x int) int { return u<<8 + q<<3 + x }
 
 func letter(q, x int) byte {
 	if falsity[q] != 0 {
-		return byte('a' + x) // 틀려야 하는 답은 소문자로 적는다
+		return byte('a' + x) // answers that must be wrong are written in lowercase
 	}
 	return byte('A' + x)
 }
 
-//line back-20q/back-20q.gw:401
+//line back-20q/back-20q.gw:436
 func eq(q, b int) bool { mems++; return mem[q] == b }
 
-//line back-20q/back-20q.gw:402
+//line back-20q/back-20q.gw:437
 func ne(q, b int) bool { mems++; return mem[q] != b }
 
 func clash(u int, holds bool) bool { return holds == (u != 0) }
 
-//line back-20q/back-20q.gw:415
+//line back-20q/back-20q.gw:452
 func remov(q, x int) int {
 	t := 1 << x
 	mems++
 	b := mem[q]
-//line back-20q/back-20q.gw:418
+//line back-20q/back-20q.gw:455
 	if b&t == 0 {
 		return b
 	}
 	if vbose > 2 {
-		fmt.Fprintf(os.Stderr, "(%d: %d번은 %c가 아니다)\n", stackptr, q, letter(q, x))
+		fmt.Fprintf(os.Stderr, "(%d: %d isn't %c)\n", stackptr, q, letter(q, x))
 	}
 	bb := b - t
 	mems++
 	mem[q] = bb
-//line back-20q/back-20q.gw:426
+//line back-20q/back-20q.gw:463
 	mems++
 	stack[stackptr] = q<<8 + b
-//line back-20q/back-20q.gw:427
+//line back-20q/back-20q.gw:464
 	stackptr++
 	if believe3 && bb != 0 && bb&(bb-1) == 0 {
 		mems++
 		pstack[pstackptr] = q
-//line back-20q/back-20q.gw:430
+//line back-20q/back-20q.gw:467
 		pstackptr++
 	}
 	return bb
 }
 
-//line back-20q/back-20q.gw:438
+//line back-20q/back-20q.gw:475
 func force(q, x int) bool {
 	t := 1 << x
 	mems++
 	b := mem[q]
-//line back-20q/back-20q.gw:441
+//line back-20q/back-20q.gw:478
 	if b&t == 0 {
 		return false
 	}
 	if b != t {
 		if vbose > 2 {
-			fmt.Fprintf(os.Stderr, "(%d: %d번은 %c다)\n", stackptr, q, letter(q, x))
+			fmt.Fprintf(os.Stderr, "(%d: %d is %c)\n", stackptr, q, letter(q, x))
 		}
 		mems++
 		mem[q] = t
-//line back-20q/back-20q.gw:449
+//line back-20q/back-20q.gw:486
 		mems++
 		stack[stackptr] = q<<8 + b
-//line back-20q/back-20q.gw:450
+//line back-20q/back-20q.gw:487
 		stackptr++
 		if believe3 {
 			mems++
 			pstack[pstackptr] = q
-//line back-20q/back-20q.gw:453
+//line back-20q/back-20q.gw:490
 			pstackptr++
 		}
 	}
 	return true
 }
 
-//line back-20q/back-20q.gw:466
+//line back-20q/back-20q.gw:505
 func deny(q, x int) bool {
 	if remov(q, x) == 0 {
 		return false
@@ -238,16 +238,16 @@ func denyRange(x, lo, hi int) bool {
 	return true
 }
 
-//line back-20q/back-20q.gw:136
+//line back-20q/back-20q.gw:155
 func main() {
 
-//line back-20q/back-20q.gw:193
+//line back-20q/back-20q.gw:214
 	var i, j, k, l, p, q, t, u, x, y int
 	var reallyBad bool
 
-//line back-20q/back-20q.gw:138
+//line back-20q/back-20q.gw:157
 
-//line back-20q/back-20q.gw:200
+//line back-20q/back-20q.gw:222
 	if len(os.Args) < 3 {
 		usage()
 	}
@@ -264,41 +264,41 @@ func main() {
 	believe3 = falsity[3] == 0
 	vbose = len(os.Args) - 3
 
-//line back-20q/back-20q.gw:220
+//line back-20q/back-20q.gw:243
 	if falsity[6] != 0 {
 		if vbose != 0 {
-			fmt.Fprintln(os.Stderr, "6번은 틀릴 수가 없다.")
+			fmt.Fprintln(os.Stderr, "Question 6 can't be wrong.")
 		}
 		goto done
 	}
 
-//line back-20q/back-20q.gw:139
+//line back-20q/back-20q.gw:158
 
-//line back-20q/back-20q.gw:333
+//line back-20q/back-20q.gw:364
 	for q = 1; q <= 20; q++ {
 		mems++
 		mem[q] = AA + BB + CC + DD + EE
-//line back-20q/back-20q.gw:335
+//line back-20q/back-20q.gw:366
 	}
 
-//line back-20q/back-20q.gw:140
+//line back-20q/back-20q.gw:159
 
-//line back-20q/back-20q.gw:580
+//line back-20q/back-20q.gw:623
 	l, stackptr = 1, 0
 b2:
 	nodes++
 	profile[l]++
 	if mems >= thresh {
 
-//line back-20q/back-20q.gw:679
-		fmt.Fprintf(os.Stderr, "mem %d 지난 뒤: l=%d, stackptr=%d\n", mems, l, stackptr)
+//line back-20q/back-20q.gw:723
+		fmt.Fprintf(os.Stderr, "after %d mems: l=%d, stackptr=%d\n", mems, l, stackptr)
 		thresh += delta
 
-//line back-20q/back-20q.gw:586
+//line back-20q/back-20q.gw:629
 	}
 	if l > 20 {
 
-//line back-20q/back-20q.gw:718
+//line back-20q/back-20q.gw:762
 		{
 			dA, dB, dC, dD, dE := 0, 0, 0, 0, 0
 			for q = 1; q <= 20; q++ {
@@ -321,7 +321,7 @@ b2:
 			trick = 1<<dA + 1<<dB + 1<<dC + 1<<dD + 1<<dE
 		}
 
-//line back-20q/back-20q.gw:696
+//line back-20q/back-20q.gw:740
 		for q = 1; q <= 20; q++ {
 			mems++
 			if mem[tag+q] == 0 {
@@ -329,34 +329,34 @@ b2:
 			}
 			mems += 2
 			x = rho[mem[q]]
-//line back-20q/back-20q.gw:702
+//line back-20q/back-20q.gw:746
 			mems++
 			u = falsity[q]
-//line back-20q/back-20q.gw:703
+//line back-20q/back-20q.gw:747
 			if vbose > 1 {
-				fmt.Fprintf(os.Stderr, "%d%c 확인\n", q, letter(q, x))
+				fmt.Fprintf(os.Stderr, "checking %d%c\n", q, letter(q, x))
 			}
 			switch pack(u, q, x) {
 
-//line back-20q/back-20q.gw:807
+//line back-20q/back-20q.gw:858
 			case pack(1, 1, E):
 				if ne(4, AA) && eq(5, AA) {
 					goto b5
 				}
 
-//line back-20q/back-20q.gw:841
+//line back-20q/back-20q.gw:894
 			case pack(1, 2, B), pack(1, 2, C), pack(1, 2, D), pack(1, 2, E):
 				k = nextsame[x]
 				for i = 4; i < k; i++ {
 					if eq(i, 1<<x) {
-						break // 더 앞에서 같은 답이 나오니 주장은 거짓
+						break // the same answer comes earlier, so the claim is false
 					}
 				}
 				if i == k && eq(k, 1<<x) {
 					goto b5
 				}
 
-//line back-20q/back-20q.gw:875
+//line back-20q/back-20q.gw:930
 			case pack(1, 3, A), pack(1, 3, B), pack(1, 3, C), pack(1, 3, D), pack(1, 3, E):
 				mems++
 				for i = 15; i < 20; i++ {
@@ -366,7 +366,7 @@ b2:
 					}
 				}
 				if i < 20 {
-					break // 주장과 어긋나는 곳이 벌써 있다
+					break // something already differs from the claim
 				}
 				mems++
 				for i = 1; i < 15; i++ {
@@ -379,7 +379,7 @@ b2:
 					goto b5
 				}
 
-//line back-20q/back-20q.gw:935
+//line back-20q/back-20q.gw:992
 			case pack(1, 4, A):
 				if eq(13, AA) {
 					goto b5
@@ -397,12 +397,12 @@ b2:
 					goto b5
 				}
 
-//line back-20q/back-20q.gw:1012
+//line back-20q/back-20q.gw:1073
 			case pack(0, 7, A), pack(0, 7, B), pack(0, 7, C), pack(0, 7, D), pack(0, 7, E),
 				pack(1, 7, A), pack(1, 7, B), pack(1, 7, C), pack(1, 7, D), pack(1, 7, E):
 				mems++
 				j = dist[x]
-//line back-20q/back-20q.gw:1015
+//line back-20q/back-20q.gw:1076
 				for i = 0; i < 5; i++ {
 					mems++
 					if dist[i] > j {
@@ -413,16 +413,16 @@ b2:
 					goto b5
 				}
 
-//line back-20q/back-20q.gw:1033
+//line back-20q/back-20q.gw:1095
 			case pack(0, 8, A), pack(0, 8, B), pack(0, 8, C), pack(0, 8, D), pack(0, 8, E),
 				pack(1, 8, A), pack(1, 8, B), pack(1, 8, C), pack(1, 8, D), pack(1, 8, E):
 				for i = 0; i < 5; i++ {
 					mems++
 					tie[i] = 0
-//line back-20q/back-20q.gw:1037
+//line back-20q/back-20q.gw:1099
 				}
 
-//line back-20q/back-20q.gw:1045
+//line back-20q/back-20q.gw:1107
 				for i = 0; i < 5; i++ {
 					for j = i + 1; j < 5; j++ {
 						mems += 2
@@ -433,9 +433,9 @@ b2:
 					}
 				}
 
-//line back-20q/back-20q.gw:1039
+//line back-20q/back-20q.gw:1101
 
-//line back-20q/back-20q.gw:1056
+//line back-20q/back-20q.gw:1118
 				j = 100
 				for i = 0; i < 5; i++ {
 					mems++
@@ -448,12 +448,12 @@ b2:
 					}
 				}
 
-//line back-20q/back-20q.gw:1040
+//line back-20q/back-20q.gw:1102
 				if clash(u, j == dist[x]) {
 					goto b5
 				}
 
-//line back-20q/back-20q.gw:1075
+//line back-20q/back-20q.gw:1138
 			case pack(0, 9, A), pack(0, 9, B), pack(0, 9, C), pack(0, 9, D), pack(0, 9, E),
 				pack(1, 9, A), pack(1, 9, B), pack(1, 9, C), pack(1, 9, D), pack(1, 9, E):
 				j = 0
@@ -471,7 +471,7 @@ b2:
 					goto b5
 				}
 
-//line back-20q/back-20q.gw:1133
+//line back-20q/back-20q.gw:1197
 			case pack(0, 11, A), pack(0, 11, B), pack(0, 11, C), pack(0, 11, D), pack(0, 11, E),
 				pack(1, 11, A), pack(1, 11, B), pack(1, 11, C), pack(1, 11, D), pack(1, 11, E):
 				mems++
@@ -479,7 +479,7 @@ b2:
 					goto b5
 				}
 
-//line back-20q/back-20q.gw:1153
+//line back-20q/back-20q.gw:1220
 			case pack(0, 12, A), pack(0, 12, B), pack(0, 12, C), pack(0, 12, D),
 				pack(1, 12, A), pack(1, 12, B), pack(1, 12, C), pack(1, 12, D):
 				mems += 2
@@ -489,7 +489,7 @@ b2:
 			case pack(0, 12, E), pack(1, 12, E):
 				mems++
 				j = dist[E] - 1
-//line back-20q/back-20q.gw:1161
+//line back-20q/back-20q.gw:1228
 				holds := true
 				for _, c := range [3]int{B, C, D} {
 					mems++
@@ -502,7 +502,7 @@ b2:
 					goto b5
 				}
 
-//line back-20q/back-20q.gw:1178
+//line back-20q/back-20q.gw:1245
 			case pack(0, 13, A), pack(0, 13, B), pack(0, 13, C), pack(0, 13, D), pack(0, 13, E),
 				pack(1, 13, A), pack(1, 13, B), pack(1, 13, C), pack(1, 13, D), pack(1, 13, E):
 				mems++
@@ -510,7 +510,7 @@ b2:
 					goto b5
 				}
 
-//line back-20q/back-20q.gw:1193
+//line back-20q/back-20q.gw:1260
 			case pack(0, 14, A), pack(0, 14, B), pack(0, 14, C), pack(0, 14, D),
 				pack(1, 14, A), pack(1, 14, B), pack(1, 14, C), pack(1, 14, D):
 				holds := true
@@ -529,7 +529,7 @@ b2:
 					goto b5
 				}
 
-//line back-20q/back-20q.gw:1255
+//line back-20q/back-20q.gw:1327
 			case pack(1, 15, B), pack(1, 15, D):
 				i = 9
 				if x == D {
@@ -550,22 +550,22 @@ b2:
 					goto b5
 				}
 
-//line back-20q/back-20q.gw:1287
+//line back-20q/back-20q.gw:1361
 			case pack(0, 15, C), pack(1, 15, C):
 				holds := ne(1, AA) && ne(3, AA) && ne(5, AA) && ne(7, AA) && ne(9, AA) &&
 					eq(11, AA) && ne(13, AA) && ne(17, AA) && ne(19, AA)
-				if clash(u, !holds) { // 주장은 ``집합이 $\{11\}$이 아니다''
+				if clash(u, !holds) { // the claim is ``the set is not $\{11\}$''
 					goto b5
 				}
 
-//line back-20q/back-20q.gw:1316
+//line back-20q/back-20q.gw:1391
 			case pack(0, 16, C), pack(0, 16, D), pack(1, 16, C), pack(1, 16, D):
 				mems++
 				if clash(u, mem[8] == mem[q16same[x]]) {
 					goto b5
 				}
 
-//line back-20q/back-20q.gw:1436
+//line back-20q/back-20q.gw:1517
 			case pack(1, 19, A), pack(1, 19, C), pack(1, 19, D), pack(1, 19, E):
 				k = 14 + x
 				holds := eq(k, BB)
@@ -576,14 +576,14 @@ b2:
 					goto b5
 				}
 
-//line back-20q/back-20q.gw:708
+//line back-20q/back-20q.gw:752
 			default:
-				fmt.Fprintf(os.Stderr, "있을 수 없는 미룬 경우 %d%c!\n", q, letter(q, x))
+				fmt.Fprintf(os.Stderr, "Impossible postponed case %d%c!\n", q, letter(q, x))
 				os.Exit(1)
 			}
 		}
 
-//line back-20q/back-20q.gw:748
+//line back-20q/back-20q.gw:792
 		count++
 		fmt.Printf("%d: ", count)
 		for q = 1; q <= 20; q++ {
@@ -591,34 +591,34 @@ b2:
 		}
 		fmt.Println()
 
-//line back-20q/back-20q.gw:714
+//line back-20q/back-20q.gw:758
 		goto b5
 
-//line back-20q/back-20q.gw:589
+//line back-20q/back-20q.gw:632
 	}
 	mems += 2
 	q = order[l]
 	u = falsity[q]
-//line back-20q/back-20q.gw:591
+//line back-20q/back-20q.gw:634
 	mems++
 	y = mem[q]
-//line back-20q/back-20q.gw:592
+//line back-20q/back-20q.gw:635
 b3:
 	if y == 0 {
-		fmt.Fprintln(os.Stderr, "어리둥절하다!")
+		fmt.Fprintln(os.Stderr, "I'm confused!")
 		os.Exit(1)
 	}
 	p = stackptr
 	mems++
 	x = rho[y]
-//line back-20q/back-20q.gw:599
+//line back-20q/back-20q.gw:642
 	pstackptr = 0
 	if vbose > 1 {
-		fmt.Fprintf(os.Stderr, "레벨 %d(%d), %d%c 시도\n", l, p, q, letter(q, x))
+		fmt.Fprintf(os.Stderr, "Level %d(%d), trying %d%c\n", l, p, q, letter(q, x))
 	}
 	switch pack(u, q, x) {
 
-//line back-20q/back-20q.gw:772
+//line back-20q/back-20q.gw:820
 	case pack(0, 1, A):
 		goto okay
 	case pack(0, 1, B), pack(0, 1, C), pack(0, 1, D), pack(0, 1, E):
@@ -627,7 +627,7 @@ b3:
 		}
 		goto okay
 
-//line back-20q/back-20q.gw:788
+//line back-20q/back-20q.gw:838
 	case pack(1, 1, A):
 		goto bad
 	case pack(1, 1, B), pack(1, 1, C), pack(1, 1, D), pack(1, 1, E):
@@ -644,7 +644,7 @@ b3:
 		}
 		goto postpone
 
-//line back-20q/back-20q.gw:818
+//line back-20q/back-20q.gw:870
 	case pack(0, 2, A), pack(0, 2, B), pack(0, 2, C), pack(0, 2, D), pack(0, 2, E):
 		k = nextsame[x]
 		if !denyRange(x, 3, k-1) || !force(k, x) {
@@ -652,7 +652,7 @@ b3:
 		}
 		goto okay
 
-//line back-20q/back-20q.gw:829
+//line back-20q/back-20q.gw:882
 	case pack(1, 2, A):
 		if ne(3, AA) && !deny(4, A) {
 			goto bad
@@ -664,21 +664,21 @@ b3:
 		}
 		goto postpone
 
-//line back-20q/back-20q.gw:863
+//line back-20q/back-20q.gw:917
 	case pack(0, 3, A), pack(0, 3, B), pack(0, 3, C), pack(0, 3, D), pack(0, 3, E):
 		loguy, higuy = 15+x, 16+x
 		goto okay
 	case pack(1, 3, A), pack(1, 3, B), pack(1, 3, C), pack(1, 3, D), pack(1, 3, E):
 		goto postpone
 
-//line back-20q/back-20q.gw:904
+//line back-20q/back-20q.gw:959
 	case pack(0, 4, A), pack(0, 4, B), pack(0, 4, C), pack(0, 4, D), pack(0, 4, E):
 		if !force(same4[x][0], x) || !force(same4[x][1], x) {
 			goto bad
 		}
 		goto okay
 
-//line back-20q/back-20q.gw:914
+//line back-20q/back-20q.gw:970
 	case pack(1, 4, A):
 		if ne(10, AA) {
 			goto okay
@@ -697,7 +697,7 @@ b3:
 		}
 		goto bad
 
-//line back-20q/back-20q.gw:959
+//line back-20q/back-20q.gw:1018
 	case pack(0, 5, A), pack(0, 5, B), pack(0, 5, C), pack(0, 5, D), pack(0, 5, E):
 		if !force(14, q5ans[x]) {
 			goto bad
@@ -709,13 +709,13 @@ b3:
 		}
 		goto okay
 
-//line back-20q/back-20q.gw:981
+//line back-20q/back-20q.gw:1041
 	case pack(0, 6, A), pack(0, 6, B), pack(0, 6, C), pack(0, 6, D), pack(0, 6, E):
 		goto okay
 	case pack(1, 6, A), pack(1, 6, B), pack(1, 6, C), pack(1, 6, D), pack(1, 6, E):
 		goto bad
 
-//line back-20q/back-20q.gw:989
+//line back-20q/back-20q.gw:1050
 	case pack(0, 7, A), pack(0, 7, B), pack(0, 7, C), pack(0, 7, D), pack(0, 7, E),
 		pack(1, 7, A), pack(1, 7, B), pack(1, 7, C), pack(1, 7, D), pack(1, 7, E),
 		pack(0, 8, A), pack(0, 8, B), pack(0, 8, C), pack(0, 8, D), pack(0, 8, E),
@@ -732,7 +732,7 @@ b3:
 		pack(1, 14, A), pack(1, 14, B), pack(1, 14, C), pack(1, 14, D), pack(1, 14, E):
 		goto postpone
 
-//line back-20q/back-20q.gw:1104
+//line back-20q/back-20q.gw:1168
 	case pack(0, 10, A), pack(0, 10, B), pack(0, 10, C), pack(0, 10, D):
 		if !force(17, q10ans[x]) {
 			goto bad
@@ -756,13 +756,13 @@ b3:
 		}
 		goto okay
 
-//line back-20q/back-20q.gw:1220
+//line back-20q/back-20q.gw:1289
 	case pack(0, 15, A), pack(0, 15, E):
 		goto bad
 	case pack(1, 15, A), pack(1, 15, E):
 		goto okay
 
-//line back-20q/back-20q.gw:1229
+//line back-20q/back-20q.gw:1299
 	case pack(0, 15, B), pack(0, 15, D):
 		i, j = 9, 13
 		if x == D {
@@ -773,7 +773,7 @@ b3:
 		}
 		goto okay
 
-//line back-20q/back-20q.gw:1244
+//line back-20q/back-20q.gw:1315
 	case pack(0, 15, C), pack(1, 15, B), pack(1, 15, D):
 		if eq(3, AA) {
 			goto okay
@@ -782,7 +782,7 @@ b3:
 	case pack(1, 15, C):
 		goto postpone
 
-//line back-20q/back-20q.gw:1300
+//line back-20q/back-20q.gw:1375
 	case pack(0, 16, A), pack(0, 16, B), pack(0, 16, E):
 		mems += 2
 		if !force(8, rho[mem[q16same[x]]]) {
@@ -798,7 +798,7 @@ b3:
 	case pack(0, 16, C), pack(0, 16, D), pack(1, 16, C), pack(1, 16, D):
 		goto postpone
 
-//line back-20q/back-20q.gw:1334
+//line back-20q/back-20q.gw:1410
 	case pack(0, 17, A), pack(0, 17, B), pack(0, 17, C), pack(0, 17, D):
 		if !force(10, q17ans[x]) {
 			goto bad
@@ -828,7 +828,7 @@ b3:
 		}
 		goto okay
 
-//line back-20q/back-20q.gw:1374
+//line back-20q/back-20q.gw:1451
 	case pack(0, 18, A), pack(0, 18, B), pack(0, 18, C), pack(0, 18, D), pack(0, 18, E),
 		pack(1, 18, A), pack(1, 18, B), pack(1, 18, C), pack(1, 18, D), pack(1, 18, E):
 		j = 0
@@ -843,7 +843,7 @@ b3:
 		}
 		goto okay
 
-//line back-20q/back-20q.gw:1415
+//line back-20q/back-20q.gw:1495
 	case pack(0, 19, B):
 		goto bad
 	case pack(0, 19, A), pack(0, 19, C), pack(0, 19, D), pack(0, 19, E):
@@ -853,7 +853,7 @@ b3:
 		}
 		goto okay
 
-//line back-20q/back-20q.gw:1427
+//line back-20q/back-20q.gw:1508
 	case pack(1, 19, B):
 		goto okay
 	case pack(1, 19, A), pack(1, 19, C), pack(1, 19, D), pack(1, 19, E):
@@ -862,7 +862,7 @@ b3:
 		}
 		goto postpone
 
-//line back-20q/back-20q.gw:1457
+//line back-20q/back-20q.gw:1540
 	case pack(0, 20, A), pack(0, 20, B), pack(0, 20, C):
 		if score == 18+x {
 			goto okay
@@ -878,41 +878,41 @@ b3:
 	case pack(1, 20, D), pack(1, 20, E):
 		goto okay
 
-//line back-20q/back-20q.gw:605
+//line back-20q/back-20q.gw:648
 	default:
-		fmt.Fprintf(os.Stderr, "있을 수 없는 경우 %d%c!\n", q, letter(q, x))
+		fmt.Fprintf(os.Stderr, "Impossible case %d%c!\n", q, letter(q, x))
 		os.Exit(1)
 	}
 
-//line back-20q/back-20q.gw:614
+//line back-20q/back-20q.gw:657
 postpone:
 	mems += 2
 	mem[tag+q] = 1
 	stack[stackptr] = (q + tag) << 8
-//line back-20q/back-20q.gw:616
+//line back-20q/back-20q.gw:659
 	stackptr++
 	if vbose > 1 {
-		fmt.Fprintf(os.Stderr, "(%d: %d%c를 미룬다)\n", stackptr-1, q, letter(q, x))
+		fmt.Fprintf(os.Stderr, "(%d: postponing %d%c)\n", stackptr-1, q, letter(q, x))
 	}
 okay:
 	if !force(q, x) {
 		goto bad
 	}
 
-//line back-20q/back-20q.gw:531
+//line back-20q/back-20q.gw:573
 	for pstackptr != 0 {
 		pstackptr--
 		mems++
 		t = pstack[pstackptr]
-//line back-20q/back-20q.gw:534
+//line back-20q/back-20q.gw:576
 		mems += 2
 		j = rho[mem[t]]
-//line back-20q/back-20q.gw:535
+//line back-20q/back-20q.gw:577
 		if vbose > 3 {
-			fmt.Fprintf(os.Stderr, "(%d%c에서 퍼뜨린다)\n", t, 'A'+j)
+			fmt.Fprintf(os.Stderr, "(propagating from %d%c)\n", t, 'A'+j)
 		}
 
-//line back-20q/back-20q.gw:546
+//line back-20q/back-20q.gw:589
 		if t == loguy {
 			if !force(t+1, j) {
 				goto bad
@@ -923,9 +923,9 @@ okay:
 			}
 		}
 
-//line back-20q/back-20q.gw:539
+//line back-20q/back-20q.gw:581
 
-//line back-20q/back-20q.gw:557
+//line back-20q/back-20q.gw:600
 		if t == higuy {
 			if !force(t-1, j) {
 				goto bad
@@ -936,55 +936,55 @@ okay:
 			}
 		}
 
-//line back-20q/back-20q.gw:540
+//line back-20q/back-20q.gw:582
 	}
 
-//line back-20q/back-20q.gw:625
+//line back-20q/back-20q.gw:668
 	mems++
 	frame[l] = p
-//line back-20q/back-20q.gw:626
+//line back-20q/back-20q.gw:669
 	l++
 	goto b2
 
-//line back-20q/back-20q.gw:634
+//line back-20q/back-20q.gw:677
 bad:
 	if reallyBad {
-		reallyBad = false // |x|를 고를 수도, 안 고를 수도 없다
+		reallyBad = false // |x| can be neither chosen nor left out
 		goto b5
 	}
 	for stackptr > p {
 
-//line back-20q/back-20q.gw:674
+//line back-20q/back-20q.gw:718
 		mems++
 		stackptr--
-//line back-20q/back-20q.gw:675
+//line back-20q/back-20q.gw:719
 		t = stack[stackptr]
 		mems++
 		mem[t>>8] = t & 0x1f
 
-//line back-20q/back-20q.gw:641
+//line back-20q/back-20q.gw:684
 	}
 b4:
 	reallyBad = true
 	pstackptr = 0
-	if !deny(q, x) { // |x|가 마지막 보기였다면 여기서 물러선다
+	if !deny(q, x) { // if |x| was the last option, we back up here
 		goto bad
 	}
 
-//line back-20q/back-20q.gw:531
+//line back-20q/back-20q.gw:573
 	for pstackptr != 0 {
 		pstackptr--
 		mems++
 		t = pstack[pstackptr]
-//line back-20q/back-20q.gw:534
+//line back-20q/back-20q.gw:576
 		mems += 2
 		j = rho[mem[t]]
-//line back-20q/back-20q.gw:535
+//line back-20q/back-20q.gw:577
 		if vbose > 3 {
-			fmt.Fprintf(os.Stderr, "(%d%c에서 퍼뜨린다)\n", t, 'A'+j)
+			fmt.Fprintf(os.Stderr, "(propagating from %d%c)\n", t, 'A'+j)
 		}
 
-//line back-20q/back-20q.gw:546
+//line back-20q/back-20q.gw:589
 		if t == loguy {
 			if !force(t+1, j) {
 				goto bad
@@ -995,9 +995,9 @@ b4:
 			}
 		}
 
-//line back-20q/back-20q.gw:539
+//line back-20q/back-20q.gw:581
 
-//line back-20q/back-20q.gw:557
+//line back-20q/back-20q.gw:600
 		if t == higuy {
 			if !force(t-1, j) {
 				goto bad
@@ -1008,59 +1008,59 @@ b4:
 			}
 		}
 
-//line back-20q/back-20q.gw:540
+//line back-20q/back-20q.gw:582
 	}
 
-//line back-20q/back-20q.gw:649
+//line back-20q/back-20q.gw:692
 	reallyBad = false
-	y -= 1 << x // 이제 |y|는 |mem[q]|와 같아야 한다
+	y -= 1 << x // now |y| should equal |mem[q]|
 	if y != mem[q] {
-		fmt.Fprintln(os.Stderr, "내가 망쳤다!")
+		fmt.Fprintln(os.Stderr, "I goofed!")
 		os.Exit(1)
 	}
 	goto b3
 
-//line back-20q/back-20q.gw:661
+//line back-20q/back-20q.gw:705
 b5:
 	l--
 	if l != 0 {
 		mems += 2
 		q = order[l]
 		u = falsity[q]
-//line back-20q/back-20q.gw:665
+//line back-20q/back-20q.gw:709
 		mems++
 		p = frame[l]
-//line back-20q/back-20q.gw:666
+//line back-20q/back-20q.gw:710
 		for stackptr > p {
 
-//line back-20q/back-20q.gw:674
+//line back-20q/back-20q.gw:718
 			mems++
 			stackptr--
-//line back-20q/back-20q.gw:675
+//line back-20q/back-20q.gw:719
 			t = stack[stackptr]
 			mems++
 			mem[t>>8] = t & 0x1f
 
-//line back-20q/back-20q.gw:668
+//line back-20q/back-20q.gw:712
 		}
 		mems += 2
 		y = mem[q]
 		x = rho[y]
-//line back-20q/back-20q.gw:670
+//line back-20q/back-20q.gw:714
 		goto b4
 	}
 
-//line back-20q/back-20q.gw:141
+//line back-20q/back-20q.gw:160
 done:
 
-//line back-20q/back-20q.gw:683
-	fmt.Fprintf(os.Stderr, "모두 해서 답 %d가지 (mem %d, 노드 %d).\n", count, mems, nodes)
+//line back-20q/back-20q.gw:727
+	fmt.Fprintf(os.Stderr, "Altogether %d solutions (%d mems, %d nodes).\n", count, mems, nodes)
 	if vbose != 0 {
-		fmt.Fprintln(os.Stderr, "레벨별 노드 수:          1")
+		fmt.Fprintln(os.Stderr, "Profile:          1")
 		for k = 2; k <= 21; k++ {
 			fmt.Fprintf(os.Stderr, "%19d\n", profile[k])
 		}
 	}
 
-//line back-20q/back-20q.gw:143
+//line back-20q/back-20q.gw:162
 }
