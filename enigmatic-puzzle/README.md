@@ -5,7 +5,7 @@ and a single crib word (`ENIGMATICALLY`) alone, it recovers the choice and order
 of the rotors, the ring settings, the starting positions, the plugboard, and the
 plaintext. The plaintext is indeed English, taken from an alchemy book of 1653.
 
-- Document: [enigmatic-puzzle.gw](enigmatic-puzzle.gw)
+- Document: [enigmatic-puzzle.gw](enigmatic-puzzle.gw), in English
 - Based on: five C programs by Knuth
 - Data: [VOL1TEXT.txt](VOL1TEXT.txt) (Knuth's text used for the 5-gram counts)
 - Figures: two MetaPost figures
