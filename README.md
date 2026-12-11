@@ -29,9 +29,6 @@ make clean        # remove intermediate files and change-file variants
   *Topswops*.
 * [back-20q](back-20q) — Solves Don Woods's self-referential puzzle
   *Twenty Questions*.
-* [back-pi-day](back-pi-day) — Solves Johan de Ruiter's 2018 Pi Day puzzle.
-* [back-skeleton](back-skeleton) — Constructs Junya Take's skeleton
-  multiplication puzzles.
 
 ### Chessboards
 
