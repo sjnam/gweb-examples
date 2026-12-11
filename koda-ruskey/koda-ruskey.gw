@@ -1,56 +1,65 @@
 @i ../types.gw
-\input kotexgweb
 \input luamplib.sty
 
-\def\title{코다--러스키}
+\def\title{Koda--Ruskey}
 
-@* 들어가며.
-\pdfanchor{intro}이 프로그램은 Yasunori Koda와 Frank Ruskey가 1993년에 내놓은 알고리즘
-[{\sl Journal of Algorithms\/ \bf15} (1993), 324--340]으로 {\it 숲 부분순서집합의
-아이디얼\/}을 하나도 빠짐없이, 그것도 아주 얌전한 차례로 늘어놓는다. 커누스의
-\.{CWEB} 프로그램 \pdfURL{\.{koda-ruskey.w}}%
-{https://www-cs-faculty.stanford.edu/\TILDE/knuth/programs/koda-ruskey.w}를
-\GO/로 옮긴 것이다. 원문이 한두 줄로 지나간
-대목을 여기서는 문제가 무엇인지부터 찬찬히 풀어 썼고, 코루틴을 흉내 내던 부분은
-\GO/가 언어 자체로 주는 것---고루틴과 채널---으로 갈아 끼웠다.
+@* Introduction.
+\pdfanchor{intro}This program uses the algorithm that Yasunori Koda and Frank
+Ruskey published in 1993 [{\sl Journal of Algorithms\/ \bf15} (1993),
+324--340] to list all the {\it ideals of a forest poset}, without missing a
+single one, and in a remarkably well-behaved order. It's a \GO/ port of
+Knuth's \.{CWEB} program \pdfURL{\.{koda-ruskey.w}}%
+{https://www-cs-faculty.stanford.edu/\TILDE/knuth/programs/koda-ruskey.w}.
+Where the original passed over a point in a line or two, I've spelled things
+out here, starting from what the problem is; and the part that simulated
+coroutines has been replaced by what \GO/ provides in the language
+itself---goroutines and channels.
 
-말은 거창하지만 우리가 만들려는 것은 결국 이진 문자열의 목록이다. 비트가 $n$개인
-문자열 $b_0b_1\ldots b_{n-1}$을 모두 만들되, 아무거나 다 되는 것이 아니라 미리
-정해진 몇몇 짝 $(j,k)$에 대해$$b_j\le b_k \qquad (j<k)$$가 지켜져야 한다.
-비트는 $0$ 아니면 $1$이니 이 조건이 말하는 바는 단순하다:
-{\it 오른쪽 비트 $b_k$가 $0$이면 왼쪽 비트 $b_j$도 $0$이어야 한다.} 달리 말해
-$b_j$를 켜려면 먼저 $b_k$가 켜져 있어야 한다.
+The words sound grand, but what we want to make is just a list of binary
+strings. We generate all strings $b_0b_1\ldots b_{n-1}$ of $n$ bits---not
+just anything, though: for certain predetermined pairs $(j,k)$ we must have
+$$b_j\le b_k \qquad (j<k).$$
+Bits are $0$ or $1$, so what this condition says is simple:
+{\it if the right bit $b_k$ is $0$, the left bit $b_j$ must be $0$ too.} In
+other words, to turn $b_j$ on, $b_k$ must already be on.
 
-조건은 아무렇게나 붙는 것이 아니라 {\it 숲\/}의 모양을 이룬다. 각 $j$마다 그런
-$k$가 많아야 하나 있고, 그 $k$를 $j$의 부모라고 부르면 조건들이 나무 몇 그루로
-그려진다는 뜻이다. 그래서 켜진 비트들의 집합은 언제나 ``부모 쪽으로 닫혀'' 있다.
-자식이 켜져 있으면 부모도 반드시 켜져 있다. 부분순서집합 이론에서 이렇게 아래로
-닫힌 집합을 {\it 아이디얼\/}, 또는 내림닫힌 집합이라 부른다. 뿌리를 가장
-작은 원소로 놓으면 우리가 찾는 비트열들이 정확히 이 숲의 아이디얼 전부다. 세 낱말이
-낯설다면 다음 장에서 하나씩 풀어 두었다.
+The conditions aren't attached at random; they form the shape of a
+{\it forest}. For each $j$ there's at most one such $k$, and if we call that
+$k$ the parent of $j$, the conditions are drawn as a few trees. So the set of
+bits that are on is always ``closed toward the parent'': if a child is on,
+its parent is on too. In the theory of partially ordered sets, a set closed
+downward in this way is called an {\it ideal}, or a down-set. If we take the
+roots as the smallest elements, the bit strings we want are exactly all the
+ideals of this forest. If these three words are unfamiliar, the next part
+explains them one at a time.
 
-여기에 조건이 하나 더 붙는데, 이것이 문제를 재미있게 만든다. 이웃한 두 문자열은
-{\it 정확히 한 비트만\/} 달라야 한다. 즉 우리가 만드는 것은 그냥 목록이 아니라
-{\it 그레이 코드\/}다. 게다가 뒤에서 보겠지만 이 차례는 표준
-그레이 코드처럼 접혀 있어서, ``일반화된 반사 그레이 코드''라 불릴 자격이 있다.
+One more condition is added, and it's what makes the problem interesting.
+Adjacent strings must differ in {\it exactly one bit}. That is, what we make
+isn't just a list but a {\it Gray code}. Moreover, as we'll see later, this
+order folds back on itself like the standard Gray code, so it deserves to be
+called a ``generalized reflected Gray code.''
 
-숲은 괄호쌍 $n$개로 적는다. 예를 들어 \.{()()()()()}는 아무 조건도 없는
-비트 다섯 개이고, 다섯 겹으로 겹쳐 쓴 \.{((((()))))}는
-$b_0\le b_1\le b_2\le b_3\le b_4$인 비트 다섯 개다. 좀 더 볼 만한 예로
-\.{((())(()()))}는 비트 여섯 개에 조건
+The forest is written as $n$ pairs of parentheses. For example,
+\.{()()()()()} is five bits with no conditions at all, and the five-fold
+nesting \.{((((()))))} is five bits with
+$b_0\le b_1\le b_2\le b_3\le b_4$. A more interesting example is
+\.{((())(()()))}, six bits with the conditions
 $$b_0\le b_1,\quad b_1\le b_5,\quad b_2\le b_4,\quad b_3\le b_4,
-  \quad b_4\le b_5$$
-가 붙은 것이다. 규칙은 이렇다. 괄호쌍 하나가 비트 하나이고, 그 비트는 자기를
-{\it 감싸는\/} 괄호쌍의 비트를 넘어설 수 없다. 그리고 괄호쌍들의 번호는
-{\it 오른쪽 괄호가 나오는 차례\/}로 매긴다.
+  \quad b_4\le b_5.$$
+The rule is this. Each pair of parentheses is one bit, and that bit can't
+exceed the bit of the pair {\it enclosing\/} it. And the pairs are numbered
+{\it in the order their right parentheses appear}.
 
-프로그램은 그런 괄호열을 명령줄에서 하나 받아, 거기서 나오는 비트열을 모두
-찍는다. 두 번 찍는데, 서로 아주 다른 두 구현으로 한 번씩이다. 첫째 구현은 노드마다
-고루틴을 하나씩 두어 그들끼리 서로 부르게 하고, 둘째 구현은 링크가 네 개 달린
-자료구조를 굴려 비트열 하나를 만드는 데 걸리는 시간을 상수로 묶는다. 둘이 정말로
-같은 차례를 내놓는지 눈으로 견주어 볼 수 있게 한 프로그램에 담았다---원문에서
-커누스가 ``이 둘이 같은 수열을 정의함을 검증하는 것은 프로그래밍 과학을 공부하는
-이들에게 해 볼 만한 도전''이라고 적어 둔 그 재미다.
+The program takes one such string of parentheses from the command line and
+prints all the bit strings it gives rise to. It prints them twice, once with
+each of two very different implementations. The first gives every node a
+goroutine of its own and has them call one another; the second runs a data
+structure with four links per node and bounds the time to make each bit
+string by a constant. I've put them in one program so you can compare by eye
+that they really produce the same order---the fun Knuth had in mind when he
+wrote in the original that ``it's a worthwhile challenge for people who study
+the science of computer programming to verify that these two implementations
+both define the same sequence of bitstrings.''
 @c
 package main
 
@@ -59,77 +68,88 @@ import (
 	"os"
 )
 
-@<전역 변수@>@;
-@<자료형@>@;
-@<함수들@>@;
+@<Global variables@>@;
+@<Types@>@;
+@<Functions@>@;
 
 func main() {
-	@<명령줄에서 숲을 읽어들인다@>@;
-	fmt.Printf("%s에서 나오는 비트열:\n", spec)
-	@<고루틴으로 아이디얼을 모두 만든다@>@;
-	fmt.Printf("\n이번에는 고리 없이 다시:\n")
-	@<고리 없이 아이디얼을 모두 만든다@>@;
+	@<Read the forest from the command line@>@;
+	fmt.Printf("Bitstrings generated from \"%s\":\n", spec)
+	@<Generate all ideals with goroutines@>@;
+	fmt.Printf("\nTrying again, looplessly:\n")
+	@<Generate all ideals looplessly@>@;
 }
 
-@* 숲, 부분순서집합, 아이디얼.
-\pdfgoto{`들어가며'}{intro}에서 ``숲 부분순서집합의 아이디얼''이라는 말을 한 문단으로 지나쳤다. 낱말
-셋이 한꺼번에 겹쳐 나오니 처음 보는 이에게는 주문처럼 들릴 것이다. 하나씩 풀어
-보자. 숲보다 부분순서집합을 먼저 보는 편이 이야기하기 쉽다.
+@* Forests, posets, and ideals.
+The \pdfgoto{introduction}{intro} passed over the phrase ``ideals of a forest
+poset'' in a single paragraph. Three technical words piled up at once may
+sound like an incantation to the newcomer, so let's unpack them one at a
+time. It's easier to talk about posets before forests.
 
-@ 집합 $P$ 위의 관계 $\preceq$가 집합의 모든 원소 $x$, $y$, $z$에 대해 다음 세
-가지를 지킨다고 하자.
+@ Suppose a relation $\preceq$ on a set $P$ satisfies the following three
+properties for all elements $x$, $y$, and $z$ of the set.
 \smallskip
-\itemitem{(i)} {\it 반사성\/}: $x\preceq x$이다.
-\itemitem{(ii)} {\it 반대칭성\/}: $x\preceq y$이고 $y\preceq x$이면 $x=y$이다.
-\itemitem{(iii)} {\it 추이성\/}: $x\preceq y$이고 $y\preceq z$이면 $x\preceq z$이다.
+\itemitem{(i)} {\it Reflexivity\/}: $x\preceq x$.
+\itemitem{(ii)} {\it Antisymmetry\/}: if $x\preceq y$ and $y\preceq x$, then
+$x=y$.
+\itemitem{(iii)} {\it Transitivity\/}: if $x\preceq y$ and $y\preceq z$, then
+$x\preceq z$.
 \smallskip
-\noindent 그런 관계를 {\it 부분순서\/}라 하고, 집합과 관계를 한데 묶어
-{\it 부분순서집합\/}(partially ordered set, 줄여서 poset)이라 부른다. 수의 크기를
-견주는 $\le$가 가장 친숙한 부분순서다.
+\noindent Such a relation is called a {\it partial order}, and the set
+together with the relation is called a {\it partially ordered set\/} (poset,
+for short). The relation $\le$ comparing the sizes of numbers is the most
+familiar partial order.
 
-이름에 붙은 ``부분''이 요점이다. 수의 크기와 달리 부분순서에서는 아무 두 원소나
-견줄 수 있을 필요가 없다. 관계 $x\preceq y$도 $y\preceq x$도 성립하지 않는 두 원소는
-{\it 비교 불가능\/}하다고 한다. 모든 짝을 견줄 수 있는 부분순서집합은 {\it 사슬\/}
-(전순서)이고, 어떤 두 원소도 견줄 수 없는 것은 {\it 반사슬\/}이다.
+The point is in the word ``partial.'' Unlike the sizes of numbers, a partial
+order needn't be able to compare any two elements. Two elements for which
+neither $x\preceq y$ nor $y\preceq x$ holds are called {\it incomparable}. A
+poset in which every pair is comparable is a {\it chain\/} (a total order),
+and one in which no two elements are comparable is an {\it antichain}.
 
-예를 하나 들자. 수 $12$의 약수 $\{1,2,3,4,6,12\}$를 ``$x$가 $y$의 약수이다''로
-견주면 부분순서집합이 된다. 이를테면 $2\preceq4$이고 $3\preceq12$다. 그러나 $2$와
-$3$은 어느 쪽도 다른 쪽을 나누지 못하니 비교 불가능하고, $4$와 $6$도 그렇다.
+Here's an example. The divisors $\{1,2,3,4,6,12\}$ of $12$, compared by
+``$x$ divides $y$,'' form a poset. For instance $2\preceq4$ and
+$3\preceq12$. But neither of $2$ and $3$ divides the other, so they're
+incomparable, and so are $4$ and $6$.
 
-부분순서집합은 {\it 하세 도표\/}로 그린다. 원소 $y$가 $x$보다 크고 그 사이에 다른
-원소가 끼어 있지 않으면 ``$y$가 $x$를 {\it 덮는다\/}''고 하는데, 덮는 짝만 선으로
-잇고 큰 원소를 위에 그린다. 나머지 관계는 아래에서 위로 올라가는 길이 있는지로
-읽으면 된다. 추이성이 그 길을 보증해 준다. 그림~1의 왼쪽이 $12$의 약수들의 하세
-도표다.
+Posets are drawn as {\it Hasse diagrams}. If $y$ is larger than $x$ with no
+other element in between, we say that ``$y$ {\it covers\/} $x$''; we connect
+only covering pairs by lines and draw the larger element above. The other
+relations are read off from whether there's a path going upward; transitivity
+guarantees that path. The left of Figure~1 is the Hasse diagram of the
+divisors of $12$.
 
-@ 그래프 이론에서 {\it 나무\/}는 고리 없이 하나로 이어진 그래프이고, {\it 숲\/}은
-나무를 몇 그루 모은 것, 곧 고리가 없는 그래프다. 한 그루뿐이어도 숲이다. 여기서
-다루는 숲은 나무마다 {\it 뿌리\/}가 하나씩 정해진 {\it 뿌리 있는 숲\/}이어서, 뿌리가
-아닌 노드에는 저마다 부모가 꼭 하나 있다. 들어가며의 괄호열은 바로 이런 숲을 적는
-방법이다.
+@ In graph theory a {\it tree\/} is a connected graph without cycles, and a
+{\it forest\/} is a collection of trees, that is, a graph without cycles. A
+single tree is a forest too. The forests here are {\it rooted forests}, with
+one {\it root\/} designated in each tree, so every node other than a root has
+exactly one parent. The strings of parentheses in the introduction are a way
+of writing down just such forests.
 
-뿌리 있는 숲은 그대로 부분순서집합이 된다. 노드 $x$가 노드 $y$의 조상이거나 $y$
-자신일 때 $x\preceq y$라 하면 세 성질이 모두 선다. 서로 다른 나무의 두 노드나
-형제끼리처럼, 어느 쪽도 다른 쪽의 조상이 아닌 두 노드는 비교 불가능하다. 이렇게
-얻은 것이 {\it 숲 부분순서집합\/}이다. 하세 도표로 그리면 숲 모양이 그대로 나오는데,
-작은 원소를 아래에 두는 관례 때문에 뿌리가 맨 아래에 온다(그림~1의 오른쪽).
-컴퓨터 과학의 나무는 늘 거꾸로 서 있지만, 여기서는 진짜 나무처럼 뿌리를 땅에 박고
-선다.
+A rooted forest is a poset as it stands. If we say $x\preceq y$ when node $x$
+is an ancestor of node $y$ or $y$ itself, all three properties hold. Two
+nodes neither of which is an ancestor of the other---two nodes in different
+trees, or siblings---are incomparable. What we get is a {\it forest poset}.
+Drawn as a Hasse diagram it has exactly the shape of the forest, with the
+roots at the very bottom because of the convention that smaller elements go
+below (the right of Figure~1). Trees in computer science always stand upside
+down, but here they stand like real trees, roots in the ground.
 
-부분순서의 말로만 하면, 숲 부분순서집합은 {\it 어느 원소든 그보다 작은 원소들이
-사슬을 이루는\/} 부분순서집합이다. 노드 $y$보다 작은 원소는 $y$의 조상들인데,
-조상들은 뿌리에서 $y$로 가는 길 하나 위에 줄지어 있어 모두 서로 견줄 수 있기
-때문이다. 거꾸로 이 성질이 있으면 각 원소를 바로 아래에서 덮는 원소는 많아야
-하나뿐이니, 그것을 부모로 삼아 숲을 되살릴 수 있다. 약수의 예는 숲이 아니다.
-원소 $6$ 아래의 $2$와 $3$이 서로 비교 불가능하기 때문이다.
+In the language of partial orders alone, a forest poset is a poset in which
+{\it the elements smaller than any element form a chain}. The elements
+smaller than node $y$ are its ancestors, which line up along the single path
+from the root to $y$ and so are all comparable with one another. Conversely,
+with this property each element is covered from directly below by at most
+one element, and taking that as the parent recovers the forest. The divisor
+example is not a forest: the elements $2$ and $3$ below $6$ are
+incomparable.
 
-@ 부분순서집합 $P$의 부분집합 $I$가 {\it 아래로 닫혀\/} 있을 때, 곧
-$$y\in I\quad\hbox{이고}\quad x\preceq y\quad\hbox{이면}\quad x\in I$$
-일 때 $I$를 $P$의 {\it 아이디얼\/}(order ideal) 또는 {\it 내림닫힌 집합\/}
-(down-set)이라 한다. 어떤 원소를 넣었다면 그보다 작은 원소도 모두 넣어야 한다는
-뜻이다. 빈집합과 $P$ 전체는 언제나 아이디얼이다. 약수의 예에서 $\{1,2,3,6\}$은
-아이디얼이지만 $\{1,2,6\}$은 아니다. 원소 $6$을 넣으면서 그보다 작은 $3$을
-빠뜨렸기 때문이다.
+@ A subset $I$ of a poset $P$ is called an {\it ideal\/} (order ideal) or a
+{\it down-set\/} of $P$ if it is {\it closed downward}, that is, if
+$$y\in I\quad\hbox{and}\quad x\preceq y\quad\hbox{imply}\quad x\in I.$$
+If an element is put in, every element smaller than it must be put in too.
+The empty set and all of $P$ are always ideals. In the divisor example
+$\{1,2,3,6\}$ is an ideal but $\{1,2,6\}$ isn't, because it includes $6$ but
+leaves out the smaller $3$.
 $$
 \mplibcode
 beginfig(1);
@@ -155,58 +175,70 @@ beginfig(1);
   node(d4, 4, false); node(d6, 6, true); node(d12, 12, false);
   node(f0, 0, false); node(f1, 1, false); node(f2, 2, true);
   node(f3, 3, false); node(f4, 4, true); node(f5, 5, true);
-  label.bot(btex 수 12의 약수 etex, (-.5u, -14bp));
-  label.bot(btex 숲 \.{((())(()()))} etex, (gap+.25u, -14bp));
+  label.bot(btex divisors of 12 etex, (-.5u, -14bp));
+  label.bot(btex forest \.{((())(()()))} etex, (gap+.25u, -14bp));
 endfig;
 \endmplibcode
 $$
-\figcap{{\it 그림\/} 1: 하세 도표 둘. 왼쪽은 수 $12$의 약수들을 나누어떨어짐으로
-견준 것이고, 오른쪽은 들어가며에서 예로 든 숲을 뿌리 $5$가 맨 아래에 오도록 그린
-것이다. 어느 쪽이든 색을 채운 원소들이 아이디얼을 이룬다. 오른쪽의 아이디얼
-$\{2,4,5\}$를 비트열 $b_0b_1\ldots b_5$로 적으면 \.{001011}이다.}
+\figcap{{\it Figure\/} 1: Two Hasse diagrams. The left compares the
+divisors of $12$ by divisibility; the right is the forest from the
+introduction, drawn with the root $5$ at the very bottom. In each, the shaded
+elements form an ideal. The ideal $\{2,4,5\}$ on the right, written as a bit
+string $b_0b_1\ldots b_5$, is \.{001011}.}
 
-@ 아이디얼이라는 이름은 환론에서 빌려 왔다. 격자에서는 아래로 닫혀 있으면서 두
-원소의 합(join)에 대해서도 닫힌 집합을 아이디얼이라 하는데, 불 대수를 환으로 보면
-이것이 환의 아이디얼과 꼭 맞아떨어진다. 부분순서집합에는 합이 없을 수도 있으니,
-아래로 닫혀 있다는 성질만 남긴 것이 순서 아이디얼이다.
+@ The name ideal is borrowed from ring theory. In a lattice, an ideal is a
+set that's closed downward and also closed under the join of two elements;
+viewing a Boolean algebra as a ring, this matches a ring ideal exactly. A
+poset may have no joins, so an order ideal keeps only the property of being
+closed downward.
 
-아이디얼끼리는 포함 관계로 견줄 수 있으니, 아이디얼 전체가 다시 부분순서집합을
-이룬다. 더구나 두 아이디얼의 합집합과 교집합도 아이디얼이어서 이것은
-{\it 분배 격자\/}가 되고, 버코프의 표현 정리에 따르면 유한 분배 격자는 모두 이렇게
-얻어진다. 이 격자의 하세 도표에서 선으로 이어진 두 꼭짓점은 원소 하나만 다른 두
-아이디얼이다. 그러니 우리가 만들려는 그레이 코드는 이 하세 도표의 꼭짓점을 모두
-한 번씩 지나는 길, 곧 {\it 해밀턴 경로\/}를 찾는 일이다.
+Ideals can be compared by inclusion, so the ideals themselves again form a
+poset. Moreover, the union and intersection of two ideals are ideals, so it's
+a {\it distributive lattice}, and by Birkhoff's representation theorem every
+finite distributive lattice arises in this way. Two vertices joined by a line
+in the Hasse diagram of this lattice are two ideals that differ in a single
+element. So the Gray code we want is a path through every vertex of this
+Hasse diagram exactly once, that is, a {\it Hamiltonian path}.
 
-@ 이제 셋을 합치자. 숲 부분순서집합의 아이디얼이란, 노드를 하나 넣을 때마다 그
-노드에서 뿌리까지 가는 길 위의 노드를 모두 함께 넣은 집합이다. 그림~1의 오른쪽처럼
-뿌리를 아래에 두고 보면, 나무마다 위쪽 가지를 쳐 내고 밑동만 남긴 모양이다. 한
-그루를 통째로 베어 내도 좋고, 하나도 치지 않아도 좋다.
+@ Now let's put the three together. An ideal of a forest poset is a set that,
+whenever it contains a node, also contains every node on the path from that
+node to the root. Looking with the roots at the bottom as on the right of
+Figure~1, it's what you get by pruning the upper branches of each tree and
+leaving just the base. You may cut down a whole tree, or prune nothing at
+all.
 
-이것을 비트열로 옮기면 들어가며의 조건이 나온다. 노드 $j$가 $I$에 들면 $b_j=1$,
-아니면 $b_j=0$이라 하자. 노드 $j$의 부모가 $k$이면 $k\preceq j$이므로, $I$가
-아이디얼이라면 $j\in I$일 때 $k\in I$이다. 비트로 말하면 $b_j=1$일 때 $b_k=1$, 곧
-$b_j\le b_k$다. 거꾸로 이 조건이 부모와 자식 사이마다 지켜지면 추이성에 따라 조상과
-자손 사이에도 지켜지므로, 켜진 비트들의 집합은 아이디얼이다.
+Translating this into bit strings gives the condition of the introduction.
+Let $b_j=1$ if node $j$ is in $I$, otherwise $b_j=0$. If the parent of node
+$j$ is $k$, then $k\preceq j$, so if $I$ is an ideal, $j\in I$ implies
+$k\in I$. In terms of bits, $b_j=1$ implies $b_k=1$; that is, $b_j\le b_k$.
+Conversely, if this condition holds between every parent and child, then by
+transitivity it holds between ancestor and descendant, so the set of bits
+that are on is an ideal.
 
-두 가지 순서를 헷갈리지 말자. 노드 번호로는 부모가 자식보다 크지만(그림~2), 부분순서
-$\preceq$로는 부모가 자식보다 앞선다.
+Don't confuse the two orders. By node number a parent is larger than its
+child (Figure~2), but in the partial order $\preceq$ the parent comes first.
 
-아이디얼이 몇 개인지는 뒤의 \pdfgoto{``차례는 왜 뱀처럼 접히는가''}{snake}에서 센다. 이 숲에서는
-열여섯 개다. 양 끝의 두 예를 미리 보면, 노드 $n$개가 한 줄로 늘어선 사슬
-\.{((((()))))}에서는 아래에서부터 몇 개를 켰느냐만 고를 수 있어 아이디얼이 $n+1$개이고,
-반사슬 \.{()()()()()}에서는 아무 부분집합이나 되니 $2^n$개다. 다른 숲은 모두 그 사이
-어딘가에 있다.
+How many ideals there are is counted later in
+\pdfgoto{``Why the order folds like a snake''}{snake}; this forest has
+sixteen. To glance at the two extremes in advance: in the chain
+\.{((((()))))}, with $n$ nodes in a line, we can choose only how many are on
+from the bottom, so there are $n+1$ ideals; in the antichain \.{()()()()()},
+any subset will do, so there are $2^n$. Every other forest lies somewhere in
+between.
 
-@* 숲을 표로 옮기기.
-괄호열을 그대로 들고 다닐 수는 없으니 표로 바꾼다. 원문이 쓰는 표는 놀랄 만큼
-간결한데, 노드 |j|마다 수 하나만 적어 두는 |scope[j]|다. 뜻은 ``|j| 자신을 포함해
-|j|의 자손 가운데 번호가 가장 작은 것''이다. 번호를 오른쪽 괄호 차례로 매긴 덕에
-어느 노드의 자손들은 언제나 번호가 연속한 구간을 이루고, 그 구간이 바로
-$[\,scope[j],\,j\,]$다. 그래서 수 하나가 부분나무 하나를 통째로 가리킨다.
+@* Turning the forest into a table.
+We can't carry the string of parentheses around as it is, so we turn it into
+a table. The table the original uses is amazingly concise: just one number
+|scope[j]| for each node |j|. It means ``the smallest number among the
+descendants of |j|, including |j| itself.'' Since the numbering follows the
+order of right parentheses, the descendants of a node always form an interval
+of consecutive numbers, and that interval is exactly
+$[\,scope[j],\,j\,]$. So one number designates an entire subtree.
 
-앞의 예 \.{((())(()()))}를 손으로 따라가면 $scope=(0,0,2,3,2,0)$이 나온다.
-노드 $5$의 자손은 $0$부터 $5$까지 전부이고, 노드 $4$의 자손은 $2,3,4$이며,
-$0$과 $2$와 $3$은 잎이라 제 자신뿐이다.
+Tracing the earlier example \.{((())(()()))} by hand gives
+$scope=(0,0,2,3,2,0)$. The descendants of node $5$ are all of $0$ through
+$5$; those of node $4$ are $2,3,4$; and $0$, $2$, and $3$ are leaves, with
+only themselves.
 $$
 \mplibcode
 beginfig(2);
@@ -237,22 +269,24 @@ beginfig(2);
     draw fullcircle scaled 2rad shifted np[k];
     label(decimal k, np[k]);
   endfor
-  label.rt(btex \ \ 뿌리 etex, np[5] + (rad,0));
+  label.rt(btex \ \ root etex, np[5] + (rad,0));
 endfig;
 \endmplibcode
 $$
-\figcap{{\it 그림\/} 2: 괄호열 \.{((())(()()))}과 거기서 나오는 숲. 각 노드는 제
-오른쪽 괄호 바로 아래에 있고, 화살표는 자식에서 부모로 간다---화살표를 거스르며
-$1$이 퍼져 나갈 수는 없다. 부모의 번호가 언제나 자식보다 크다는 점을 눈여겨보라.}
+\figcap{{\it Figure\/} 2: The string \.{((())(()()))} and the forest it
+gives. Each node sits just below its right parenthesis, and the arrows go
+from child to parent---a $1$ can't spread against an arrow. Notice that a
+parent's number is always larger than its child's.}
 
-@ 표를 만드는 일은 괄호를 세는 흔한 방법 그대로다. 여는 괄호를 만나면 그때까지
-닫힌 노드 수를 스택에 밀어 넣고, 닫는 괄호를 만나면 그것을 꺼내 |scope|에 적는다.
-꺼낸 값이 곧 ``이 괄호쌍이 열릴 때 이미 끝나 있던 노드 수'', 다시 말해 이 노드의
-가장 어린 자손 번호다.
+@ Building the table is just the usual way of counting parentheses. On a
+left parenthesis we push the number of nodes closed so far onto a stack; on a
+right parenthesis we pop it and write it in |scope|. The popped value is
+``the number of nodes already finished when this pair opened,'' in other
+words the number of this node's youngest descendant.
 
-명령줄 인자가 없으면 위에서 쓴 예를 그대로 쓴다. 그냥 \.{go run} 해 보아도 뭔가
-나오도록 하자는 배려다.
-@<명령줄에서 숲을 읽어들인다@>=
+If there's no command-line argument, we use the example above as it is, so
+that something comes out even from a plain \.{go run}.
+@<Read the forest from the command line@>=
 spec := "((())(()()))"
 if len(os.Args) > 1 {
 	spec = os.Args[1]
@@ -263,30 +297,31 @@ for _, ch := range spec {
 	case '(':
 		stack = append(stack, nn)
 	case ')':
-		@<괄호쌍 하나를 닫아 노드를 만든다@>@;
+		@<Close one pair of parentheses to make a node@>@;
 	default:
-		die("숲은 괄호로만 적어야 하는데 %q가 있습니다", ch)
+		die("The forest spec should contain only parentheses, not %q!", ch)
 	}
 }
-@<괄호가 짝이 맞는지 확인하고 마무리한다@>@;
+@<Check that the parentheses match, and finish up@>@;
 
-@ @<괄호쌍 하나를 닫아 노드를 만든다@>=
+@ @<Close one pair of parentheses to make a node@>=
 if len(stack) == 0 {
-	die("%s: 닫는 괄호가 남습니다", spec)
+	die("Extra right parenthesis in \"%s\"!", spec)
 }
 scope = append(scope, stack[len(stack)-1])
 stack = stack[:len(stack)-1]
 nn++
 
-@ 뒤에 나올 두 구현은 모두 숲 바깥을 나타내는 가짜 노드를 하나씩 더 쓴다. 번호는
-|nn|이고 자손은 온 숲이니 |scope[nn]| $=0$이다. 그 자리를 여기서 미리 만들어 둔다.
-비트열도 여기서 자리를 잡아 모두 $0$으로 채워 둔다.
-@<괄호가 짝이 맞는지 확인하고 마무리한다@>=
+@ Both implementations to come use one extra fake node representing the
+outside of the forest. Its number is |nn| and its descendants are the whole
+forest, so |scope[nn]| $=0$. We make room for it here in advance. The bit
+string also gets its place here, filled with $0$s.
+@<Check that the parentheses match, and finish up@>=
 if len(stack) > 0 {
-	die("%s: 여는 괄호가 남습니다", spec)
+	die("Missing right parenthesis in \"%s\"!", spec)
 }
 if nn == 0 {
-	die("빈 숲으로는 할 일이 없습니다")
+	die("There's nothing to do with an empty forest!")
 }
 scope = append(scope, 0)
 bits = make([]byte, nn)
@@ -294,18 +329,20 @@ for k := range bits {
 	bits[k] = '0'
 }
 
-@ 전역은 셋뿐이다. 두 구현이 |bits|를 나란히 함께 쓰는 것이 조금 뻔뻔해 보이지만,
-덕분에 찍는 코드가 하나로 족하고 두 구현을 견주기도 쉬워진다.
-@<전역 변수@>=
+@ There are just three globals. Having both implementations share |bits| may
+look a bit cheeky, but it means one piece of printing code suffices, and it
+makes the two implementations easier to compare.
+@<Global variables@>=
 var (
-	scope []int  // |scope[j]|는 |j|의 자손 가운데 가장 작은 번호
-	nn    int    // 숲의 노드 수
-	bits  []byte // 지금의 비트열. 각 칸은 '0' 아니면 '1'
+	scope []int  // |scope[j]| is the smallest number among the descendants of |j|
+	nn    int    // number of nodes in the forest
+	bits  []byte // the current bit string; each cell is '0' or '1'
 )
 
-@ 자잘한 손발 둘을 먼저 만들어 둔다. 지금의 비트열을 한 줄로 찍는 |emit|과,
-잘못된 입력을 만났을 때 하소연하고 물러나는 |die|다. 둘 다 여러 군데서 부른다.
-@<함수들@>=
+@ First, two small helpers: |emit|, which prints the current bit string on
+one line, and |die|, which complains about bad input and bows out. Both are
+called from several places.
+@<Functions@>=
 func emit() {
 	fmt.Println(string(bits))
 }
@@ -315,22 +352,25 @@ func die(format string, a ...any) {
 	os.Exit(1)
 }
 
-@* 차례는 왜 뱀처럼 접히는가.
-\pdfanchor{snake}구현으로 들어가기 전에, 만들어야 할 차례가 어떻게 생겼는지 먼저 보자. 여기가
-이 알고리즘의 심장이다.
+@* Why the order folds like a snake.
+\pdfanchor{snake}Before going into the implementations, let's first see what
+the order we must make looks like. This is the heart of the algorithm.
 
-노드 |p| 하나를 붙들고, 그 노드가 책임지는 범위를 둘로 나눈다. 하나는 |p| 자신과
-|p|의 자식들이 이루는 부분나무이고, 다른 하나는 |p|의 {\it 왼쪽 형제들\/}이
-이루는 나머지 숲이다. 이 둘은 서로 아무 조건도 걸지 않으니 완전히 독립이다.
-노드 |p|의 자식들이 만드는 아이디얼이 $r$가지라 하자. 그러면 |p| 쪽이 만드는 것은
-$r+1$가지다. 노드 |p|의 비트가 $1$이면 자식들은 자유로워 $r$가지, |p|의 비트가 $0$이면
-자식들도 모두 $0$이어야 하니 딱 한 가지, 합해서 $r+1$가지인 것이다. 왼쪽 형제들이
-$l$가지를 만든다면 |p|가 책임지는 전체는 $l(r+1)$가지가 된다.
+Take hold of a node |p| and split the range it's responsible for in two. One
+is the subtree formed by |p| itself and |p|'s children; the other is the rest
+of the forest, formed by |p|'s {\it left siblings}. These two impose no
+conditions on each other at all, so they're completely independent. Say the
+children of |p| make $r$ ideals. Then the |p| side makes $r+1$: if |p|'s bit
+is $1$ the children are free, giving $r$; if |p|'s bit is $0$ the children
+must all be $0$ too, giving exactly one; $r+1$ in all. If the left siblings
+make $l$, the whole that |p| is responsible for comes to $l(r+1)$.
 
-@ 문제는 이 $l(r+1)$가지를 {\it 한 번에 한 비트씩만 바뀌도록\/} 늘어놓는 것이다.
-방법은 하나뿐이다. 안쪽 것을 끝까지 밀고 갔다가, 바깥 것을 한 칸 옮기고, 안쪽 것을
-왔던 길로 되짚어 오는 것. 종이를 접듯 되돌아오기 때문에 {\it 반사\/}({\it reflected\/})
-그레이 코드라 부른다. 표준 이진 그레이 코드 $00,01,11,10$이 바로 이 모양이다.
+@ The problem is to line up these $l(r+1)$ {\it so that only one bit changes
+at a time}. There's only one way: push the inner one all the way, move the
+outer one by one step, and retrace the inner one along the way it came.
+Because it comes back like a folded sheet of paper, it's called a
+{\it reflected\/} Gray code. The standard binary Gray code $00,01,11,10$ has
+exactly this shape.
 $$
 \mplibcode
 beginfig(3);
@@ -355,52 +395,59 @@ beginfig(3);
   endfor endfor
   fill fullcircle scaled 5bp shifted point 0 of snake;
   fill fullcircle scaled 9bp shifted point (length snake) of snake;
-  label.llft(btex 처음: 모두 $0$ etex, pt[0][0] + (-2bp,-2bp));
-  label.lrt(btex 끝 etex, pt[ll-1][0] + (3bp,-3bp));
-  label.bot(btex 왼쪽 형제들의 $l$가지 $\longrightarrow$ etex,
+  label.llft(btex start: all $0$ etex, pt[0][0] + (-2bp,-2bp));
+  label.lrt(btex end etex, pt[ll-1][0] + (3bp,-3bp));
+  label.bot(btex the $l$ of the left siblings $\longrightarrow$ etex,
     (.5(ll-1)*U, -22bp));
-  label.lft(btex \vbox{\halign{\hfil#\hfil\cr $p$의\cr 부분나무가\cr
-    내는\cr $r+1$가지\cr}} etex, (-16bp, .5(rr-1)*V));
+  label.lft(btex \vbox{\halign{\hfil#\hfil\cr the $r+1$\cr of the\cr
+    subtree\cr of $p$\cr}} etex, (-16bp, .5(rr-1)*V));
 endfig;
 \endmplibcode
 $$
-\figcap{{\it 그림\/} 3: 코루틴 |p|가 만드는 $l(r+1)$가지. 세로 한 칸은 |p|의 부분나무가
-한 걸음, 가로 한 칸은 왼쪽 형제들이 한 걸음 나아간 것이고, 어느 걸음이든 비트
-하나만 바뀐다. 여기서는 $l=4$가 짝수라 마지막이 맨 아래줄, 곧 |p|의 비트가 $0$인
-자리에서 끝났다. 수가 $l$이 홀수였다면 맨 윗줄에서 끝났을 것이다.}
+\figcap{{\it Figure\/} 3: The $l(r+1)$ made by coroutine |p|. One step up or
+down is one step of |p|'s subtree, one step across is one step of the left
+siblings, and every step changes just one bit. Here $l=4$ is even, so it
+ends on the bottom row, where |p|'s bit is $0$. Had $l$ been odd, it would
+have ended on the top row.}
 
-@ 그림에서 곧바로 읽어낼 수 있는 사실 하나를 적어 두자. 마지막 비트열에서 |p|
-쪽의 모습은 $l$의 홀짝이 정한다. 수가 $l$이 홀수면 뱀은 위에서 끝나므로 |p|의 비트가
-$1$이고 자식들은 저희의 마지막 모습이며, $l$이 짝수면 아래에서 끝나므로 |p|의
-비트는 $0$이고 자식들은 모두 $0$이다. 뒤에 나올 코루틴 본문 여섯 줄이 정확히 이
-그림을 그리는 손놀림이다.
+@ Let's record one fact that can be read straight off the figure. The
+appearance of the |p| side in the last bit string is decided by the parity of
+$l$. If $l$ is odd, the snake ends at the top, so |p|'s bit is $1$ and the
+children are in their own final state; if $l$ is even, it ends at the bottom,
+so |p|'s bit is $0$ and the children are all $0$. The six lines of the
+coroutine body to come are exactly the hand movements that draw this figure.
 
-아이디얼의 개수도 이 관찰에서 바로 나온다. 뿌리가 $v$인 나무의 아이디얼 수를
-$I(v)$라 하면 $$I(v)=1+\prod_{c는\ v의\ 자식} I(c)$$ 이다.
-{\it 그림\/}~2의 숲에 넣어 보면 $I(0)=I(2)=I(3)=2$, $I(1)=3$, $I(4)=5$,
-$I(5)=16$이니 비트열이 열여섯 개 나와야 한다. 실제로 프로그램이 내놓는 것은
+The number of ideals also follows directly from this observation. If $I(v)$
+is the number of ideals of the tree with root $v$, then
+$$I(v)=1+\prod_{c\in{\rm children}(v)} I(c).$$
+Plugging in the forest of {\it Figure\/}~2 gives $I(0)=I(2)=I(3)=2$,
+$I(1)=3$, $I(4)=5$, and $I(5)=16$, so sixteen bit strings should come out.
+What the program actually produces is
 $$\vbox{\halign{&\hbox to 4.6em{\hfil{\tt#}\hfil}\cr
 000000&000001&000011&000111\cr
 001111&001011&011011&011111\cr
 010111&010011&010001&110001\cr
 110011&110111&111111&111011\cr}}$$
-이고, 정말로 이웃끼리 한 비트씩만 다르다.
+and indeed neighbors differ in just one bit.
 
-@* 코루틴에서 고루틴으로.
-첫째 구현은 노드 하나에 프로그램 하나를 배정한다. 노드 |p|의 프로그램이 맡은 일은
-``|p|와 그 왼쪽 형제들이 이루는 부분 숲의 아이디얼을 모두 만들어라''이고,
-불릴 때마다 딱 한 걸음씩만 나아간다. 자기 범위 안의 비트 하나를 바꾸고 |true|를
-돌려주거나, 더 갈 데가 없으면 아무것도 바꾸지 않고 |false|를 돌려준다.
+@* From coroutines to goroutines.
+The first implementation assigns one program to each node. The program for
+node |p| has the job ``make all the ideals of the partial forest formed by
+|p| and its left siblings,'' and each time it's called it advances by exactly
+one step. It changes one bit within its range and returns |true|, or, if
+there's nowhere further to go, changes nothing and returns |false|.
 
-처음에는 모든 비트가 $0$이다. 이 프로그램을 계속 부르면 아이디얼을 차례로 내놓다가
-어느 순간 |false|를 한 번 돌려주는데, 그때가 앞으로 가는 길의 끝이다. 계속 부르면
-이번에는 왔던 길을 거꾸로 되짚어 모두 $0$인 처음 모습으로 돌아온 뒤 |false|를 다시
-돌려준다. 그 뒤로는 같은 왕복을 끝없이 되풀이한다. {\it 그림\/}~3의 뱀을 앞뒤로 오가는
-것이다.
+At first all bits are $0$. If we keep calling this program, it produces the
+ideals in order, and at some point returns |false| once; that's the end of
+the forward path. If we keep calling, this time it retraces the way it came,
+returns to the starting state of all $0$s, and returns |false| again. After
+that it repeats the same round trip forever. It's going back and forth along
+the snake of {\it Figure\/}~3.
 
-@ 원문은 이 프로그램의 뼈대를 C 언어에 없는 문법을 빌려 이렇게 적어 두었다.
-여기서 |return|은 값을 돌려주고 {\it 그 자리에 멈춰 서서\/} 다음에 불릴 때 바로
-다음 줄부터 이어 가는, 그러니까 코루틴의 |return|이다.
+@ The original wrote the skeleton of this program by borrowing syntax that C
+doesn't have, as follows. Here |return| is the |return| of a coroutine: it
+returns a value and {\it stands still right there}, and the next time it's
+called it continues from the very next line.
 $$\vbox{\halign{#\hfil\cr
 \KW{coroutine} |p()| $\{$\cr
 \quad \KW{for} $\{$\cr
@@ -412,39 +459,45 @@ $$\vbox{\halign{#\hfil\cr
 \qquad \KW{return} |call(p.sib)|;\cr
 \quad $\}$\cr
 $\}$\cr}}$$
-여섯 줄을 {\it 그림\/}~3에 포개어 읽어 보자. 첫 줄이 뱀의 첫 칸을 딛고, 둘째 줄이 세로로
-끝까지 올라가고, 셋째 줄이 가로로 한 칸 옮기고, 넷째 줄이 세로로 되짚어 내려오고,
-다섯째 줄이 다시 첫 칸으로 돌아오고, 여섯째 줄이 또 한 칸 옆으로 간다. 그러고는
-|for|가 처음으로 돌아간다. 노드 |p.child|나 |p.sib|가 없으면 그 |call|은 그냥
-|false|를 돌려주는 것으로 친다.
+Let's read the six lines laid over {\it Figure\/}~3. The first line steps
+onto the first square of the snake, the second goes all the way up, the
+third moves one square across, the fourth retraces its way down, the fifth
+returns to the first square again, and the sixth goes one more square
+sideways. Then the |for| goes back to the beginning. If node |p.child| or
+|p.sib| doesn't exist, that |call| is taken simply to return |false|.
 
-@ 원문은 C에 코루틴이 없으니 이 여섯 줄을 상태 번호 $0$부터 $9$까지의 커다란
-|switch|문으로 펼치고, 상태 저장과 제어 이동을 |cocall|, |coreturn| 같은 매크로로
-직접 짰다. 훌륭한 곡예지만 위의 여섯 줄이 어디로 갔는지는 눈으로 좇기 어렵다.
+@ C has no coroutines, so the original unfolds these six lines into a big
+|switch| statement with states numbered $0$ through $9$, and hand-builds the
+saving of state and the transfer of control with macros like |cocall| and
+|coreturn|. It's a splendid piece of acrobatics, but it's hard to follow by
+eye where the six lines above went.
 
-\GO/에서는 그럴 까닭이 없다. 고루틴은 저마다 제 호출 스택을 가지고 멈췄다 이어
-갈 수 있으니, 위의 유사 코드가 거의 글자 그대로 옮겨진다. 남은 일은 ``값을 돌려주고
-멈춰 선다''를 채널 두 개로 적는 것뿐이다. 하나는 부르는 쪽이 깨우는 통로 |resume|,
-다른 하나는 대답이 나오는 통로 |result|다. 둘 다 버퍼가 없어서, 주고받는 순간
-정확히 한쪽만 달린다---코루틴이 원래 그런 것이다.
+In \GO/ there's no need for that. Each goroutine has its own call stack and
+can stop and resume, so the pseudocode above carries over almost word for
+word. All that's left is to write ``return a value and stand still'' with two
+channels: |resume|, the channel through which the caller wakes it, and
+|result|, the channel through which the answer comes out. Both are
+unbuffered, so at the moment of exchange exactly one side is running---which
+is how coroutines are meant to be.
 
-@ 그래서 노드 하나의 기록은 이렇게 생겼다. 원문의 |cnode|에 있던 |state|와
-|caller| 필드는 사라졌다. 어디까지 실행했는지는 고루틴의 프로그램 카운터가 알고
-있고, 누가 불렀는지는 고루틴의 스택이 알고 있기 때문이다. 상태 기계를 손으로
-관리하던 두 필드가 통째로 언어에 흡수된 셈이다.
-@<자료형@>=
+@ So the record for one node looks like this. The |state| and |caller|
+fields of the original's |cnode| are gone, because the goroutine's program
+counter knows how far it has gotten, and the goroutine's stack knows who
+called it. The two fields that managed the state machine by hand have been
+absorbed whole into the language.
+@<Types@>=
 type cnode struct {
-	id         int           // 이 노드가 맡은 비트의 자리
-	child      *cnode        // 맨 오른쪽 자식
-	sib        *cnode        // 바로 왼쪽 형제
-	resume     chan struct{} // 부르는 쪽이 깨우는 통로
-	result     chan bool     // 대답이 나오는 통로
+	id         int           // the position of the bit this node is responsible for
+	child      *cnode        // rightmost child
+	sib        *cnode        // the sibling immediately to the left
+	resume     chan struct{} // the channel through which the caller wakes it
+	result     chan bool     // the channel through which the answer comes out
 }
 
-@ 부르는 쪽이 쓰는 것이 |call|이다. 깨우고, 대답을 기다린다. 없는 노드를 부르는
-일은 흔하므로(잎에게는 자식이, 맏이에게는 왼쪽 형제가 없다) 빈 자리는 조용히
-|false|로 받아 준다.
-@<함수들@>=
+@ The caller uses |call|: wake it, and wait for the answer. Calling a
+nonexistent node happens often (a leaf has no child, and an eldest child has
+no left sibling), so an empty slot is quietly answered with |false|.
+@<Functions@>=
 func call(q *cnode) bool {
 	if q == nil {
 		return false
@@ -453,20 +506,21 @@ func call(q *cnode) bool {
 	return <-q.result
 }
 
-@ 불린 쪽이 쓰는 것이 |yield|다. 대답을 내놓고 다음에 깨워질 때까지 잔다. 이 두
-줄이 코루틴의 |return|이다. 값을 보낸 뒤 곧바로 사라지지 않고 그 자리에 서서
-기다린다는 것이 보통의 |return|과 다른 전부다.
-@<함수들@>=
+@ The one called uses |yield|: hand over the answer, then sleep until woken
+next time. These two lines are the coroutine's |return|. Not vanishing right
+after sending the value, but standing there waiting---that's all that
+distinguishes it from an ordinary |return|.
+@<Functions@>=
 func (p *cnode) yield(v bool) {
 	p.result <- v
 	<-p.resume
 }
 
-@ 이제 노드의 프로그램은 유사 코드를 옮겨 적기만 하면 된다. 맨 앞의
-|<-p.resume|은 태어나자마자 첫 부름을 기다리며 자는 것이고, 그 뒤로는 앞서 본
-여섯 줄이 그대로다. 코루틴은 결코 끝나지 않으므로 |for|는 조건 없는 무한
-반복이다.
-@<함수들@>=
+@ Now the node's program is just a transcription of the pseudocode. The
+|<-p.resume| at the very beginning is sleeping, as soon as it's born, until
+the first call; after that come the six lines we saw, as they are. A
+coroutine never ends, so the |for| is an unconditional infinite loop.
+@<Functions@>=
 func (p *cnode) run() {
 	<-p.resume
 	for {
@@ -485,19 +539,21 @@ func (p *cnode) run() {
 	}
 }
 
-@ 잠깐 멈춰 |p.yield(call(p.sib))|를 들여다보자. 이 한 줄에 유사 코드의
-\KW{return} |call(p.sib)|가 들어 있다. 먼저 왼쪽 형제를 불러 답을 받고, 그 답을
-{\it 그대로\/} 자기를 부른 쪽에 넘긴 다음 멈춘다. 자기 부분나무는 손대지 않고
-심부름만 한 것이다. 이 심부름이 길게 이어지는 것---한 걸음을 옮기려고 형제의
-형제의 형제까지 줄줄이 깨우는 것---이 나중에 볼 둘째 구현이 없애려는 바로 그
-낭비다.
+@ Let's pause a moment to look at |p.yield(call(p.sib))|. This one line holds
+the pseudocode's \KW{return} |call(p.sib)|. It first calls its left sibling
+and gets an answer, passes that answer {\it unchanged\/} to whoever called
+it, and then stops. It has run an errand without touching its own subtree.
+These errands stringing out---waking a sibling's sibling's sibling one after
+another just to take one step---are exactly the waste that the second
+implementation, coming later, sets out to eliminate.
 
-@ 노드들을 잇는 방법은 |scope|만 있으면 된다. 값이 |scope[k] < k|라면 노드 |k|에게는
-자식이 있고, 번호가 가장 큰 자식은 언제나 |k-1|이다(오른쪽 괄호 차례로 번호를
-매겼으니 |k|의 오른쪽 괄호 바로 앞에서 닫힌 것이 맨 오른쪽 자식이다). 거기서
-|j = scope[j] - 1|로 건너뛰면 형제들을 오른쪽에서 왼쪽으로 하나씩 만난다.
-부분나무 하나를 통째로 뛰어넘는 걸음이다.
-@<노드들을 잇는다@>=
+@ To link the nodes, |scope| is all we need. If |scope[k] < k|, node |k| has
+children, and its largest-numbered child is always |k-1| (since the numbering
+follows the right parentheses, the one closed just before |k|'s right
+parenthesis is the rightmost child). From there, jumping by
+|j = scope[j] - 1| meets the siblings one by one from right to left---a step
+that leaps over an entire subtree.
+@<Link the nodes@>=
 for k := 0; k <= nn; k++ {
 	c[k].id = k
 	c[k].resume = make(chan struct{})
@@ -510,80 +566,92 @@ for k := 0; k <= nn; k++ {
 	}
 }
 
-@ 가짜 노드 |nn|은 숲 바깥세상이다. 그 |scope[nn]|이 $0$이니 위 반복이 그 자식으로
-맨 오른쪽 뿌리를 달아 주고, 뿌리들끼리도 형제로 이어 준다. 그래서 |c[nn].child|를
-부르는 것이 곧 온 숲을 한 걸음 옮기는 것이 된다. 고루틴은 진짜 노드 |nn|개에만
-띄운다. 바깥세상의 프로그램은 아래 몇 줄로 우리가 직접 쓸 것이기 때문이다.
-@<고루틴으로 아이디얼을 모두 만든다@>=
+@ The fake node |nn| is the world outside the forest. Its |scope[nn]| is $0$,
+so the loop above attaches the rightmost root as its child and links the
+roots to one another as siblings. So calling |c[nn].child| amounts to moving
+the whole forest by one step. Goroutines are launched only for the |nn| real
+nodes, since we write the outside world's program ourselves in the few lines
+below.
+@<Generate all ideals with goroutines@>=
 c := make([]cnode, nn+1)
-@<노드들을 잇는다@>@;
+@<Link the nodes@>@;
 for k := 0; k < nn; k++ {
 	go c[k].run()
 }
 root := c[nn].child
-@<앞으로 한 번, 거꾸로 한 번 훑는다@>@;
+@<Sweep once forward and once backward@>@;
 
-@ 바깥세상이 할 일은 간단하다. 지금 모습을 찍고, 한 걸음 옮기고, 또 찍는다.
-값 |false|가 나오면 앞길이 끝난 것이니 안내문을 내고 똑같이 한 번 더 돈다. 이번에는
-같은 부름이 뱀을 거꾸로 되짚어 온다.
+@ The outside world's job is simple: print the current state, move one step,
+print again. When |false| comes out, the forward path has ended, so we print
+a notice and go around once more in the same way. This time the same calls
+retrace the snake backward.
 
-되짚기의 첫 줄이 앞길의 마지막 줄과 같다는 점을 눈여겨보라. 틀린 것이 아니라
-그림 3의 뱀이 끝에서 방향만 바꾸어 되돌아오기 때문이며, 원문의 출력도 그렇다.
-@<앞으로 한 번, 거꾸로 한 번 훑는다@>=
+Notice that the first line of the retracing is the same as the last line of
+the forward path. That's not a mistake; it's because the snake of Figure~3
+just turns around at its end and comes back, and the original's output does
+the same.
+@<Sweep once forward and once backward@>=
 emit()
 for call(root) {
 	emit()
 }
-fmt.Println("... 여기서 되돌아 거꾸로 만든다:")
+fmt.Println("... and now we generate them in reverse:")
 emit()
 for call(root) {
 	emit()
 }
 
-@ 다 돌고 나면 고루틴 |nn|개는 저마다 |yield| 속 |<-p.resume|에 걸려 잠든 채로
-남는다. 아무도 깨우지 않으니 영원히 잔다. 자원을 붙들고 있는 것은 사실이지만
-프로그램이 끝나면 함께 사라지고, 무엇보다 이들은 {\it 끝나도록 만들어진 물건이
-아니다\/}---코루틴은 원래 무한히 왕복한다. 이것을 라이브러리로 다듬는다면 종료
-신호를 하나 더 얹어야 할 텐데, 그러면 위의 여섯 줄이 지금처럼 곱지 않아진다.
-여기서는 곱기를 택했다.
+@ When it's all done, the |nn| goroutines are each left asleep, stuck at the
+|<-p.resume| inside |yield|. Nobody wakes them, so they sleep forever. They
+do hold on to resources, it's true, but those disappear when the program
+ends, and above all these are {\it not things made to end}---coroutines go
+back and forth forever by nature. Polishing this into a library would mean
+adding a termination signal, and then the six lines above wouldn't be as
+pretty as they are now. Here I chose pretty.
 
-곁들여 적어 두자면, \GO/~1.23부터 표준 패키지 |iter|의 |iter.Pull|이 바로 이
-``값을 하나씩 끌어내는 코루틴''을 파는 물건이다. 속으로 고루틴을 하나 띄우는
-것은 같지만 채널은 쓰지 않는다. 런타임이 두 고루틴 사이를 곧장 갈아타게 해
-주는 장치(|coroswitch|)가 따로 있어서, 채널로 주고받을 때보다 갈아타는 값이
-싸다. 여기서 채널로 손수 짠 것은 코루틴이 하는 일을 눈앞에 드러내기 위해서다.
+Incidentally, since \GO/~1.23, |iter.Pull| in the standard package |iter|
+offers exactly this ``coroutine that pulls out values one at a time.'' It too
+launches a goroutine inside, but it doesn't use channels: the runtime has a
+separate mechanism (|coroswitch|) that switches directly between two
+goroutines, so switching costs less than exchanging over channels. I
+hand-built it with channels here to lay bare what a coroutine does.
 
-@* 고리 없이, 한 걸음에 상수 시간.
-고루틴 구현은 문제를 곧이곧대로 옮겼다는 미덕이 있지만, 자식이 하나뿐인 노드가
-줄줄이 이어진 숲에서는 게으르다. 이를테면 \.{((...()...))}처럼 괄호쌍 $n$개가
-한 줄로 겹친 숲을 보자. 비트열은 $n+1$개밖에 없는데, 한 걸음을 옮길 때마다
-심부름이 사슬을 타고 내려갔다 올라오므로 부름이 대략 $n\choose2$번 일어난다.
+@* Looplessly, constant time per step.
+The goroutine implementation has the virtue of transcribing the problem
+literally, but it's lazy on forests with long chains of nodes that have just
+one child. Take for example the forest \.{((...()...))}, with $n$ pairs of
+parentheses nested in a line. There are only $n+1$ bit strings, but each step
+sends errands down the chain and back, so there are roughly $n\choose2$
+calls.
 
-둘째 구현은 이 낭비를 걷어낸다. 첫 비트열을 만든 뒤로는 비트열 하나를 만드는 데
-드는 연산 수가 숲의 크기와 무관한 상수다. Ehrlich의 말을 빌려 이런 알고리즘을
-{\it 고리 없는\/}({\it loopless\/}) 알고리즘이라 부른다. 한 걸음 안에 길이를 알 수 없는
-반복문이 없다는 뜻이다. 대신 링크가 네 개 달린, 조금 더 손이 가는 자료구조를
-쓴다.
+The second implementation strips away this waste. After the first bit
+string, the number of operations needed to make each bit string is a
+constant independent of the size of the forest. Borrowing Ehrlich's term,
+such an algorithm is called {\it loopless}, meaning that within a step there
+is no loop of unpredictable length. In exchange it uses a slightly more
+demanding data structure, with four links per node.
 
-@ 생각의 뼈대는 {\it 프린지\/}({\it fringe\/})다. 지금 비트가 $1$인 노드 전부와, 그들의
-자식 전부를 모아 놓은 것이다. 이 집합이 바로 ``다음에 비트가 바뀔 수 있는
-후보들''이다. 비트가 $1$인 노드는 $0$으로 끌 수 있고(자식이 모두 $0$이라면),
-그런 노드의 자식은 이제 켤 수 있게 되었으니 말이다. 프린지는 걸음마다 변하므로
-이중 연결 목록으로 들고 다닌다. 밭 |left|와 |right|가 이웃이고, |head|라는 특별한
-노드를 하나 끼워 목록을 순환하게 만든다. 그러면 |head.right|가 맨 왼쪽,
-|head.left|가 맨 오른쪽이다.
+@ The backbone of the idea is the {\it fringe}: all the nodes whose bit is
+currently $1$, together with all their children. This set is exactly ``the
+candidates whose bit may change next.'' A node whose bit is $1$ can be turned
+off to $0$ (if its children are all $0$), and the children of such a node
+can now be turned on. The fringe changes at every step, so we carry it as a
+doubly linked list. The fields |left| and |right| are the neighbors, and a
+special node called |head| is inserted to make the list circular. Then
+|head.right| is the leftmost and |head.left| the rightmost.
 
-@ 프린지에 든 노드는 {\it 능동\/}({\it active\/})이거나 {\it 수동\/}({\it passive\/})이다.
-프린지에 새로 들어오는 노드는 모두 능동이고, 제 비트를 한 번 뒤집고 나면 적어도
-당분간 수동이 된다. 수동이 된 노드는 앞으로 갈지 뒤로 갈지 방향을 바꾸는 중인
-셈인데, 고루틴 구현으로 치면 ``자기 일은 다 했으니 형제에게 넘기는'' 그
-심부름꾼에 해당한다.
+@ A node in the fringe is either {\it active\/} or {\it passive}. Every node
+newly entering the fringe is active, and once it has flipped its bit it
+becomes passive, at least for the time being. A passive node is, so to speak,
+in the middle of changing direction between forward and backward; in terms of
+the goroutine implementation, it corresponds to the errand runner that
+``has done its own job and passes on to its sibling.''
 
-바로 그 심부름 사슬을 건너뛰려고 링크를 하나 더 둔다. 이름은 |focus|다. 규칙은 이렇다.
-수동 노드 |p|의 오른쪽 이웃이 능동이면 |p.focus|는 |p| 왼쪽에 있는 능동 노드 가운데
-가장 오른쪽 것을 가리키고, 그렇지 않으면 |p.focus|는 그냥 |p| 자신이다.
-(|head|는 이 규칙에서 늘 능동으로 친다.) 프린지에 없는 노드도 |focus|는 제
-자신이다.
+To skip over exactly that chain of errands, we keep one more link, named
+|focus|. The rule is this. If the right neighbor of a passive node |p| is
+active, |p.focus| points to the rightmost active node to the left of |p|;
+otherwise |p.focus| is just |p| itself. (|head| always counts as active in
+this rule.) For a node not in the fringe, |focus| is also itself.
 $$
 \mplibcode
 beginfig(4);
@@ -598,7 +666,7 @@ beginfig(4);
   act0 := true;  act1 := false; act2 := false;
   act3 := true;  act4 := false; act5 := false; act6 := true;
   for k=0 upto 5: xx[k] := k*U; endfor
-  xx6 := -U;  % head 는 맨 왼쪽에 둔다
+  xx6 := -U;  % put head at the far left
   for k=0 upto 6:
     bx[k] := unitsquare xscaled wd yscaled ht
       shifted -(.5wd,.5ht) shifted (xx[k],0);
@@ -612,89 +680,95 @@ beginfig(4);
     drawdblarrow (xx[k]+.5wd+2bp, 0) -- (xx[k+1]-.5wd-2bp, 0);
   endfor
   drawdblarrow (xx6+.5wd+2bp, 0) -- (xx0-.5wd-2bp, 0);
-  % focus 지름길: C 는 A 로, F 는 D 로.
+  % focus shortcuts: C to A, F to D.
   drawarrow (xx2,.5ht+3bp) .. (.5[xx0,xx2], .5ht+22bp) .. (xx0,.5ht+3bp)
     dashed evenly;
   drawarrow (xx5,.5ht+3bp) .. (.5[xx3,xx5], .5ht+22bp) .. (xx3,.5ht+3bp)
     dashed evenly;
   label.top(btex \it focus etex, (.5[xx0,xx2], .5ht+24bp));
   label.top(btex \it focus etex, (.5[xx3,xx5], .5ht+24bp));
-  % 순환 목록임을 알리는 되돌이 선.
+  % a wraparound line showing that the list is circular.
   draw (xx5,-.5ht-3bp) .. (.5[xx6,xx5], -.5ht-26bp) .. (xx6,-.5ht-3bp)
     dashed withdots withpen pencircle scaled .5bp;
-  label.bot(btex 목록은 {\it head\/}를 거쳐 돈다 etex,
+  label.bot(btex the list goes around through {\it head\/} etex,
     (.5[xx6,xx5], -.5ht-27bp));
 endfig;
 \endmplibcode
 $$
-\figcap{{\it 그림\/} 4: 프린지의 한 순간. 색을 채운 $A$와 $D$가 능동, 빈 것이 수동이다.
-노드 $C$는 오른쪽 이웃 $D$가 능동이므로 |focus|가 $A$를 가리키고, $F$는 오른쪽
-이웃이 |head|이므로 |focus|가 $D$를 가리킨다. 노드 $B$와 $E$는 오른쪽 이웃이
-수동이라 |focus|가 제 자신이다. 그 |head|에서 왼쪽으로 한 칸 간 뒤 |focus|를 한 번만
-따라가면 수동 노드들을 통째로 건너뛰어 $D$에 닿는다---이것이 고루틴 구현에서
-줄줄이 이어지던 심부름을 한 걸음으로 줄이는 대목이다.}
+\figcap{{\it Figure\/} 4: A moment in the fringe. The shaded $A$ and $D$ are
+active, the empty ones passive. Node $C$'s right neighbor $D$ is active, so
+its |focus| points to $A$; $F$'s right neighbor is |head|, so its |focus|
+points to $D$. Nodes $B$ and $E$ have passive right neighbors, so their
+|focus| is themselves. Going one place left from |head| and following
+|focus| just once skips all the passive nodes and reaches $D$---this is where
+the long chain of errands in the goroutine implementation shrinks to a
+single step.}
 
-@ 그래서 둘째 구현의 노드는 이렇게 생겼다. 밭 |lchild|는 {\it 맨 왼쪽\/} 자식이다
-(맨 오른쪽 자식은 |p-1|이라 따로 적을 것이 없다). 여기서는 포인터 대신 번호를
-쓴다. 노드 번호로 부모--자식 관계를 계산하는 대목이 여럿이라 번호 쪽이 훨씬
-읽기 좋기 때문이다. 자식이 없으면 |lchild|는 $-1$이다.
-@<자료형@>=
+@ So the nodes of the second implementation look like this. The field
+|lchild| is the {\it leftmost\/} child (the rightmost child is |p-1|, so there's
+nothing to record for it). Here we use numbers instead of pointers, since
+several places compute parent--child relations from node numbers, and
+numbers read much better there. If there are no children, |lchild| is $-1$.
+@<Types@>=
 type lnode struct {
-	left, right int // 숲에서의, 또는 프린지에서의 이웃
-	lchild      int // 맨 왼쪽 자식. 없으면 $-1$
-	focus       int // 잔심부름을 건너뛰는 지름길
+	left, right int // neighbors in the forest, or in the fringe
+	lchild      int // leftmost child; $-1$ if none
+	focus       int // the shortcut that skips the red tape
 }
 
-@ 전체 얼개는 이렇다. 찍고, 다음에 비트를 뒤집을 노드를 찾고, 뒤집고, 프린지를
-손보고, 되풀이한다. 뒤집을 노드가 |head|로 나오면 갈 데까지 간 것이니 앞길이면
-방향을 바꾸고 되짚는 길이면 끝낸다.
-@<고리 없이 아이디얼을 모두 만든다@>=
+@ Here's the overall outline: print, find the node whose bit flips next, flip
+it, tidy up the fringe, repeat. If the node to flip turns out to be |head|,
+we've gone as far as we can go: on the forward path we change direction, and
+on the retracing path we stop.
+@<Generate all ideals looplessly@>=
 f := make([]lnode, nn+1)
 head := nn
-@<프린지를 차린다@>@;
+@<Set up the fringe@>@;
 reversing := false
 for {
 	emit()
-	@<프린지에서 가장 오른쪽 능동 노드 |p|를 찾는다@>@;
+	@<Find the rightmost active node |p| in the fringe@>@;
 	if p == head {
-		@<한쪽 길이 끝났다@>@;
+		@<One path has ended@>@;
 	}
-	@<노드 |p|의 비트를 뒤집고 프린지를 손본다@>@;
-	@<노드 |p|를 수동으로 만든다@>@;
+	@<Flip node |p|'s bit and tidy up the fringe@>@;
+	@<Make node |p| passive@>@;
 }
 
-@ 다음에 움직일 노드를 찾는 것이 이 알고리즘에서 가장 예쁜 세 줄이다. 프린지의
-맨 오른쪽 |q|를 보고, 거기서 |focus|를 딱 한 번 따라간다. 그것으로 끝이다. 수동
-노드가 몇 개 이어져 있든 |focus|가 그 위를 한 번에 뛰어넘는다.
+@ Finding the node to move next is the prettiest three lines of this
+algorithm. Look at |q|, the rightmost node of the fringe, and follow |focus|
+from there exactly once. That's all. However many passive nodes are strung
+together, |focus| jumps over them at once.
 
-셋째 줄이 하는 일이 재미있다. 노드 |q|의 |focus|를 제 자신으로 되돌려 놓는 것인데,
-이 한 줄이 곧 ``|p|보다 오른쪽에 있는 것들을 모두 다시 능동으로 만들기''다.
-지름길이 끊기면 그다음부터는 |focus|를 따라가도 제자리이니, 그 노드들은 다시
-저마다 제 차례를 요구하는 능동 노드가 된다. 그들은 방금 |p|가 움직이는 것을
-보았으니 실제로 할 일이 새로 생긴 것이 맞다.
-@<프린지에서 가장 오른쪽 능동 노드 |p|를 찾는다@>=
+What the third line does is interesting. It resets |q|'s |focus| to |q|
+itself, and this one line amounts to ``make everything to the right of |p|
+active again.'' Once the shortcut is cut, following |focus| from then on
+stays put, so those nodes again become active nodes, each demanding its own
+turn. They've just seen |p| move, so they really do have new work to do.
+@<Find the rightmost active node |p| in the fringe@>=
 q := f[head].left
 p := f[q].focus
 f[q].focus = q
 
-@ 노드 |p|의 비트를 뒤집는다. 비트가 $0$이었다면 앞으로 가는 걸음이라 $1$로 켜고, 이제
-자식들이 켜질 수 있게 되었으니 그들을 프린지에 들인다. 비트가 $1$이었다면 되돌아오는
-걸음이라 $0$으로 끄고, 자식들을 프린지에서 뺀다(자식들이 모두 $0$이기에 여기까지
-온 것이다).
-@<노드 |p|의 비트를 뒤집고 프린지를 손본다@>=
+@ Flip node |p|'s bit. If the bit was $0$, it's a forward step: turn it on
+to $1$, and since the children can now be turned on, admit them to the
+fringe. If the bit was $1$, it's a step back: turn it off to $0$ and take the
+children out of the fringe (we got here because the children are all $0$).
+@<Flip node |p|'s bit and tidy up the fringe@>=
 if bits[p] == '0' {
 	bits[p] = '1'
-	@<|p|의 자식들을 프린지에 끼워 넣는다@>@;
+	@<Insert |p|'s children into the fringe@>@;
 } else {
 	bits[p] = '0'
-	@<|p|의 자식들을 프린지에서 빼낸다@>@;
+	@<Remove |p|'s children from the fringe@>@;
 }
 
-@ 자식들은 |lchild|부터 |p-1|까지 번호가 연속하고, |left|와 |right|로 이미 저희끼리
-이어져 있다. 그러니 목록에 넣는 일은 양 끝을 다시 꿰매는 것뿐이다. 맨 오른쪽 자식
-|p-1|을 |p|의 옛 오른쪽 이웃에 붙이고, |p|의 오른쪽을 맨 왼쪽 자식에게 준다.
-새로 들어온 자식들은 모두 능동이다.
-@<|p|의 자식들을 프린지에 끼워 넣는다@>=
+@ The children are numbered consecutively from |lchild| to |p-1|, and are
+already linked to one another by |left| and |right|. So putting them into the
+list is just a matter of restitching the two ends: attach the rightmost child
+|p-1| to |p|'s old right neighbor, and give |p|'s right to the leftmost
+child. The newly admitted children are all active.
+@<Insert |p|'s children into the fringe@>=
 if f[p].lchild >= 0 {
 	q = f[p].right
 	f[q].left = p - 1
@@ -703,42 +777,45 @@ if f[p].lchild >= 0 {
 	f[f[p].lchild].left = p
 }
 
-@ 빼내는 것은 그 반대인데 더 짧다. 맨 오른쪽 자식 |p-1|의 오른쪽에 있던 것이
-|p| 다음에 올 것이므로, |p|를 거기에 곧바로 이어 주면 자식들의 구간이 목록에서
-빠진다. 자식들 사이의 링크는 건드리지 않고 그대로 둔다---다음에 다시 들어올 때
-그 링크를 그대로 쓴다.
-@<|p|의 자식들을 프린지에서 빼낸다@>=
+@ Taking them out is the reverse, and shorter. What was to the right of the
+rightmost child |p-1| is what should come after |p|, so linking |p| straight
+to it drops the children's interval from the list. The links among the
+children are left untouched---they'll be used as they are the next time the
+children come back in.
+@<Remove |p|'s children from the fringe@>=
 if f[p].lchild >= 0 {
 	q = f[p-1].right
 	f[p].right = q
 	f[q].left = p
 }
 
-@ 비트를 뒤집었으니 |p|는 수동이 된다. 이 자리에서 |p.right|가 능동임은
-보장되어 있다. 앞 절이 |p| 오른쪽을 모두 능동으로 돌려놓았고, 자식들을 새로
-들였다면 그 자식들 역시 능동이기 때문이다. 그러니 |focus| 규칙을 그대로 옮겨
-적으면 두 줄이다. 노드 |p|는 왼쪽 이웃이 알던 지름길을 물려받고, 왼쪽 이웃은 제
-지름길을 놓는다.
-@<노드 |p|를 수동으로 만든다@>=
+@ Having flipped its bit, |p| becomes passive. At this point |p.right| is
+guaranteed to be active: the previous section made everything to the right of
+|p| active again, and if children were newly admitted, they're active too. So
+transcribing the |focus| rule gives two lines: node |p| inherits the shortcut
+its left neighbor knew, and the left neighbor lets go of its shortcut.
+@<Make node |p| passive@>=
 f[p].focus = f[f[p].left].focus
 f[f[p].left].focus = f[p].left
 
-@ |p == head|가 나왔다면 프린지에 능동 노드가 하나도 없다는 뜻, 곧 갈 데까지
-갔다는 뜻이다. 앞길이었다면 안내문을 내고 방향만 바꾼다. 자료구조는 손대지
-않는다---같은 걸음 규칙이 이제 저절로 되짚어 온다. 되짚는 길이었다면 처음
-모습으로 돌아온 것이니 끝낸다.
-@<한쪽 길이 끝났다@>=
+@ If |p == head| comes out, there are no active nodes in the fringe, which
+means we've gone as far as we can go. On the forward path we print a notice
+and merely change direction. The data structure is left alone---the same
+stepping rule now retraces the path all by itself. On the retracing path,
+we're back at the starting state, so we stop.
+@<One path has ended@>=
 if reversing {
 	break
 }
-fmt.Println("... 여기서 되돌아 거꾸로 만든다:")
+fmt.Println("... and now we generate them in reverse:")
 reversing = true
 continue
 
-@ 차림은 |scope|를 훑는 같은 걸음걸이인데, 이을 링크가 더 많다. 노드 |k|에게
-자식이 있으면 자식들을 오른쪽에서 왼쪽으로 훑으며 |left|와 |right|를 채우고,
-훑기가 끝난 자리의 |j|가 바로 맨 왼쪽 자식이다.
-@<프린지를 차린다@>=
+@ Setting up is the same stroll through |scope|, but with more links to
+connect. If node |k| has children, we scan them from right to left, filling
+in |left| and |right|, and the |j| where the scan ends is exactly the
+leftmost child.
+@<Set up the fringe@>=
 for k := 0; k <= nn; k++ {
 	f[k].focus = k
 	f[k].lchild = -1
@@ -753,13 +830,14 @@ for k := 0; k <= nn; k++ {
 		f[k].lchild = j
 	}
 }
-@<|head|를 목록에 끼우고 뿌리들을 프린지에 넣는다@>@;
+@<Put |head| into the list and the roots into the fringe@>@;
 
-@ 처음에는 모든 비트가 $0$이므로 프린지는 뿌리들뿐이다. 가짜 노드 |head|의
-자식이 곧 뿌리들이니, |head|의 양옆을 뿌리들의 양 끝에 이어 붙이면 순환 목록이
-완성된다. 비트열도 다시 모두 $0$으로 돌려놓는다. 앞의 구현이 어질러 놓은 채로
-두었기 때문이다.
-@<|head|를 목록에 끼우고 뿌리들을 프린지에 넣는다@>=
+@ At first all the bits are $0$, so the fringe consists of just the roots.
+The children of the fake node |head| are exactly the roots, so attaching
+|head|'s two sides to the two ends of the roots completes the circular list.
+We also reset the bit string to all $0$s, because the previous implementation
+left it in a mess.
+@<Put |head| into the list and the roots into the fringe@>=
 f[head].left = head - 1
 f[head-1].right = head
 f[head].right = f[head].lchild
@@ -768,35 +846,40 @@ for k := range bits {
 	bits[k] = '0'
 }
 
-@* 돌려 보기.
-인자 없이 돌리면 그림 2의 숲을 쓴다.
-$$\vbox{\halign{\hbox to 21em{\tt\strut#\hfil}\cr
+@* Running it.
+Run without arguments, it uses the forest of Figure~2.
+$$\vbox{\halign{\hbox to 23em{\tt\strut#\hfil}\cr
 \$ go run koda-ruskey.go\cr
-((())(()()))에서 나오는 비트열:\cr
+Bitstrings generated from "((())(()()))":\cr
 000000\cr
 000001\cr
 \qquad$\vdots$\cr
 111111\cr
 111011\cr
-... 여기서 되돌아 거꾸로 만든다:\cr
+...\ and now we generate them in reverse:\cr
 111011\cr
 \qquad$\vdots$\cr
 000000\cr
 \cr
-이번에는 고리 없이 다시:\cr
+Trying again, looplessly:\cr
 000000\cr
 \qquad$\vdots$\cr}}$$
-두 덩이가 글자 하나 다르지 않아야 한다. 확인은 셸에 맡기는 것이 편하다. 이를테면
-출력을 반으로 잘라 |diff|로 견주어 보면 된다. 여러 괄호열로 시험해 보아도 언제나
-같은데, 서로 이렇게까지 다르게 생긴 두 프로그램이 같은 수열을 내놓는다는 것이
-아무래도 신기하다. 커누스가 둘째 구현을 첫째 구현에서 ``기계적으로'' 이끌어 내는
-것을 더 큰 도전으로 남겨 둔 까닭이다.
+The two chunks must not differ by a single character. It's easiest to leave
+the checking to the shell, say by cutting the output in half and comparing
+the halves with |diff|. Tried with many strings of parentheses, they always
+agree, and it's somehow uncanny that two programs that look so different
+produce the same sequence. That's why Knuth left, as an even greater
+challenge, deriving the second implementation from the first
+``automatically.''
 
-마지막으로 두 구현의 성격을 나란히 적어 둔다. 고루틴 구현은 노드 수만큼
-고루틴을 띄우고 한 걸음마다 채널을 여러 번 오가니 결코 빠를 수 없다. 그 대신
-문제의 정의에서 코드까지가 거의 직선이라, 왜 옳은지가 눈에 보인다. 고리 없는
-구현은 한 걸음이 대입 몇 번이라 빠르지만, |focus| 링크가 왜 늘 맞는지는 한참
-들여다보아야 한다. 어느 쪽이 더 나은 프로그램인가는 무엇을 얻으려느냐에 달렸고,
-두 가지를 한자리에 놓고 볼 수 있다는 것이 이 프로그램의 값이다.
+Finally, let me set down the characters of the two implementations side by
+side. The goroutine implementation launches as many goroutines as there are
+nodes and goes back and forth over channels several times per step, so it
+can never be fast. In return, the road from the definition of the problem to
+the code is nearly a straight line, so you can see why it's correct. The
+loopless implementation is fast, a step being a few assignments, but it takes
+a good long look to see why the |focus| links are always right. Which is the
+better program depends on what you want to get out of it, and being able to
+see the two in one place is what this program is worth.
 
-@* 색인.
+@* Index.

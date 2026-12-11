@@ -4,7 +4,7 @@ Generates all *ideals of a forest poset*: every bit string in which a child can
 be 1 only when its parent is 1, listed as a generalized reflected Gray code in
 which each step changes a single bit.
 
-- Document: [koda-ruskey.gw](koda-ruskey.gw)
+- Document: [koda-ruskey.gw](koda-ruskey.gw), in English
 - Based on: Knuth's CWEB program
 - Figures: four MetaPost figures
 - Read next: [li-ruskey](../li-ruskey/), [spiders](../spiders/)
