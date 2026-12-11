@@ -69,8 +69,6 @@ make clean        # remove intermediate files and change-file variants
   36°-45°-90° triangles.
 * [dragon-calc](dragon-calc) — An interactive calculator for Dekking's
   generalized dragon curves and tile computations.
-* [celtic-paths](celtic-paths) — Prints Celtic knots with Knuth's
-  CELTICA/CELTICB fonts.
 
 ### Numbers and counting
 
@@ -83,5 +81,3 @@ make clean        # remove intermediate files and change-file variants
 * [ziptree](ziptree) — Tarjan, Levy, and Timmel's zip trees.
 * [ntt](ntt) — A guide to the fast Fourier transform and number-theoretic
   transforms.
-* [boj1067](boj1067) — Solves Baekjoon Online Judge problem 1067 ("Shift"),
-  a circular cross-correlation, by folding a linear NTT convolution.
