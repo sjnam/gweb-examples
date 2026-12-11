@@ -1,7 +1,7 @@
-% 그림 설명. \centerline과 달리 길면 여러 줄로 접힌다.
+% A figure caption. Unlike \centerline, it wraps onto several lines when long.
 \def\figcap#1{\smallskip{\narrower\noindent #1\par}\medskip}
 
-% 범위를 나타내는 두 점. $1\dts n$처럼 쓴다.
+% Two dots denoting a range, as in $1\dts n$.
 \def\dts{\mathinner{\ldotp\ldotp}}
 
 % constants
