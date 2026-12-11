@@ -2,7 +2,7 @@
 
 Computes the unique tiling of the hyperbolic plane by 36°-45°-90° triangles.
 
-- Document: [hyperbolic.gw](hyperbolic.gw)
+- Document: [hyperbolic.gw](hyperbolic.gw), in English
 - Based on: Knuth's CWEB program
 - Figures: four MetaPost figures. [hyperbolic-arcs.mp](hyperbolic-arcs.mp) holds
   the arc coordinates that the program writes out.

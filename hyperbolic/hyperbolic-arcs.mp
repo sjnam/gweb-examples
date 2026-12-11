@@ -1,5 +1,5 @@
-% hyperbolic.go 가 적은 파일이다. 손대지 말 것.
-% hyperbolic.gw 가 이것을 input 한다.
+% Written by hyperbolic.go. Do not edit.
+% hyperbolic.gw inputs this file.
 def fig_annulus =
 beginfig(2);
  arc(0.58823,0.831883)
