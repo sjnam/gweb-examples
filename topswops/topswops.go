@@ -1,4 +1,4 @@
-//line topswops/topswops.gw:78
+//line topswops/topswops.gw:83
 package main
 
 import (
@@ -7,33 +7,33 @@ import (
 	"os"
 )
 
-//line topswops/topswops.gw:114
+//line topswops/topswops.gw:121
 var n int
 
-//line topswops/topswops.gw:219
+//line topswops/topswops.gw:237
 type perm [16]byte
 
-//line topswops/topswops.gw:220
+//line topswops/topswops.gw:238
 var best = -1
 
-//line topswops/topswops.gw:469
+//line topswops/topswops.gw:509
 var score = []int{0, 0, 1, 2, 4, 7, 10, 16, 22, 30, 38, 51, 65, 80, 101, 113, 114}
 
-//line topswops/topswops.gw:476
+//line topswops/topswops.gw:518
 var (
 	p, v, h, b, bb [16]int
 	s              [16][16]int
 	a              [16]int
 	d, profile     [16]int
 
-//line topswops/topswops.gw:481
+//line topswops/topswops.gw:523
 )
 
-//line topswops/topswops.gw:226
+//line topswops/topswops.gw:246
 func search(l int, cur, used perm) {
 	for k := 1; k < n; k++ {
 
-//line topswops/topswops.gw:262
+//line topswops/topswops.gw:287
 		switch {
 		case cur[k] == 0:
 			if used[k+1] != 0 {
@@ -43,9 +43,9 @@ func search(l int, cur, used perm) {
 			continue
 		}
 
-//line topswops/topswops.gw:229
+//line topswops/topswops.gw:249
 
-//line topswops/topswops.gw:298
+//line topswops/topswops.gw:325
 		prev := cur
 		for j := 1; j <= k; j++ {
 			prev[j] = cur[k-j]
@@ -55,33 +55,33 @@ func search(l int, cur, used perm) {
 		nextUsed := used
 		nextUsed[k+1] = 1
 
-//line topswops/topswops.gw:230
+//line topswops/topswops.gw:250
 
-//line topswops/topswops.gw:310
+//line topswops/topswops.gw:337
 		if l >= best {
 			best = l
 
-//line topswops/topswops.gw:325
+//line topswops/topswops.gw:353
 			fmt.Printf("%d:", l+1)
 			for j := range n {
 				fmt.Printf(" %d", prev[j])
 			}
 			fmt.Println()
 
-//line topswops/topswops.gw:313
+//line topswops/topswops.gw:340
 		}
 		search(l+1, prev, nextUsed)
 
-//line topswops/topswops.gw:231
+//line topswops/topswops.gw:251
 	}
 }
 
-//line topswops/topswops.gw:91
+//line topswops/topswops.gw:96
 func main() {
 
-//line topswops/topswops.gw:123
-	fwd := flag.Bool("fwd", false, "앞으로 두며 탐색한다(주지 않으면 거꾸로 걷는다)")
-	flag.IntVar(&n, "n", 0, "덱 크기(주지 않으면 거꾸로는 15, 앞으로는 16)")
+//line topswops/topswops.gw:131
+	fwd := flag.Bool("fwd", false, "search forward (without it, walk backward)")
+	flag.IntVar(&n, "n", 0, "deck size (default 15 backward, 16 forward)")
 	flag.Parse()
 	maxN := 15
 	if *fwd {
@@ -91,26 +91,26 @@ func main() {
 		n = maxN
 	}
 	if n < 2 || n > maxN {
-		fmt.Fprintf(os.Stderr, "덱 크기는 2 이상 %d 이하라야 한다\n", maxN)
+		fmt.Fprintf(os.Stderr, "the deck size must be between 2 and %d\n", maxN)
 		os.Exit(2)
 	}
 
-//line topswops/topswops.gw:93
+//line topswops/topswops.gw:98
 	if !*fwd {
 
-//line topswops/topswops.gw:210
+//line topswops/topswops.gw:226
 		var start perm
 		start[0] = 1
 		search(0, start, perm{})
 
-//line topswops/topswops.gw:95
+//line topswops/topswops.gw:100
 		return
 	}
 
-//line topswops/topswops.gw:404
+//line topswops/topswops.gw:439
 	var j, k, l, t, c int
 
-//line topswops/topswops.gw:502
+//line topswops/topswops.gw:547
 	for k = 1; k < n; k++ {
 		p[k-1] = k + 1
 		a[k-1] = -k
@@ -123,12 +123,12 @@ func main() {
 	s[l] = a
 	j = n - 1
 
-//line topswops/topswops.gw:407
+//line topswops/topswops.gw:442
 advance:
 	j--
 tryit:
 
-//line topswops/topswops.gw:533
+//line topswops/topswops.gw:582
 	k = p[n-2-j]
 	if k == -a[0] {
 		goto infeas
@@ -148,7 +148,7 @@ tryit:
 	p[n-2-j] = p[l-1]
 	p[l-1] = k
 
-//line topswops/topswops.gw:558
+//line topswops/topswops.gw:608
 	for {
 		a[0] = a[k-1]
 		a[k-1] = k
@@ -164,19 +164,19 @@ tryit:
 		c++
 	}
 
-//line topswops/topswops.gw:578
+//line topswops/topswops.gw:630
 	profile[l]++
 	if l == n-1 {
 		if c >= score[n] {
 
-//line topswops/topswops.gw:598
+//line topswops/topswops.gw:651
 			score[n] = c
 			fmt.Printf("%d:", c)
 			for k = 1; k <= n; k++ {
 				b[k-1] = -k
 			}
 
-//line topswops/topswops.gw:607
+//line topswops/topswops.gw:661
 			for k = 1; k <= n; k++ {
 				for b[0] > 0 {
 					j = b[0]
@@ -194,7 +194,7 @@ tryit:
 				b[0] = p[k-1]
 			}
 
-//line topswops/topswops.gw:627
+//line topswops/topswops.gw:681
 			for k = 0; k < n; k++ {
 				fmt.Printf(" %d", bb[k])
 			}
@@ -204,7 +204,7 @@ tryit:
 			}
 			fmt.Printf("\n")
 
-//line topswops/topswops.gw:582
+//line topswops/topswops.gw:634
 		}
 		goto nextv
 	}
@@ -217,7 +217,7 @@ tryit:
 	j = n - l
 	goto advance
 
-//line topswops/topswops.gw:413
+//line topswops/topswops.gw:448
 infeas:
 	if j != 0 {
 		goto advance
@@ -226,7 +226,7 @@ backup:
 	l--
 nextv:
 
-//line topswops/topswops.gw:643
+//line topswops/topswops.gw:699
 	if v[l] == 0 {
 		t = p[l-1]
 		p[l-1] = p[n-2]
@@ -242,8 +242,8 @@ nextv:
 		goto tryit
 	}
 	for k = range n {
-		fmt.Printf("깊이 %2d: 노드 %9d개\n", k, profile[k])
+		fmt.Printf("level %2d: %9d nodes\n", k, profile[k])
 	}
 
-//line topswops/topswops.gw:98
+//line topswops/topswops.gw:103
 }

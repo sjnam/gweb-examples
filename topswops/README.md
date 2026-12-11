@@ -2,9 +2,9 @@
 
 Finds the longest-lasting deals in Conway's game of *topswops*, in two ways.
 
-- Document: [topswops.gw](topswops.gw)
+- Document: [topswops.gw](topswops.gw), in English
 - Based on: Knuth's CWEB `topswops.w` and `topswops-fwd.w`, merged into a single
-  literate essay in Korean and explained anew
+  literate essay and explained anew
 - Figures: four MetaPost figures (one game, the whole backward search tree for
   n=3, the five-label state machine, the pruning bound)
 
