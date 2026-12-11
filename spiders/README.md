@@ -5,7 +5,7 @@ Closes the trilogy and makes [koda-ruskey](../koda-ruskey/) and
 side: listing the 0/1 labelings of a totally acyclic digraph that respect
 `x → y ⟹ bit x ≤ bit y`, as a Gray path in which the root bit flips once.
 
-- Document: [spiders.gw](spiders.gw)
+- Document: [spiders.gw](spiders.gw), in English
 - Based on: Knuth's CWEB program
 - Figures: four MetaPost figures
 

@@ -1,4 +1,4 @@
-//line spiders/spiders.gw:132
+//line spiders/spiders.gw:140
 package main
 
 import (
@@ -10,54 +10,54 @@ import (
 
 const maxn = 100
 
-//line spiders/spiders.gw:207
+//line spiders/spiders.gw:220
 var (
-	par          [maxn]int // 노드 $k$의 어버이
-	sign         [maxn]int // $|par|[k]\to k$면 $0$, $|par|[k]\from k$면 $1$
-	scope        [maxn]int // 거미 $k$의 오른쪽 끝
-	stack        [maxn]int // 아직 |scope|가 정해지지 않은 정점들
-	rchild, lsib [maxn]int // 훑고 다니기 위한 나무 링크
-	n            int       // 입력 그래프의 크기
-	verbose      int       // 출력이 얼마나 수다스러울지
+	par          [maxn]int // the parent of node $k$
+	sign         [maxn]int // $0$ if $|par|[k]\to k$, $1$ if $|par|[k]\from k$
+	scope        [maxn]int // the right end of spider $k$
+	stack        [maxn]int // vertices whose |scope| hasn't been determined yet
+	rchild, lsib [maxn]int // tree links for traversal
+	n            int       // the size of the input graph
+	verbose      int       // how chatty the output should be
 )
 
-//line spiders/spiders.gw:541
+//line spiders/spiders.gw:569
 var (
-	ppro, npro [maxn]int // 시조
-	prev       [maxn]int // 같은 시조의 목록에서 하나 앞
-	ptr        [maxn]int // 그 목록 위를 흘러가는 포인터
-	umax, vmax [maxn]int // $U_k$와 $V_k$의 가장 오른쪽 원소
+	ppro, npro [maxn]int // progenitors
+	prev       [maxn]int // the previous one in the list of the same progenitor
+	ptr        [maxn]int // pointers that flow along those lists
+	umax, vmax [maxn]int // the rightmost elements of $U_k$ and $V_k$
 )
 
-//line spiders/spiders.gw:632
+//line spiders/spiders.gw:664
 var (
-	umin, vmin   [maxn]int // $U_k$와 $V_k$에서 가장 작은 것
-	ueven, veven [maxn]int // $U_k$와 $V_k$에서 $n$이 짝수인 가장 작은 것
-	bit          [maxn]int // 지금의 라벨링
+	umin, vmin   [maxn]int // the smallest in $U_k$ and $V_k$
+	ueven, veven [maxn]int // the smallest in $U_k$ and $V_k$ with $n$ even
+	bit          [maxn]int // the current labeling
 )
 
-//line spiders/spiders.gw:856
+//line spiders/spiders.gw:909
 var (
-	left, right          [maxn]int // 활동 목록에서의 이웃
-	bstart               [maxn]int // 여기서 끝나는 블록의 시작
-	umaxscope, vmaxscope [maxn]int // |bit[k]|가 바뀔 때 살아남는 가장 큰 노드
-	firstdeep, lastdeep  [maxn]int // 첫/마지막 라벨링에서 가장 깊은 활동 자손
-	middeep0, middeep1   [maxn]int // 두 전이 라벨링에서의 같은 것
-	flag                 [maxn]int // 넣기나 빼기가 밀려 있으면 $0$이 아니다
-	focus                [maxn]int // 누가 깨어 있는지를 담은 포인터
+	left, right          [maxn]int // neighbors in the active list
+	bstart               [maxn]int // the start of the block that ends here
+	umaxscope, vmaxscope [maxn]int // the largest node that survives when |bit[k]| changes
+	firstdeep, lastdeep  [maxn]int // the deepest active descendant in the first/last labeling
+	middeep0, middeep1   [maxn]int // the same in the two transition labelings
+	flag                 [maxn]int // nonzero if an insertion or deletion is pending
+	focus                [maxn]int // pointers that tell who is awake
 )
 
-//line spiders/spiders.gw:1245
+//line spiders/spiders.gw:1318
 var (
-	count  int       // 지금까지 찾은 라벨링의 개수
-	asleep [maxn]int // 잠들었거나 목록에 없는 노드
+	count  int       // the number of labelings found so far
+	asleep [maxn]int // nodes that are asleep or not in the list
 )
 
-//line spiders/spiders.gw:677
+//line spiders/spiders.gw:715
 func setfirst(k int) {
 	bit[k] = 0
 	for j := rchild[k]; j != 0; j = lsib[j] {
-		odd := ueven[k] >= j // $\delta_{jk}$가 홀수인가?
+		odd := ueven[k] >= j // is $\delta_{jk}$ odd?
 		if sign[j] == 0 {
 			if odd {
 				setfirst(j)
@@ -65,14 +65,14 @@ func setfirst(k int) {
 				setlast(j)
 			}
 		} else if odd {
-			setmid(j, 0) // 미묘한 대목에 따라
+			setmid(j, 0) // by the subtle point
 		} else {
-			setfirst(j) // 모든 $i\in U_j$에 대해 $\delta_{ik}$가 짝수다
+			setfirst(j) // $\delta_{ik}$ is even for all $i\in U_j$
 		}
 	}
 }
 
-//line spiders/spiders.gw:698
+//line spiders/spiders.gw:736
 func setlast(k int) {
 	bit[k] = 1
 	for j := rchild[k]; j != 0; j = lsib[j] {
@@ -84,14 +84,14 @@ func setlast(k int) {
 				setfirst(j)
 			}
 		} else if odd {
-			setmid(j, 1) // 미묘한 대목의 쌍대에 따라
+			setmid(j, 1) // by the dual of the subtle point
 		} else {
 			setlast(j)
 		}
 	}
 }
 
-//line spiders/spiders.gw:721
+//line spiders/spiders.gw:760
 func setmid(k, b int) {
 	bit[k] = b
 	for j := rchild[k]; j != 0; j = lsib[j] {
@@ -103,12 +103,12 @@ func setmid(k, b int) {
 	}
 }
 
-//line spiders/spiders.gw:1051
+//line spiders/spiders.gw:1115
 func fixup(k, l int) {
 	flag[l] = 0
 	if k > 0 {
 
-//line spiders/spiders.gw:1064
+//line spiders/spiders.gw:1128
 		j := bstart[k]
 		left[j] = left[l]
 		right[left[l]] = j
@@ -117,20 +117,20 @@ func fixup(k, l int) {
 		plant(true, j)
 		return
 
-//line spiders/spiders.gw:1055
+//line spiders/spiders.gw:1119
 	}
 
-//line spiders/spiders.gw:1076
+//line spiders/spiders.gw:1141
 	k = -k
 	j := bstart[k]
 	i := lsib[j]
 	if left[l] != k {
-		fmt.Printf("이런, fixup(%d,%d)가 헷갈렸다!\n", -k, l) // 일어날 리 없다
+		fmt.Printf("Oops, fixup(%d,%d) is confused!\n", -k, l) // can't happen
 	}
 	if i != 0 && sign[i] != sign[k] &&
 		((sign[i] == 0 && vmax[i] == 0) || (sign[i] == 1 && umax[i] == 0)) {
 
-//line spiders/spiders.gw:1091
+//line spiders/spiders.gw:1156
 		left[l] = i
 		right[i] = l
 		m := bstart[i]
@@ -139,16 +139,16 @@ func fixup(k, l int) {
 		plant(true, m)
 		return
 
-//line spiders/spiders.gw:1085
+//line spiders/spiders.gw:1150
 	}
 	left[l] = left[j]
 	right[left[j]] = l
 	plant(false, j)
 
-//line spiders/spiders.gw:1057
+//line spiders/spiders.gw:1121
 }
 
-//line spiders/spiders.gw:1112
+//line spiders/spiders.gw:1179
 func plant(ins bool, j int) {
 	i := lsib[j]
 	if i == 0 {
@@ -163,58 +163,58 @@ func plant(ins bool, j int) {
 		j = m
 	}
 	if same != ins {
-		i = -i // 그다음 손질은 빼기다
+		i = -i // the next piece of work is a removal
 	}
 	flag[j] = i
 }
 
-//line spiders/spiders.gw:1327
+//line spiders/spiders.gw:1402
 func die(format string, a ...any) {
 	fmt.Fprintf(os.Stderr, format+"\n", a...)
 	os.Exit(1)
 }
 
-//line spiders/spiders.gw:146
+//line spiders/spiders.gw:154
 func main() {
 
-//line spiders/spiders.gw:221
+//line spiders/spiders.gw:234
 	var j, k, l int
 
-//line spiders/spiders.gw:148
+//line spiders/spiders.gw:156
 
-//line spiders/spiders.gw:244
+//line spiders/spiders.gw:258
 	args := os.Args[1:]
 	if len(args) < 1 || len(args) > 2 {
-		die("사용법: spiders 그래프명세 [수다정도]")
+		die("Usage: spiders graphspecification [verbosity]")
 	}
 	if len(args) == 2 {
 		v, err := strconv.Atoi(args[1])
 		if err != nil {
-			die("수다정도는 정수여야 한다: `%s'", args[1])
+			die("The verbosity should be an integer, not `%s'!", args[1])
 		}
 		verbose = v
 	}
 	spec := args[0]
 
-//line spiders/spiders.gw:228
+//line spiders/spiders.gw:242
 	for c := 0; c < len(spec); c++ {
 		switch spec[c] {
 		case '.':
 
-//line spiders/spiders.gw:258
+//line spiders/spiders.gw:272
 			if n == maxn-1 {
-				die("미안하지만 정점은 %d개까지만 다룰 수 있다!", maxn-1)
+				die("Sorry, I can only handle %d vertices!", maxn-1)
 			}
 			n++
 			stack[j] = n
 			j++
 
-//line spiders/spiders.gw:232
+//line spiders/spiders.gw:246
 		case '+', '-':
 
-//line spiders/spiders.gw:268
+//line spiders/spiders.gw:282
 			if j < 2 {
-				die("파싱 오류: `%s'는 `.'로 시작해야 한다!", spec[c:])
+				die("Parsing error: `%s' should start with `.'!", spec[c:])
 			}
 			j--
 			k, l = stack[j], stack[j-1]
@@ -226,16 +226,16 @@ func main() {
 			par[k], lsib[k], rchild[l] = l, rchild[l], k
 			scope[k] = n
 
-//line spiders/spiders.gw:234
+//line spiders/spiders.gw:248
 		default:
-			die("파싱 오류: `%s'는 `.'나 `+'나 `-'로 시작해야 한다!", spec[c:])
+			die("Parsing error: `%s' should start with `.' or `+' or `-'!", spec[c:])
 		}
 	}
 	if n == 0 {
-		die("정점이 하나도 없다!")
+		die("There are no vertices!")
 	}
 
-//line spiders/spiders.gw:286
+//line spiders/spiders.gw:301
 	scope[0], sign[0] = n, 1
 	j--
 	rchild[0] = stack[j]
@@ -248,9 +248,9 @@ func main() {
 		}
 	}
 
-//line spiders/spiders.gw:149
+//line spiders/spiders.gw:157
 
-//line spiders/spiders.gw:447
+//line spiders/spiders.gw:474
 	for j = 1; j <= n; j++ {
 		k = par[j]
 		if sign[j] == 0 {
@@ -259,7 +259,7 @@ func main() {
 				prev[j] = umax[ppro[k]]
 				umax[ppro[k]] = j
 			} else {
-				prev[j] = lsib[j] // $j$가 뿌리일 때의 특별한 경우
+				prev[j] = lsib[j] // special case when $j$ is a root
 			}
 		} else {
 			npro[j], ppro[j] = j, ppro[k]
@@ -268,15 +268,15 @@ func main() {
 		}
 	}
 
-//line spiders/spiders.gw:471
-	lsib[0] = -1     // 보초
-	ptr[0] = vmax[0] // 이 포인터가 $V_0$ 위를 흘러간다
+//line spiders/spiders.gw:498
+	lsib[0] = -1     // sentinel
+	ptr[0] = vmax[0] // this pointer flows along $V_0$
 	umax[0] = rchild[0]
 	for j = rchild[0]; ; {
 
-//line spiders/spiders.gw:484
+//line spiders/spiders.gw:511
 		if sign[j] == 0 {
-			ptr[j] = umax[j] // 이 포인터가 $U_j$ 위를 흘러간다
+			ptr[j] = umax[j] // this pointer flows along $U_j$
 			k = npro[j]
 		} else {
 			ptr[j] = vmax[j]
@@ -295,9 +295,9 @@ func main() {
 			}
 		}
 
-//line spiders/spiders.gw:476
+//line spiders/spiders.gw:503
 
-//line spiders/spiders.gw:508
+//line spiders/spiders.gw:536
 		if rchild[j] != 0 {
 			j = rchild[j]
 		} else {
@@ -310,16 +310,16 @@ func main() {
 			}
 		}
 
-//line spiders/spiders.gw:477
+//line spiders/spiders.gw:504
 	}
 
-//line spiders/spiders.gw:588
+//line spiders/spiders.gw:619
 	for k = 0; k <= n; k++ {
 		ueven[k], veven[k], umin[k], vmin[k] = maxn, maxn, maxn, maxn
 	}
 	for j = n; j > 0; j-- {
 
-//line spiders/spiders.gw:601
+//line spiders/spiders.gw:633
 		k = ppro[j]
 		if umin[k] <= scope[j] {
 			umin[j] = umin[k]
@@ -335,10 +335,10 @@ func main() {
 			veven[j] = veven[k]
 		}
 
-//line spiders/spiders.gw:593
+//line spiders/spiders.gw:624
 
-//line spiders/spiders.gw:617
-		even := (ueven[j] < maxn) == (veven[j] < maxn) // $n_j$가 짝수인가?
+//line spiders/spiders.gw:649
+		even := (ueven[j] < maxn) == (veven[j] < maxn) // is $n_j$ even?
 		k = par[j]
 		if sign[j] == 0 {
 			umin[ppro[k]] = j
@@ -352,18 +352,18 @@ func main() {
 			}
 		}
 
-//line spiders/spiders.gw:594
+//line spiders/spiders.gw:625
 	}
 	ueven[0] = maxn
 
-//line spiders/spiders.gw:831
+//line spiders/spiders.gw:882
 	for k = n; k != 0; k-- {
 		j = lsib[k]
 		if j != 0 {
 			left[k], right[j] = j, k
 		} else {
 
-//line spiders/spiders.gw:846
+//line spiders/spiders.gw:899
 			for j, l = k, k; j != 0; j = right[j] {
 				if right[j] != 0 && sign[j] == sign[right[j]] &&
 					((sign[j] == 0 && vmax[j] == 0) || (sign[j] == 1 && umax[j] == 0)) {
@@ -373,16 +373,16 @@ func main() {
 				l = right[j]
 			}
 
-//line spiders/spiders.gw:837
+//line spiders/spiders.gw:888
 		}
 
-//line spiders/spiders.gw:950
+//line spiders/spiders.gw:1009
 		df, dl, d0, d1 := 0, 0, 0, 0
 		for j = rchild[k]; j != 0; j = lsib[j] {
 			uodd, vodd := ueven[k] >= j, veven[k] >= j
 			if sign[j] == 0 {
 
-//line spiders/spiders.gw:976
+//line spiders/spiders.gw:1036
 				if uodd {
 					df = max(df, j, firstdeep[j])
 				} else {
@@ -396,10 +396,10 @@ func main() {
 				d0 = max(d0, j, lastdeep[j])
 				d1 = max(d1, lastdeep[j])
 
-//line spiders/spiders.gw:955
+//line spiders/spiders.gw:1014
 			} else {
 
-//line spiders/spiders.gw:992
+//line spiders/spiders.gw:1053
 				if uodd {
 					df = max(df, middeep0[j])
 				} else {
@@ -413,7 +413,7 @@ func main() {
 				d0 = max(d0, firstdeep[j])
 				d1 = max(d1, j, firstdeep[j])
 
-//line spiders/spiders.gw:957
+//line spiders/spiders.gw:1016
 			}
 		}
 		firstdeep[k], lastdeep[k] = df, dl
@@ -426,13 +426,13 @@ func main() {
 			vmaxscope[k] = d1
 		}
 
-//line spiders/spiders.gw:839
+//line spiders/spiders.gw:890
 	}
 
-//line spiders/spiders.gw:150
+//line spiders/spiders.gw:158
 
-//line spiders/spiders.gw:1136
-	setfirst(0) // $|bit|[1]\ldots|bit|[n]$의 처음 값을 만든다
+//line spiders/spiders.gw:1204
+	setfirst(0) // make the initial values of $|bit|[1]\ldots|bit|[n]$
 	for l, k = 0, 0; k <= n; k++ {
 		focus[k] = k
 		if sign[k] == bit[par[k]] {
@@ -440,12 +440,12 @@ func main() {
 			l = k
 		}
 	}
-	right[l], left[0] = 0, l // 맨 오른쪽 노드를 고리에 이어 붙인다
+	right[l], left[0] = 0, l // close the ring at the rightmost node
 
-//line spiders/spiders.gw:1153
+//line spiders/spiders.gw:1222
 	if verbose > 1 {
 
-//line spiders/spiders.gw:1308
+//line spiders/spiders.gw:1382
 		for k = 0; k <= n; k++ {
 			c := '+'
 			if sign[k] == 1 {
@@ -463,27 +463,27 @@ func main() {
 				firstdeep[k], lastdeep[k], middeep0[k], middeep1[k])
 		}
 
-//line spiders/spiders.gw:1155
+//line spiders/spiders.gw:1224
 	}
 	done := false
 	for {
 		count++
 		if verbose >= 0 {
 
-//line spiders/spiders.gw:1254
+//line spiders/spiders.gw:1327
 			var b strings.Builder
 			for k = 1; k <= n; k++ {
 				b.WriteByte(byte('0' + bit[k]))
 			}
 			if verbose > 0 {
 
-//line spiders/spiders.gw:1279
+//line spiders/spiders.gw:1353
 				for k = left[0]; ; k-- {
 					j, k = k, focus[k]
 					for ; j > k; j-- {
 						asleep[j] = 1
 						if flag[j] != 0 {
-							fmt.Printf("\n이런, flag[%d]가 틀렸다!\n", j)
+							fmt.Printf("\nOops, flag[%d] is wrong!\n", j)
 						}
 					}
 					if k == 0 {
@@ -492,13 +492,13 @@ func main() {
 					asleep[k] = 0
 				}
 
-//line spiders/spiders.gw:1268
+//line spiders/spiders.gw:1342
 				for k, j = 1, 0; k <= left[0]; k++ {
 					if sign[k] != bit[par[k]] {
 						continue
 					}
 
-//line spiders/spiders.gw:1294
+//line spiders/spiders.gw:1368
 					if asleep[k] != 0 {
 						fmt.Fprintf(&b, " (%d)", k)
 					} else if flag[k] != 0 {
@@ -507,32 +507,32 @@ func main() {
 						fmt.Fprintf(&b, " %d", k)
 					}
 					if (k != right[j] || left[k] != j) && k > l {
-						b.WriteString("[이런]")
+						b.WriteString("[oops]")
 					}
 
-//line spiders/spiders.gw:1273
+//line spiders/spiders.gw:1347
 					j = k
 				}
 
-//line spiders/spiders.gw:1260
+//line spiders/spiders.gw:1333
 			}
 			fmt.Println(b.String())
 
-//line spiders/spiders.gw:1161
+//line spiders/spiders.gw:1230
 		}
 
-//line spiders/spiders.gw:1182
+//line spiders/spiders.gw:1251
 		j = left[0]
 		k = focus[j]
 		focus[j] = j
 
-//line spiders/spiders.gw:1163
+//line spiders/spiders.gw:1232
 		if k != 0 {
 			if flag[k] != 0 {
 				fixup(flag[k], k)
 			}
 
-//line spiders/spiders.gw:1205
+//line spiders/spiders.gw:1276
 			s := 1 - bit[k]
 			bit[k] = s
 			j = rchild[k]
@@ -544,50 +544,50 @@ func main() {
 				}
 				if sign[j] != s {
 
-//line spiders/spiders.gw:1225
+//line spiders/spiders.gw:1297
 					if l < maxn {
 						fixup(-j, l)
 					} else {
-						fixup(-j, right[j]) // $j$는 단순하다
+						fixup(-j, right[j]) // $j$ is simple
 					}
 
-//line spiders/spiders.gw:1216
+//line spiders/spiders.gw:1287
 				} else {
 
-//line spiders/spiders.gw:1236
+//line spiders/spiders.gw:1309
 					if l < maxn {
 						fixup(j, l)
 					} else if s == 1 {
-						fixup(j, right[umaxscope[k]]) // $j$는 단순하다
+						fixup(j, right[umaxscope[k]]) // $j$ is simple
 					} else {
 						fixup(j, right[vmaxscope[k]])
 					}
 
-//line spiders/spiders.gw:1218
+//line spiders/spiders.gw:1289
 				}
 			}
 
-//line spiders/spiders.gw:1168
+//line spiders/spiders.gw:1237
 		} else if done {
 			break
 		} else {
 
-//line spiders/spiders.gw:1193
-			fmt.Printf("...여기까지 %d개. 이제 거꾸로 만들어 간다:\n", count)
+//line spiders/spiders.gw:1263
+			fmt.Printf("...%d so far; now we generate in reverse:\n", count)
 			done = true
 
-//line spiders/spiders.gw:1172
+//line spiders/spiders.gw:1241
 			continue
 		}
 
-//line spiders/spiders.gw:1188
+//line spiders/spiders.gw:1258
 		j = left[k]
 		focus[k] = focus[j]
 		focus[j] = j
 
-//line spiders/spiders.gw:1175
+//line spiders/spiders.gw:1244
 	}
-	fmt.Printf("모두 해서 %d/2가지.\n", count)
+	fmt.Printf("Altogether %d/2 labelings.\n", count)
 
-//line spiders/spiders.gw:151
+//line spiders/spiders.gw:159
 }
