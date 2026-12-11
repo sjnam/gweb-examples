@@ -4,7 +4,7 @@ The sequel to [nqueens-somers](../nqueens-somers). Counts the solutions of the N
 queens problem with **Takaken's (Kenichiro Takahashi's) eight symmetries**, and
 squeezes further with a few tricks not in the original and with goroutines.
 
-- Document: [nqueens-takaken.gw](nqueens-takaken.gw)
+- Document: [nqueens-takaken.gw](nqueens-takaken.gw), in English
 - Based on: Takaken's modification of Somers's program (`Backtrack1`,
   `Backtrack2`, `Check`)
 - Figures: two MetaPost figures
