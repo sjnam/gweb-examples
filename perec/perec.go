@@ -1,4 +1,4 @@
-//line perec/perec.gw:120
+//line perec/perec.gw:129
 package main
 
 import (
@@ -10,7 +10,7 @@ import (
 	"github.com/sjnam/go-sgb/gbbasic"
 )
 
-//line perec/perec.gw:146
+//line perec/perec.gw:156
 type cell struct{ x, y int }
 
 var tour = []cell{
@@ -26,10 +26,10 @@ var tour = []cell{
 	{9, 10}, {10, 8}, {9, 6}, {7, 5}, {5, 4}, {3, 3}, {1, 2}, {2, 4}, {1, 6},
 }
 
-//line perec/perec.gw:187
+//line perec/perec.gw:201
 func name(c cell) string { return fmt.Sprintf("%d.%d", c.y-1, c.x-1) }
 
-//line perec/perec.gw:266
+//line perec/perec.gw:285
 func abs(n int) int {
 	if n < 0 {
 		return -n
@@ -37,7 +37,7 @@ func abs(n int) int {
 	return n
 }
 
-//line perec/perec.gw:524
+//line perec/perec.gw:565
 var square = [10][10][2]int{
 	{{4, 0}, {2, 1}, {5, 2}, {1, 3}, {3, 4}, {6, 5}, {9, 6}, {0, 7}, {7, 8}, {8, 9}},
 	{{3, 3}, {7, 9}, {8, 8}, {0, 4}, {6, 6}, {9, 1}, {2, 5}, {1, 2}, {4, 7}, {5, 0}},
@@ -51,18 +51,18 @@ var square = [10][10][2]int{
 	{{6, 9}, {5, 6}, {1, 7}, {9, 8}, {2, 2}, {4, 3}, {0, 0}, {8, 1}, {3, 5}, {7, 4}},
 }
 
-//line perec/perec.gw:133
+//line perec/perec.gw:142
 func main() {
 
-//line perec/perec.gw:166
+//line perec/perec.gw:178
 	g, err := gbbasic.Board(10, 10, 0, 0, 5, 0, false)
 	if err != nil {
-		log.Fatalf("나이트 판을 짓지 못했다: %v", err)
+		log.Fatalf("could not build the knight board: %v", err)
 	}
 
-//line perec/perec.gw:135
+//line perec/perec.gw:144
 
-//line perec/perec.gw:177
+//line perec/perec.gw:190
 	adj := make(map[[2]string]bool)
 	for v := range g.AllVertices() {
 		for a := range v.AllArcs() {
@@ -70,18 +70,18 @@ func main() {
 		}
 	}
 
-//line perec/perec.gw:136
+//line perec/perec.gw:145
 	out := bufio.NewWriter(os.Stdout)
 	defer out.Flush()
 
-//line perec/perec.gw:193
-	fmt.Fprint(out, "PEREC: 인생 사용법의 나이트 투어\n\n")
-	fmt.Fprintf(out, "  판의 공식 이름은\n  %s\n", g.ID)
-	fmt.Fprintf(out, "  이고 꼭짓점 %d개와 호 %d개를 가진다.\n\n", g.N, g.M)
+//line perec/perec.gw:209
+	fmt.Fprint(out, "PEREC: the knight's tour of Life: A User's Manual\n\n")
+	fmt.Fprintf(out, "  The board's official name is\n  %s\n", g.ID)
+	fmt.Fprintf(out, "  and it has %d vertices and %d arcs.\n\n", g.N, g.M)
 
-//line perec/perec.gw:205
+//line perec/perec.gw:222
 	chapterAt := make(map[string]int)
-	var breaks [][2]int // 이웃이 아닌 이음의 (앞 장, 뒤 장)
+	var breaks [][2]int // (earlier chapter, later chapter) of a link between non-neighbors
 	var repeats int
 	for k, c := range tour {
 		if _, seen := chapterAt[name(c)]; seen {
@@ -93,7 +93,7 @@ func main() {
 		}
 	}
 
-//line perec/perec.gw:221
+//line perec/perec.gw:239
 	var missing []cell
 	for y := 1; y <= 10; y++ {
 		for x := 1; x <= 10; x++ {
@@ -103,8 +103,8 @@ func main() {
 		}
 	}
 
-//line perec/perec.gw:234
-	fmt.Fprint(out, "  장 번호 격자 (왼쪽 위가 (1,1), 맨 윗줄이 다락):\n\n")
+//line perec/perec.gw:252
+	fmt.Fprint(out, "  Chapter grid (top left is (1,1), the top row is the attic):\n\n")
 	for y := 1; y <= 10; y++ {
 		fmt.Fprint(out, "   ")
 		for x := 1; x <= 10; x++ {
@@ -118,25 +118,25 @@ func main() {
 	}
 	fmt.Fprint(out, "\n")
 
-//line perec/perec.gw:252
-	fmt.Fprintf(out, "  장: %d, 두 번 밟은 칸: %d\n", len(tour), repeats)
+//line perec/perec.gw:271
+	fmt.Fprintf(out, "  chapters: %d, squares stepped on twice: %d\n", len(tour), repeats)
 	for _, m := range missing {
-		fmt.Fprintf(out, "  들르지 않은 칸: (%d,%d)  <- 클리나멘\n", m.x, m.y)
+		fmt.Fprintf(out, "  unvisited square: (%d,%d)  <- the clinamen\n", m.x, m.y)
 	}
 	for _, b := range breaks {
 		p, q := tour[b[0]-1], tour[b[1]-1]
 		dx, dy := abs(p.x-q.x), abs(p.y-q.y)
 		fmt.Fprintf(out,
-			"  나이트가 아닌 수: %d장 (%d,%d) -> %d장 (%d,%d), 차이 (%d,%d)\n",
+			"  non-knight move: chapter %d (%d,%d) -> chapter %d (%d,%d), step (%d,%d)\n",
 			b[0], p.x, p.y, b[1], q.x, q.y, dx, dy)
 	}
 
-//line perec/perec.gw:139
+//line perec/perec.gw:148
 
-//line perec/perec.gw:320
-	fmt.Fprint(out, "\nPEREC: 참으로 온전한 나이트 투어 (바른스도르프)\n\n")
+//line perec/perec.gw:344
+	fmt.Fprint(out, "\nPEREC: a truly complete knight's tour (Warnsdorf)\n\n")
 
-//line perec/perec.gw:326
+//line perec/perec.gw:350
 	rev := make(map[string]cell)
 	for y := 1; y <= 10; y++ {
 		for x := 1; x <= 10; x++ {
@@ -150,7 +150,7 @@ func main() {
 		}
 	}
 
-//line perec/perec.gw:344
+//line perec/perec.gw:369
 	start := cell{6, 6}
 	walked := map[cell]bool{start: true}
 	full := []cell{start}
@@ -162,7 +162,7 @@ func main() {
 				continue
 			}
 
-//line perec/perec.gw:369
+//line perec/perec.gw:394
 			onward := 0
 			for _, m := range nbr[n] {
 				if !walked[m] {
@@ -170,7 +170,7 @@ func main() {
 				}
 			}
 
-//line perec/perec.gw:355
+//line perec/perec.gw:380
 			if onward < fewest {
 				fewest, next, found = onward, n, true
 			}
@@ -182,7 +182,7 @@ func main() {
 		full = append(full, next)
 	}
 
-//line perec/perec.gw:380
+//line perec/perec.gw:407
 	grid := make(map[cell]int)
 	var flaws int
 	for k, c := range full {
@@ -192,8 +192,8 @@ func main() {
 		}
 	}
 
-//line perec/perec.gw:395
-	fmt.Fprint(out, "  걸음 번호 격자 (왼쪽 위가 (1,1), 맨 윗줄이 다락):\n\n")
+//line perec/perec.gw:422
+	fmt.Fprint(out, "  Step grid (top left is (1,1), the top row is the attic):\n\n")
 	for y := 1; y <= 10; y++ {
 		fmt.Fprint(out, "   ")
 		for x := 1; x <= 10; x++ {
@@ -203,18 +203,18 @@ func main() {
 	}
 	fmt.Fprint(out, "\n")
 
-//line perec/perec.gw:389
-	fmt.Fprintf(out, "  들른 칸: %d, 나이트가 아닌 수: %d\n", len(full), flaws)
+//line perec/perec.gw:416
+	fmt.Fprintf(out, "  squares visited: %d, non-knight moves: %d\n", len(full), flaws)
 	if len(full) == 100 && flaws == 0 {
-		fmt.Fprint(out, "  => 100칸을 모두 도는 흠 없는 나이트 투어다 (클리나멘 없음).\n")
+		fmt.Fprint(out, "  => a flawless knight's tour through all 100 squares (no clinamen).\n")
 	}
 
-//line perec/perec.gw:140
+//line perec/perec.gw:149
 
-//line perec/perec.gw:603
-	fmt.Fprint(out, "\nPEREC: 10차 그레코라틴 방진\n\n")
+//line perec/perec.gw:648
+	fmt.Fprint(out, "\nPEREC: a Graeco-Latin square of order 10\n\n")
 
-//line perec/perec.gw:612
+//line perec/perec.gw:658
 	latinA, latinB := true, true
 	for i := 0; i < 10; i++ {
 		var rA, cA, rB, cB int
@@ -237,15 +237,15 @@ func main() {
 			seen[square[i][j]] = true
 		}
 	}
-	fmt.Fprintf(out, "  두 성분이 모두 라틴 방진인가?  A: %v, B: %v\n", latinA, latinB)
-	fmt.Fprintf(out, "  100쌍이 모두 다른가(직교하는가)?  %v (서로 다른 쌍 %d개)\n",
+	fmt.Fprintf(out, "  Are both components Latin squares?  A: %v, B: %v\n", latinA, latinB)
+	fmt.Fprintf(out, "  Are all 100 pairs different (orthogonal)?  %v (%d distinct pairs)\n",
 		len(seen) == 100, len(seen))
 	if latinA && latinB && len(seen) == 100 {
-		fmt.Fprint(out, "  => 오일러가 있을 수 없다고 한 10차 방진이 여기 있다.\n\n")
+		fmt.Fprint(out, "  => here is the square of order 10 that Euler said could not exist.\n\n")
 	}
 
-//line perec/perec.gw:644
-	fmt.Fprint(out, "  방진 (칸마다 두 성분 ab):\n\n")
+//line perec/perec.gw:691
+	fmt.Fprint(out, "  The square (two components ab in each cell):\n\n")
 	for i := 0; i < 10; i++ {
 		fmt.Fprint(out, "   ")
 		for j := 0; j < 10; j++ {
@@ -255,25 +255,25 @@ func main() {
 	}
 	fmt.Fprint(out, "\n")
 
-//line perec/perec.gw:663
-	animals := [10]string{"고양이", "개", "말", "여우", "곰", "사슴", "토끼", "늑대", "매", "쥐"}
-	colours := [10]string{"빨강", "주황", "노랑", "초록", "파랑", "남색", "보라", "검정", "하양", "회색"}
-	fmt.Fprint(out, "  한 쌍(동물, 색)을 장에 배정한 것 (앞의 여덟 장):\n\n")
+//line perec/perec.gw:713
+	animals := [10]string{"cat", "dog", "horse", "fox", "bear", "deer", "rabbit", "wolf", "hawk", "mouse"}
+	colours := [10]string{"red", "orange", "yellow", "green", "blue", "indigo", "violet", "black", "white", "grey"}
+	fmt.Fprint(out, "  One pair (animal, colour) assigned to chapters (the first eight):\n\n")
 	used := make(map[[2]int]bool)
 	for k, c := range tour {
 		p := square[c.y-1][c.x-1]
 		used[p] = true
 		if k < 8 {
-			fmt.Fprintf(out, "  %2d장 (%d,%d): %s, %s\n",
+			fmt.Fprintf(out, "  chapter %2d (%d,%d): %s, %s\n",
 				k+1, c.x, c.y, animals[p[0]], colours[p[1]])
 		}
 	}
 
-//line perec/perec.gw:681
-	fmt.Fprintf(out, "\n  쓰인 조합: %d가지 (100가지 가운데)\n", len(used))
-	q := square[9][0] // |square[10-1][1-1]|, 클리나멘 칸 $(1,10)$
-	fmt.Fprintf(out, "  빠진 조합: %s, %s  <- 클리나멘 칸 (1,10)의 몫\n",
+//line perec/perec.gw:732
+	fmt.Fprintf(out, "\n  combinations used: %d (out of 100)\n", len(used))
+	q := square[9][0] // |square[10-1][1-1]|, the clinamen square $(1,10)$
+	fmt.Fprintf(out, "  missing combination: %s, %s  <- the share of the clinamen square (1,10)\n",
 		animals[q[0]], colours[q[1]])
 
-//line perec/perec.gw:141
+//line perec/perec.gw:150
 }

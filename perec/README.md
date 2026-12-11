@@ -2,7 +2,7 @@
 
 Rebuilds Georges Perec's *Life A User's Manual* from its two constraints.
 
-- Document: [perec.gw](perec.gw)
+- Document: [perec.gw](perec.gw), in English
 - Requires: [go-sgb](https://github.com/sjnam/go-sgb)
 - Figures: three MetaPost figures drawn on the spot by luamplib
 
