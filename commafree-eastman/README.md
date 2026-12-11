@@ -5,7 +5,7 @@ that differs from all of its cyclic shifts, it chooses one shift so that the
 chosen shifts form a comma-free code. This is the construction that settled the
 conjecture of Golomb, Gordon, and Welch.
 
-- Document: [commafree-eastman.gw](commafree-eastman.gw)
+- Document: [commafree-eastman.gw](commafree-eastman.gw), in English
 - Based on: Knuth's CWEB program
 - Figures: one MetaPost figure
 
