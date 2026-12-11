@@ -83,4 +83,3 @@ make clean        # remove intermediate files and change-file variants
   transforms.
 * [boj1067](boj1067) — Solves Baekjoon Online Judge problem 1067 ("Shift"),
   a circular cross-correlation, by folding a linear NTT convolution.
-* [perm](perm) — Floyd's random sampling algorithm.
