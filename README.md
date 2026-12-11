@@ -28,7 +28,7 @@ make clean        # remove intermediate files and change-file variants
 * [15puzzle-korf1](15puzzle-korf1) — Finds minimum-move solutions of the
   15 puzzle with Korf's iterative deepening.
 * [sliding](sliding) — A general-purpose engine for sliding block puzzles.
-* [sliding-ui](sliding-ui) — Gives the `sliding` engine a browser front end:
+* [sliding/ui](sliding/ui) — Gives the `sliding` engine a browser front end:
   draw puzzles, watch animated solutions, and play by hand.
 * [othello](othello) — Plays an interactive generalized Othello for p players
   on an m×n board.

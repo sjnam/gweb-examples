@@ -1,11 +1,11 @@
-# sliding-ui
+# sliding/ui
 
-커누스의 미닫이 블록 퍼즐 엔진 [sliding](../sliding)에 브라우저 얼굴을 달아 주는
+커누스의 미닫이 블록 퍼즐 엔진 [sliding](..)에 브라우저 얼굴을 달아 주는
 작은 웹 서버다.
 
 - 문서: [sliding-ui.gw](sliding-ui.gw)
 - 브라우저 쪽: [web/](web) (`index.html`, `style.css`, `app.js`)
-- 엔진: [../sliding](../sliding)에는 손대지 않았다. 하위 프로세스로 띄워 표준
+- 엔진: 한 층 위의 [sliding](..)에는 손대지 않았다. 하위 프로세스로 띄워 표준
   입출력으로 부린다.
 
 ## 쓰는 법
@@ -14,7 +14,7 @@
 
 ```sh
 make sliding sliding-ui   # 엔진과 서버를 모두 짜 낸다
-go run ./sliding-ui            # 엔진을 임시 디렉터리에 지어 쓴다
+go run ./sliding/ui            # 엔진을 임시 디렉터리에 지어 쓴다
 # http://localhost:8080/
 ```
 
@@ -53,16 +53,16 @@ go run ./sliding-ui            # 엔진을 임시 디렉터리에 지어 쓴다
 
 ## 검증
 
-- `go test ./sliding-ui`: 예제 열둘을 여섯 방식으로 풀어, 되살린 수를 차례로
+- `go test ./sliding/ui`: 예제 열둘을 여섯 방식으로 풀어, 되살린 수를 차례로
   적용하면 다음 배치가 나오는지 본다.
 - 같은 모양의 조각이 많은 무작위 퍼즐 400개(풀린 것 214개, 507수)에서 길을 못
   찾은 수가 없었다.
 
 ## 빌드
 
-저장소 루트에서 부른다. 규칙은 [../Makefile](../Makefile)에 있다.
+저장소 루트에서 부른다. 규칙은 [../../Makefile](../../Makefile)에 있다.
 
 ```sh
-make sliding-ui  # sliding-ui/sliding-ui.go + sliding-ui_test.go + sliding-ui.pdf
+make sliding-ui  # sliding/ui/sliding-ui.go + sliding-ui_test.go + sliding-ui.pdf
 make clean       # 모든 예제의 중간 파일 삭제
 ```
