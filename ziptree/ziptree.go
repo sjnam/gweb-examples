@@ -1,4 +1,4 @@
-//line ziptree/ziptree.gw:36
+//line ziptree/ziptree.gw:41
 package ziptree
 
 import (
@@ -6,7 +6,7 @@ import (
 	"math/rand"
 )
 
-//line ziptree/ziptree.gw:58
+//line ziptree/ziptree.gw:64
 type node struct {
 	key         int
 	rank        int
@@ -18,16 +18,16 @@ type zipTree struct {
 	rng  *rand.Rand
 }
 
-//line ziptree/ziptree.gw:81
+//line ziptree/ziptree.gw:89
 func (t *zipTree) randomRank() int {
 	k := 0
-	for t.rng.Intn(2) == 1 { // 앞면이면 계속
+	for t.rng.Intn(2) == 1 { // heads: keep going
 		k++
 	}
 	return k
 }
 
-//line ziptree/ziptree.gw:97
+//line ziptree/ziptree.gw:107
 func (t *zipTree) Contains(key int) bool {
 	for x := t.root; x != nil; {
 		switch {
@@ -42,7 +42,7 @@ func (t *zipTree) Contains(key int) bool {
 	return false
 }
 
-//line ziptree/ziptree.gw:126
+//line ziptree/ziptree.gw:140
 func insert(x, root *node) *node {
 	if root == nil {
 		return x
@@ -71,7 +71,7 @@ func insert(x, root *node) *node {
 	return root
 }
 
-//line ziptree/ziptree.gw:159
+//line ziptree/ziptree.gw:174
 func (t *zipTree) Insert(key int) {
 	if t.Contains(key) {
 		return
@@ -80,7 +80,7 @@ func (t *zipTree) Insert(key int) {
 	t.root = insert(x, t.root)
 }
 
-//line ziptree/ziptree.gw:175
+//line ziptree/ziptree.gw:192
 func zip(x, y *node) *node {
 	if x == nil {
 		return y
@@ -96,7 +96,7 @@ func zip(x, y *node) *node {
 	return x
 }
 
-//line ziptree/ziptree.gw:202
+//line ziptree/ziptree.gw:222
 func deleteNode(key int, root *node) *node {
 	if key == root.key {
 		return zip(root.left, root.right)
@@ -117,7 +117,7 @@ func deleteNode(key int, root *node) *node {
 	return root
 }
 
-//line ziptree/ziptree.gw:223
+//line ziptree/ziptree.gw:243
 func (t *zipTree) Delete(key int) {
 	if !t.Contains(key) {
 		return
@@ -125,18 +125,18 @@ func (t *zipTree) Delete(key int) {
 	t.root = deleteNode(key, t.root)
 }
 
-//line ziptree/ziptree.gw:245
-const nilIdx = -1 // 빈 자식을 가리키는 파수꾼
+//line ziptree/ziptree.gw:268
+const nilIdx = -1 // the sentinel for an empty child
 
 type anode struct {
 	key         int32
-	left, right int32 // 자식의 첨자 (|nilIdx|면 없음)
+	left, right int32 // indices of the children (none if |nilIdx|)
 	rank        uint8
 }
 
 type arenaTree struct {
-	nodes []anode // 모든 노드를 담는 아레나
-	free  []int32 // 삭제로 비워져 재활용할 슬롯
+	nodes []anode // the arena holding every node
+	free  []int32 // slots emptied by deletion, to be reused
 	root  int32
 	rng   *rand.Rand
 }
@@ -145,7 +145,7 @@ func newArenaTree(rng *rand.Rand) *arenaTree {
 	return &arenaTree{root: nilIdx, rng: rng}
 }
 
-//line ziptree/ziptree.gw:268
+//line ziptree/ziptree.gw:292
 func (t *arenaTree) alloc(key int32, rank uint8) int32 {
 	x := anode{key: key, left: nilIdx, right: nilIdx, rank: rank}
 	if n := len(t.free); n > 0 {
@@ -160,7 +160,7 @@ func (t *arenaTree) alloc(key int32, rank uint8) int32 {
 
 func (t *arenaTree) freeNode(i int32) { t.free = append(t.free, i) }
 
-//line ziptree/ziptree.gw:284
+//line ziptree/ziptree.gw:309
 func (t *arenaTree) randomRank() uint8 {
 	k := uint8(0)
 	for t.rng.Intn(2) == 1 {
@@ -169,7 +169,7 @@ func (t *arenaTree) randomRank() uint8 {
 	return k
 }
 
-//line ziptree/ziptree.gw:294
+//line ziptree/ziptree.gw:320
 func (t *arenaTree) Contains(key int32) bool {
 	for x := t.root; x != nilIdx; {
 		switch n := t.nodes[x]; {
@@ -184,7 +184,7 @@ func (t *arenaTree) Contains(key int32) bool {
 	return false
 }
 
-//line ziptree/ziptree.gw:313
+//line ziptree/ziptree.gw:340
 func (t *arenaTree) insert(x, root int32) int32 {
 	if root == nilIdx {
 		return x
@@ -213,7 +213,7 @@ func (t *arenaTree) insert(x, root int32) int32 {
 	return root
 }
 
-//line ziptree/ziptree.gw:343
+//line ziptree/ziptree.gw:370
 func (t *arenaTree) Insert(key int32) {
 	if t.Contains(key) {
 		return
@@ -221,7 +221,7 @@ func (t *arenaTree) Insert(key int32) {
 	t.root = t.insert(t.alloc(key, t.randomRank()), t.root)
 }
 
-//line ziptree/ziptree.gw:352
+//line ziptree/ziptree.gw:379
 func (t *arenaTree) zip(x, y int32) int32 {
 	if x == nilIdx {
 		return y
@@ -237,7 +237,7 @@ func (t *arenaTree) zip(x, y int32) int32 {
 	return x
 }
 
-//line ziptree/ziptree.gw:371
+//line ziptree/ziptree.gw:399
 func (t *arenaTree) deleteNode(key, root int32) int32 {
 	if key == t.nodes[root].key {
 		r := t.zip(t.nodes[root].left, t.nodes[root].right)
@@ -262,7 +262,7 @@ func (t *arenaTree) deleteNode(key, root int32) int32 {
 	return root
 }
 
-//line ziptree/ziptree.gw:396
+//line ziptree/ziptree.gw:424
 func (t *arenaTree) Delete(key int32) {
 	if !t.Contains(key) {
 		return
@@ -270,7 +270,7 @@ func (t *arenaTree) Delete(key int32) {
 	t.root = t.deleteNode(key, t.root)
 }
 
-//line ziptree/ziptree.gw:422
+//line ziptree/ziptree.gw:456
 type pnode struct {
 	key         int
 	left, right *pnode
@@ -293,7 +293,7 @@ func (t *prfTree) rank(key int) int {
 	return bits.TrailingZeros64(h | 1<<63) // 0..63
 }
 
-//line ziptree/ziptree.gw:448
+//line ziptree/ziptree.gw:483
 func (t *prfTree) Contains(key int) bool {
 	for x := t.root; x != nil; {
 		switch {
@@ -308,7 +308,7 @@ func (t *prfTree) Contains(key int) bool {
 	return false
 }
 
-//line ziptree/ziptree.gw:464
+//line ziptree/ziptree.gw:500
 func (t *prfTree) insert(x, root *pnode) *pnode {
 	if root == nil {
 		return x
@@ -337,7 +337,7 @@ func (t *prfTree) insert(x, root *pnode) *pnode {
 	return root
 }
 
-//line ziptree/ziptree.gw:494
+//line ziptree/ziptree.gw:531
 func (t *prfTree) Insert(key int) {
 	if t.Contains(key) {
 		return
@@ -345,7 +345,7 @@ func (t *prfTree) Insert(key int) {
 	t.root = t.insert(&pnode{key: key}, t.root)
 }
 
-//line ziptree/ziptree.gw:503
+//line ziptree/ziptree.gw:541
 func (t *prfTree) zip(x, y *pnode) *pnode {
 	if x == nil {
 		return y
@@ -361,7 +361,7 @@ func (t *prfTree) zip(x, y *pnode) *pnode {
 	return x
 }
 
-//line ziptree/ziptree.gw:520
+//line ziptree/ziptree.gw:558
 func (t *prfTree) deleteNode(key int, root *pnode) *pnode {
 	if key == root.key {
 		return t.zip(root.left, root.right)
@@ -382,7 +382,7 @@ func (t *prfTree) deleteNode(key int, root *pnode) *pnode {
 	return root
 }
 
-//line ziptree/ziptree.gw:541
+//line ziptree/ziptree.gw:579
 func (t *prfTree) Delete(key int) {
 	if !t.Contains(key) {
 		return

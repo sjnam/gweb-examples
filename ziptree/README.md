@@ -5,7 +5,7 @@ max-heap order by geometrically distributed random *ranks* (ties favor the
 smaller key), updated by *unzipping and zipping* the search path instead of by
 rotations.
 
-- Document: [ziptree.gw](ziptree.gw)
+- Document: [ziptree.gw](ziptree.gw), in English
 - Package: the library `ziptree` (there is no `main`)
 
 ## Three representations
