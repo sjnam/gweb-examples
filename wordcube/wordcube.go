@@ -1,4 +1,4 @@
-//line wordcube/wordcube.gw:205
+//line wordcube/wordcube.gw:217
 package main
 
 import (
@@ -9,39 +9,39 @@ import (
 )
 
 const (
-	n     = 5               // 정육면체 한 변, 곧 낱말 길이
-	lines = n * (n + 1) / 2 // 채울 낱말의 수, 15
+	n     = 5               // the edge of the cube, which is the word length
+	lines = n * (n + 1) / 2 // the number of words to fill, 15
 )
 
-//line wordcube/wordcube.gw:278
+//line wordcube/wordcube.gw:299
 type worker struct {
-	cube     [n][n][n]byte // 대칭으로 유지되는 글자 정육면체
-	chosen   [lines]int    // 각 층에서 고른 낱말의 번호
-	count    int64         // 이 일꾼이 찾은 정육면체의 수
-	distinct int64         // 그중 열다섯 낱말이 모두 다른 것
-	nodes    int64         // 밟은 탐색 나무의 노드 수
+	cube     [n][n][n]byte // the cube of letters, kept symmetric
+	chosen   [lines]int    // the number of the word chosen at each level
+	count    int64         // the number of cubes this worker found
+	distinct int64         // those among them whose fifteen words are all different
+	nodes    int64         // the number of search tree nodes visited
 	profile  [lines + 1]int64
 }
 
 var (
-	words    []string      // 정렬된 다섯 글자 낱말
-	order    [lines][2]int // 낱말을 놓는 순서
+	words    []string      // the sorted five-letter words
+	order    [lines][2]int // the order in which words are placed
 	wordFile string
-	count    int64 // 정육면체 총수(합계)
-	distinct int64 // 서로 다른 것의 총수(합계)
-	nodes    int64 // 노드 총수(합계)
+	count    int64 // the total number of cubes
+	distinct int64 // the total number of distinct ones
+	nodes    int64 // the total number of nodes
 	profile  [lines + 1]int64
 
-//line wordcube/wordcube.gw:295
+//line wordcube/wordcube.gw:316
 )
 
-//line wordcube/wordcube.gw:476
+//line wordcube/wordcube.gw:514
 var (
-	pairIdx   [n][n]int     // 짝 $(a,b)$가 놓이는 차례
-	knownTime [lines][n]int // 낱말 |u|의 위치 |c|가 정해지는 층
+	pairIdx   [n][n]int     // the turn at which pair $(a,b)$ is placed
+	knownTime [lines][n]int // the level at which position |c| of word |u| is fixed
 )
 
-//line wordcube/wordcube.gw:325
+//line wordcube/wordcube.gw:349
 func cmpPrefix(w string, pre []byte) int {
 	for k := 0; k < len(pre); k++ {
 		if w[k] != pre[k] {
@@ -54,7 +54,7 @@ func cmpPrefix(w string, pre []byte) int {
 	return 0
 }
 
-//line wordcube/wordcube.gw:345
+//line wordcube/wordcube.gw:372
 func (wk *worker) searchFrom(w int) {
 	s := words[w]
 	for c := 0; c < n; c++ {
@@ -66,14 +66,14 @@ func (wk *worker) searchFrom(w int) {
 	}
 }
 
-//line wordcube/wordcube.gw:361
+//line wordcube/wordcube.gw:389
 func (wk *worker) solve(t int) {
 	wk.nodes++
 	wk.profile[t]++
 	if t == lines {
 		wk.count++
 
-//line wordcube/wordcube.gw:428
+//line wordcube/wordcube.gw:461
 		dup := false
 		for a := 0; a < lines && !dup; a++ {
 			for b := a + 1; b < lines; b++ {
@@ -87,26 +87,26 @@ func (wk *worker) solve(t int) {
 			wk.distinct++
 		}
 
-//line wordcube/wordcube.gw:367
+//line wordcube/wordcube.gw:395
 		return
 	}
 	i, j := order[t][0], order[t][1]
 
-//line wordcube/wordcube.gw:378
+//line wordcube/wordcube.gw:407
 	var pre [n]byte
 	for c := 0; c < j; c++ {
 		pre[c] = wk.cube[i][j][c]
 	}
 
-//line wordcube/wordcube.gw:392
+//line wordcube/wordcube.gw:421
 	p := pre[:j]
 	lo := sort.Search(len(words), func(k int) bool { return cmpPrefix(words[k], p) >= 0 })
 	hi := lo + sort.Search(len(words)-lo, func(k int) bool { return cmpPrefix(words[lo+k], p) > 0 })
 
-//line wordcube/wordcube.gw:383
+//line wordcube/wordcube.gw:412
 	for w := lo; w < hi; w++ {
 
-//line wordcube/wordcube.gw:402
+//line wordcube/wordcube.gw:433
 		s := words[w]
 		for c := j; c < n; c++ {
 			wk.put(i, j, c, s[c])
@@ -116,13 +116,13 @@ func (wk *worker) solve(t int) {
 			wk.solve(t + 1)
 		}
 
-//line wordcube/wordcube.gw:385
+//line wordcube/wordcube.gw:414
 	}
 
-//line wordcube/wordcube.gw:371
+//line wordcube/wordcube.gw:399
 }
 
-//line wordcube/wordcube.gw:415
+//line wordcube/wordcube.gw:447
 func (wk *worker) put(a, b, c int, ch byte) {
 	wk.cube[a][b][c] = ch
 	wk.cube[a][c][b] = ch
@@ -132,7 +132,7 @@ func (wk *worker) put(a, b, c int, ch byte) {
 	wk.cube[c][b][a] = ch
 }
 
-//line wordcube/wordcube.gw:488
+//line wordcube/wordcube.gw:528
 func (wk *worker) feasible(t int) bool {
 	for u := t + 1; u < lines; u++ {
 		iu, ju := order[u][0], order[u][1]
@@ -149,18 +149,18 @@ func (wk *worker) feasible(t int) bool {
 	return true
 }
 
-//line wordcube/wordcube.gw:222
+//line wordcube/wordcube.gw:234
 func main() {
 
-//line wordcube/wordcube.gw:523
+//line wordcube/wordcube.gw:566
 	wordFile = "sgb-words.txt"
 	if len(os.Args) >= 2 {
 		wordFile = os.Args[1]
 	}
 
-//line wordcube/wordcube.gw:224
+//line wordcube/wordcube.gw:236
 
-//line wordcube/wordcube.gw:302
+//line wordcube/wordcube.gw:324
 	f, err := os.Open(wordFile)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
@@ -179,9 +179,9 @@ func main() {
 		os.Exit(1)
 	}
 
-//line wordcube/wordcube.gw:225
+//line wordcube/wordcube.gw:237
 
-//line wordcube/wordcube.gw:263
+//line wordcube/wordcube.gw:282
 	t := 0
 	for i := 0; i < n; i++ {
 		for j := i; j < n; j++ {
@@ -190,9 +190,9 @@ func main() {
 		}
 	}
 
-//line wordcube/wordcube.gw:226
+//line wordcube/wordcube.gw:238
 
-//line wordcube/wordcube.gw:458
+//line wordcube/wordcube.gw:495
 	for u := 0; u < lines; u++ {
 		pairIdx[order[u][0]][order[u][1]] = u
 		pairIdx[order[u][1]][order[u][0]] = u
@@ -207,27 +207,27 @@ func main() {
 		}
 	}
 
-//line wordcube/wordcube.gw:227
+//line wordcube/wordcube.gw:239
 
-//line wordcube/wordcube.gw:512
+//line wordcube/wordcube.gw:554
 	var wk worker
 	for w := 0; w < len(words); w++ {
 		wk.searchFrom(w)
-		fmt.Fprintf(os.Stderr, "\r진행: 시작 낱말 %d/%d, 노드 %d ", w+1, len(words), wk.nodes)
+		fmt.Fprintf(os.Stderr, "\rprogress: start word %d/%d, nodes %d ", w+1, len(words), wk.nodes)
 	}
 	fmt.Fprintln(os.Stderr)
 	count, distinct, nodes, profile = wk.count, wk.distinct, wk.nodes, wk.profile
 
-//line wordcube/wordcube.gw:228
+//line wordcube/wordcube.gw:240
 
-//line wordcube/wordcube.gw:534
-	fmt.Printf("대칭 단어 정육면체는 모두 %d개다", count)
-	fmt.Printf(" (그중 열다섯 낱말이 모두 다른 것은 %d개, 노드 %d개).\n", distinct, nodes)
-	fmt.Fprint(os.Stderr, "층별 노드:")
+//line wordcube/wordcube.gw:579
+	fmt.Printf("There are %d symmetric word cubes", count)
+	fmt.Printf(" (%d with all fifteen words different; %d nodes).\n", distinct, nodes)
+	fmt.Fprint(os.Stderr, "nodes per level:")
 	for t := 1; t <= lines; t++ {
 		fmt.Fprintf(os.Stderr, " %d", profile[t])
 	}
 	fmt.Fprintln(os.Stderr)
 
-//line wordcube/wordcube.gw:229
+//line wordcube/wordcube.gw:241
 }

@@ -6,7 +6,7 @@ along each of its three axes.
 
 The answer is 83,576 (75,130 if all fifteen words must be distinct).
 
-- Document: [wordcube.gw](wordcube.gw), a literate essay in Korean
+- Document: [wordcube.gw](wordcube.gw), a literate essay in English
 - Data: [sgb-words.txt](sgb-words.txt) (another word file can be given as a
   command-line argument)
 - Figures: a MetaPost figure
