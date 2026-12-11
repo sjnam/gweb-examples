@@ -1,37 +1,44 @@
-# GWEB 예제 빌드용 Makefile.
+# Makefile for building the GWEB examples.
 #
-# 예제는 저마다 제 이름의 디렉토리에 있다(<이름>/<이름>.gw). 다른 예제에 딸린
-# 예제는 그 예제 디렉토리 아래에 둘 수 있다(<이름>/<하위>/<딸린 이름>.gw). 이 파일
-# 하나가 모두를 빌드하므로 저장소 루트에서 부른다.
+# Each example lives in a directory of its own name (<name>/<name>.gw). An
+# example that belongs to another one may sit below that example's directory
+# (<name>/<sub>/<sub-name>.gw). This one file builds them all, so call it from
+# the repository root.
 #
-#   make <이름>      # <이름>/<이름>.gw -> <이름>/<이름>.go(들) + <이름>/<이름>.pdf
-#                    #   예) make ziptree
-#   make <변경>      # <이름>/<변경>.ch 판 -> <이름>/<변경>/ 아래에 같은 것들
-#                    #   예) make wordcube-par
-#   make all         # 모든 예제 (변경 파일 판은 빼고)
-#   make clean       # 중간 파일과 변경 파일 판 삭제 (.go 와 .pdf 는 남김)
+#   make <name>     # <name>/<name>.gw -> <name>/<name>.go(s), <name>/<name>.pdf
+#                   #   e.g. make ziptree
+#   make <change>   # <name>/<change>.ch variant -> the same in <name>/<change>/
+#                   #   e.g. make wordcube-par
+#   make all        # every example (except the change-file variants)
+#   make clean      # remove intermediate files and change-file variants
+#                   #   (the .go and .pdf files stay)
 #
-# 예제의 .go 와 .pdf 는 빌드하지 않고도 읽고 돌릴 수 있게 깃으로 추적한다. 그래서
-# .gw 를 고치면 다시 빌드해 함께 커밋한다.
+# The .go and .pdf files of the examples are tracked by git, so that they can be
+# read and run without building. When you edit a .gw file, rebuild and commit
+# them together.
 #
-# 예제와 변경 파일은 */*.gw, */*/*.gw, */*.ch 를 훑어 찾으므로, 새 예제를 더할 때
-# 이 파일을 고칠 일은 없다. 변경 파일 판의 출력 디렉토리(<이름>/<변경>/)에는 .gw 가
-# 생기지 않으니 */*/*.gw 에 섞여 들지 않는다. 다만 딸린 예제의 .go 와 .pdf 를
-# 추적하려면 .gitignore 에 한 줄씩 보태야 한다.
+# Examples and change files are found by scanning */*.gw, */*/*.gw, and */*.ch,
+# so adding a new example never requires editing this file. No .gw file is
+# created in the output directory of a change-file variant (<name>/<change>/),
+# so nothing from there mixes into */*/*.gw. To track the .go and .pdf of a
+# sub-example, though, add a line for each to .gitignore.
 #
-# 조판은 luatex 하나로 한다. 한글 문서(\input kotexgweb.tex)와 그림 있는
-# 문서(\input luamplib.sty)가 luatex 를 요구하고---luamplib 은 \directlua 를 쓰므로
-# pdftex 로는 돌지 않는다---여기 있는 문서는 모두 그 둘 가운데 하나다.
-# 매크로(gwebmac.tex, kotexgweb.tex)는 설치된 texmf 트리에서 자동으로 찾는다.
+# Typesetting uses luatex alone. Documents with figures (\input luamplib.sty)
+# require luatex---luamplib uses \directlua, so it does not run under
+# pdftex---and every document here except pipe-organ has figures. Pipe-organ,
+# which has none, is typeset with luatex too, to keep a single rule. The macro
+# file gwebmac.tex is found automatically in the installed texmf tree.
 #
-# 그림은 따로 만들 것이 없다. MetaPost 는 luamplib 이 조판 중에 직접 돌린다. 그림은
-# .gw 안에 그대로 들어 있고, 문서 둘이 나눠 쓰는 도우미와 프로그램이 뱉는 좌표만
-# <이름>.mp 에 남아 `input <이름>;` 으로 읽힌다. 그래서 luatex 는 예제 디렉토리
-# 안에서 돌린다.
+# There is nothing to make separately for the figures: luamplib runs MetaPost
+# itself during typesetting. The figures are written right inside the .gw files;
+# only helpers shared by two documents and coordinates output by a program are
+# kept in <name>.mp and read with `input <name>;`. That is why luatex runs
+# inside the example directory.
 
 GTANGLE ?= gtangle
 GWEAVE  ?= gweave
-# 이름을 TEX 로 두면 안 된다. make 의 내장 변수(TEX=tex)라 ?= 가 먹지 않는다.
+# Don't name it TEX: that is a built-in make variable (TEX=tex), so ?= would
+# have no effect.
 LUATEX  ?= luatex
 
 GWFILES := $(wildcard */*.gw */*/*.gw)
@@ -39,9 +46,9 @@ NAMES   := $(notdir $(basename $(GWFILES)))
 EXDIRS  := $(patsubst %/,%,$(dir $(GWFILES)))
 CHFILES := $(wildcard */*.ch)
 
-# 변경 파일 판의 출력 디렉토리 이름에서는 쉼표를 `_`로 바꾼다
-# (back-20q-backmod9,15 -> ..._15). Go 의 import 경로에는 쉼표가 들 수 없어, 그런
-# 디렉토리가 하나라도 있으면 `go vet ./...` 가 통째로 멈춘다.
+# In the name of a change-file variant's output directory, commas become `_`
+# (back-20q-backmod9,15 -> ..._15). A Go import path cannot contain a comma, so
+# a single such directory would stop `go vet ./...` altogether.
 comma  := ,
 outdir  = $(subst $(comma),_,$1)
 
@@ -50,16 +57,16 @@ outdir  = $(subst $(comma),_,$1)
 
 help:
 	@echo 'usage:'
-	@echo '  make <name>     # <name>/<name>.go(들) + <name>/<name>.pdf   (예: make ziptree)'
-	@echo '  make <change>   # <change>.ch 판 -> <name>/<change>/   (예: make wordcube-par)'
-	@echo '  make all        # 모든 예제'
-	@echo '  make clean      # 중간 파일과 변경 파일 판 삭제 (.go와 .pdf는 남김)'
+	@echo '  make <name>     # <name>/<name>.go(s) + <name>/<name>.pdf   (e.g. make ziptree)'
+	@echo '  make <change>   # <change>.ch variant -> <name>/<change>/   (e.g. make wordcube-par)'
+	@echo '  make all        # every example'
+	@echo '  make clean      # remove intermediate files and change-file variants (.go and .pdf stay)'
 
 all: $(NAMES)
 
-# 디렉토리 $1 에 있는 예제 $2. gtangle 과 gweave 는 출력을 입력 파일의 디렉토리에
-# 쓰고, @i 도 그 디렉토리를 기준으로 찾는다(@i ../types.gw, 딸린 예제는
-# @i ../../types.gw).
+# Example $2 in directory $1. Gtangle and gweave write their output to the
+# directory of the input file, and @i also looks relative to that directory
+# (@i ../types.gw, or @i ../../types.gw for a sub-example).
 define example-rules
 $2: $1/$2.go $1/$2.pdf
 
@@ -71,10 +78,11 @@ $1/$2.pdf: $1/$2.gw types.gw $(wildcard $1/*.mp)
 	cd $1 && $(LUATEX) $2.tex </dev/null
 endef
 
-# 변경 파일 판: 예제 $1 에 $1/$2.ch 를 적용한다. gtangle 과 gweave 는 출력 이름을
-# .ch 가 아니라 .gw 에서 따오므로, 같은 자리에 짜면 원본의 <이름>.go 를 덮어쓴다.
-# 그래서 하위 디렉토리에 짜되, luatex 는 예제 디렉토리에서 돌려야 .mp 와 자료를
-# 찾으므로 -output-directory 로 출력만 그리 보낸다.
+# Change-file variant: apply $1/$2.ch to example $1. Gtangle and gweave take the
+# output name from the .gw, not the .ch, so building in the same place would
+# overwrite the original <name>.go. So we build in a subdirectory; but luatex
+# must run in the example directory to find the .mp and data files, so only its
+# output is sent there, with -output-directory.
 define change-rules
 $2: $1/$(call outdir,$2)/$1.go $1/$(call outdir,$2)/$1.pdf
 
@@ -91,9 +99,10 @@ endef
 $(foreach f,$(GWFILES),$(eval $(call example-rules,$(patsubst %/,%,$(dir $f)),$(notdir $(f:.gw=)))))
 $(foreach f,$(CHFILES),$(eval $(call change-rules,$(patsubst %/,%,$(dir $f)),$(notdir $(f:.ch=)))))
 
-# 중간 파일과 변경 파일 판만 지운다. 예제의 .go 와 .pdf 는 추적하는 파일이라 남긴다
-# (억지로 다시 짜려면 make -B <이름>). woven 출력은 <이름>/<이름>.tex 만 골라
-# 지운다: `*.tex`로 싹 지우면 손으로 쓴 .tex 가 있을 때 함께 날아간다.
+# Remove only intermediate files and change-file variants. The .go and .pdf
+# files of the examples are tracked, so they stay (to force a rebuild, use
+# make -B <name>). Of the woven output, only <name>/<name>.tex is removed:
+# sweeping away `*.tex` would also take any hand-written .tex file with it.
 clean:
 	rm -f $(foreach e,log toc idx scn dvi out mpx,$(addsuffix /*.$e,$(EXDIRS)))
 	rm -f $(GWFILES:.gw=.tex)
