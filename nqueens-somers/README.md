@@ -3,7 +3,7 @@
 Ports **Jeff Somers's technique** (2002) for counting solutions of the N queens
 problem, explaining it step by step.
 
-- Document: [nqueens-somers.gw](nqueens-somers.gw)
+- Document: [nqueens-somers.gw](nqueens-somers.gw), in English
 - Based on: Somers's C program `nq.c`
 - Figures: three MetaPost figures
 

@@ -1,21 +1,24 @@
-이 변경 파일은 소머즈의 N 여왕 셈을 고루틴 여럿으로 나누어 돌린다. 탐색 나무에서
-첫 두 줄의 여왕을 정하면 그 아래는 서로 독립인 부분 나무이므로, 그 짝들을 작업으로
-늘어놓고 일꾼 고루틴들이 원자적 계수기로 하나씩 받아 간다. 결정적인 반복문은 한
-글자도 바꾸지 않는다. 일꾼 안에 같은 이름의 지역 변수를 두고 그 절을 그대로 끼운다.
-판 찍기(-p)는 뺐다. 적용:
+This change file splits Somers's N queens count over several goroutines. Once
+the queens of the first two rows of the search tree are fixed, what lies below
+is an independent subtree, so those pairs are laid out as tasks and worker
+goroutines take them one at a time through an atomic counter. The critical
+loop is not changed by a single character: the worker has local variables of
+the same names, and that section is spliced in as it is. Printing the boards
+(-p) is dropped. To apply it:
 
-    gtangle nqueens-somers.gw nqueens-somers-par.ch   (-> 병렬 nqueens-somers.go)
-    ./nqueens-somers 18 [workers]                   (workers를 빼면 코어 수)
+    gtangle nqueens-somers.gw nqueens-somers-par.ch   (-> the parallel nqueens-somers.go)
+    ./nqueens-somers 18 [workers]                   (number of cores if workers is omitted)
 
-이 기계(코어 10개: 성능 8, 효율 2)에서 N=18이 186초에서 27초로, 7배쯤 준다.
-해의 수는 순차판과 같다.
+On this machine (10 cores: 8 performance, 2 efficiency) N=18 drops from 186 to
+27 seconds, about 7 times faster. The number of solutions is the same as in
+the sequential version.
 
 @x
-같은 말을 찍는다. 다만 판을 찍는 기능을 명령줄 선택항으로 두었다. 원본에서는
-소스의 한 줄을 주석에서 풀어야 했다.
+except that printing the boards is a command-line option. In the original one
+had to uncomment a line of the source.
 @y
-같은 말을 찍는다. 다만 이 병렬판에는 판을 찍는 기능이 없고, 대신 일꾼 고루틴
-여럿이 탐색을 나누어 맡는다.
+except that this parallel version cannot print the boards; instead, several
+worker goroutines share the search.
 @z
 
 @x
@@ -32,27 +35,29 @@
 @z
 
 @x
-	var printBoards bool   // 해를 판으로 찍을까?
+	var printBoards bool   // print the solutions as boards?
 @y
-	var workers int        // 일꾼 고루틴의 수
+	var workers int        // the number of worker goroutines
 @z
 
 @x
-@ 명령줄에는 판의 크기 $N$ 하나를 준다. 그 앞에 \.{-p}를 붙이면 해를 판으로
-찍는다. 소머즈는 판을 찍는 판을 \.{nqprint}라는 실행 파일로 따로 내놓았는데,
-여기서는 선택항 하나로 합쳤다.
+@ The command line gives a single board size $N$. Putting \.{-p} before it
+prints the solutions as boards. Somers released the board-printing version
+separately as an executable called \.{nqprint}; here the two are merged into
+one option.
 
-원본은 인자가 틀리면 안내를 찍고 종료 부호 $0$으로 끝난다. 그대로 두었다. 크기를
-|atoi|로 읽으므로 수가 아닌 인자는 $0$이 되어 범위 검사에 걸린다. 함수
-|strconv.Atoi|도 실패하면 $0$을 돌려주니 같은 일이 일어난다.
+When the arguments are wrong, the original prints a notice and exits with
+status $0$. I left it that way. The size is read with |atoi|, so an argument
+that is not a number becomes $0$ and fails the range check. The function
+|strconv.Atoi| also returns $0$ when it fails, so the same thing happens.
 
-@<명령줄을 읽는다@>=
+@<Read the command line@>=
 args := os.Args[1:]
 if len(args) > 0 && args[0] == "-p" {
 	printBoards, args = true, args[1:]
 }
 if len(args) != 1 {
-	@<머리말의 첫 두 줄을 찍는다@>
+	@<Print the first two lines of the header@>
 	fmt.Fprintf(out, "This program calculates the total number of solutions "+
 		"to the N Queens problem.\n")
 	fmt.Fprintf(out, "Usage: nq [-p] <width of board>\n")
@@ -68,19 +73,22 @@ if n < minBoard || n > maxBoard {
 }
 
 @y
-@ 명령줄에는 판의 크기 $N$을 주고, 그 뒤에 일꾼 고루틴의 수를 덧붙일 수 있다.
-덧붙이지 않으면 |runtime.NumCPU()|, 곧 이 기계의 논리 코어 수만큼 띄운다. 수가
-아니거나 $1$보다 작으면 하나로 한다. 판을 찍는 선택항 \.{-p}는 없다. 여러 일꾼이
-한꺼번에 찍으면 판이 뒤섞이고, 원본처럼 해의 번호를 매길 수도 없기 때문이다.
+@ The command line gives the board size $N$, optionally followed by the number
+of worker goroutines. Without it, |runtime.NumCPU()| workers are launched, that
+is, one per logical core of the machine. If it is not a number or is less than
+$1$, one worker is used. There is no \.{-p} option for printing boards. With
+several workers printing at once the boards would be jumbled, and the solutions
+could not be numbered as in the original.
 
-원본은 인자가 틀리면 안내를 찍고 종료 부호 $0$으로 끝난다. 그대로 두었다. 크기를
-|atoi|로 읽으므로 수가 아닌 인자는 $0$이 되어 범위 검사에 걸린다. 함수
-|strconv.Atoi|도 실패하면 $0$을 돌려주니 같은 일이 일어난다.
+When the arguments are wrong, the original prints a notice and exits with
+status $0$. I left it that way. The size is read with |atoi|, so an argument
+that is not a number becomes $0$ and fails the range check. The function
+|strconv.Atoi| also returns $0$ when it fails, so the same thing happens.
 
-@<명령줄을 읽는다@>=
+@<Read the command line@>=
 args := os.Args[1:]
 if len(args) < 1 || len(args) > 2 {
-	@<머리말의 첫 두 줄을 찍는다@>
+	@<Print the first two lines of the header@>
 	fmt.Fprintf(out, "This program calculates the total number of solutions "+
 		"to the N Queens problem.\n")
 	fmt.Fprintf(out, "Usage: nq <width of board> [workers]\n")
@@ -105,128 +113,141 @@ if workers < 1 {
 @z
 
 @x
-@<해를 하나 찾았다@>=
+@<One solution found@>=
 if printBoards {
-	@<해와 그 거울상을 찍는다@>
+	@<Print the solution and its mirror image@>
 }
 numsolutions++
 @y
-@<해를 하나 찾았다@>=
+@<One solution found@>=
 numsolutions++
 @z
 
 @x
-	numsolutions = 1 // 거울 논법이 통하지 않는 단 하나의 판
+	numsolutions = 1 // the one board where the mirror argument fails
 	if printBoards {
 		fmt.Fprintf(out, "*** Solution #: 1 ***\nQ \n\n")
 	}
 @y
-	numsolutions = 1 // 거울 논법이 통하지 않는 단 하나의 판
+	numsolutions = 1 // the one board where the mirror argument fails
 @z
 
 @x
-@ 원본의 함수 |Nqueen|이 여기다. 한 곳에서만 부르니 이름 있는 절로 두었다.
+@ This is the original's function |Nqueen|. It is called from one place only,
+so it is a named section.
 
-배열 이름은 원본의 헝가리식 이름을 줄였다. |queen|은 |aQueenBitRes|, |cols|는
-|aQueenBitCol|, |negd|는 |aQueenBitNegDiag|, |posd|는 |aQueenBitPosDiag|,
-|stack|은 |aStack|이다. 스택은 파수꾼 하나와 줄마다 하나씩이면 되지만, 원본대로
-두 칸을 넉넉히 둔다. 파수꾼 자리에 넣는 |^uint64(0)|은 모든 비트가 1인 수다. 여기서
-|^|는 비트를 모두 뒤집는 단항 연산자인데, 이 문서의 코드에는 배타적 논리합과 같은
-기호로 찍힌다.
+The array names shorten the original's Hungarian names: |queen| is
+|aQueenBitRes|, |cols| is |aQueenBitCol|, |negd| is |aQueenBitNegDiag|, |posd|
+is |aQueenBitPosDiag|, and |stack| is |aStack|. The stack needs one slot for
+the sentinel and one per row, but following the original it has two to spare.
+The |^uint64(0)| stored in the sentinel slot is the number with all bits 1.
+Here |^| is the unary operator that flips every bit, though in this document's
+code it prints as the same symbol as exclusive or.
 
-@<소머즈의 방법으로 절반을 세고 두 배 한다@>=
+@<Count half by Somers's method and double@>=
 var (
-	queen, cols, negd, posd [maxBoard]uint64 // 줄마다
-	stack   [maxBoard + 2]uint64            // 줄마다 아직 해 보지 않은 칸
-	sp      int                              // 스택의 꼭대기
-	numrows int                              // 지금 줄
-	lsb     uint64                           // 가장 낮은 1비트
-	bitfield uint64                          // 지금 줄에서 해 볼 칸
+	queen, cols, negd, posd [maxBoard]uint64 // for each row
+	stack   [maxBoard + 2]uint64            // for each row, the squares not yet tried
+	sp      int                              // the top of the stack
+	numrows int                              // the current row
+	lsb     uint64                           // the lowest 1-bit
+	bitfield uint64                          // the squares to try in the current row
 )
-odd := n & 1                // 판의 너비가 홀수면 1
-boardMinus := n - 1         // 마지막 줄의 번호
-mask := uint64(1)<<n - 1    // 1이 $N$개
-stack[0] = ^uint64(0)       // 파수꾼
+odd := n & 1                // 1 if the board's width is odd
+boardMinus := n - 1         // the number of the last row
+mask := uint64(1)<<n - 1    // $N$ ones
+stack[0] = ^uint64(0)       // the sentinel
 for i := 0; i < 1+odd; i++ {
 	if i == 0 {
-		@<첫 줄의 낮은 절반을 연다@>
+		@<Open the lower half of the first row@>
 	} else {
-		@<첫 줄 가운데에 여왕을 놓고, 둘째 줄의 낮은 절반을 연다@>
+		@<Put a queen in the middle of the first row, and open the lower half of the second row@>
 	}
-	@<결정적인 반복문@>
+	@<The critical loop@>
 }
-numsolutions *= 2 // 거울상들을 센다
+numsolutions *= 2 // count the mirror images
 
 @y
-@ 원본의 함수 |Nqueen|이 여기다. 병렬판에서는 이 절이 일을 나눈다.
+@ This is the original's function |Nqueen|. In the parallel version, this
+section divides up the work.
 
-탐색 나무에서 첫 두 줄의 여왕을 정하면, 그 아래는 다른 가지와 아무것도 나눠 쓰지
-않는 부분 나무다. 그래서 먼저 첫 두 줄의 여왕 짝을 모두 늘어놓아 작업 목록 |tasks|를
-만들고, 일꾼 |workers|개가 그것을 하나씩 받아 센다. 첫 줄만으로 나누면 고르지 않다.
-$N=16$이면 대칭으로 줄인 첫 줄의 후보가 여덟뿐이고, 가장자리 칸의 부분 나무는
-가운데 칸의 것보다 훨씬 작아서 먼저 끝난 일꾼이 논다. 두 줄로 나누면 작업이 백 개
-남짓이 되어 고르게 퍼진다. 홀수 판의 두 번째 탐색도 ``가운데 칸과 둘째 줄의 한
-칸''으로 똑같이 나뉜다.
+Once the queens of the first two rows of the search tree are fixed, what lies
+below is a subtree that shares nothing with the other branches. So we first
+lay out every pair of queens for the first two rows as a list of tasks
+|tasks|, and |workers| workers take them one at a time and count. Splitting by
+the first row alone would be uneven. For $N=16$ there are only eight
+candidates for the first row after symmetry, and the subtrees of the edge
+squares are much smaller than those of the middle squares, so the workers that
+finish first sit idle. Splitting by two rows gives a hundred-odd tasks, which
+spread evenly. The second pass on odd boards splits the same way, into ``the
+middle square and one square of the second row.''
 
-작업 목록은 원본의 두 탐색이 시작하는 방식을 그대로 따라 만든다. 그래서 순차판에서
-두 탐색의 첫머리를 맡던 두 절이 여기서는 작업을 만드는 절이 된다.
+The task list is built by following exactly how the original's two passes
+start. So the two sections that began the two passes in the sequential
+version become the sections that build the tasks here.
 
-@<소머즈의 방법으로 절반을 세고 두 배 한다@>=
-type task struct{ q0, q1 uint64 } // 첫 줄과 둘째 줄의 여왕
+@<Count half by Somers's method and double@>=
+type task struct{ q0, q1 uint64 } // the queens of the first and second rows
 var tasks []task
-odd := n & 1                // 판의 너비가 홀수면 1
-boardMinus := n - 1         // 마지막 줄의 번호
-mask := uint64(1)<<n - 1    // 1이 $N$개
+odd := n & 1                // 1 if the board's width is odd
+boardMinus := n - 1         // the number of the last row
+mask := uint64(1)<<n - 1    // $N$ ones
 for i := 0; i < 1+odd; i++ {
 	if i == 0 {
-		@<첫 줄의 낮은 절반을 연다@>
+		@<Open the lower half of the first row@>
 	} else {
-		@<첫 줄 가운데에 여왕을 놓고, 둘째 줄의 낮은 절반을 연다@>
+		@<Put a queen in the middle of the first row, and open the lower half of the second row@>
 	}
 }
-@<일꾼들을 띄워 작업을 나누어 센다@>
-numsolutions *= 2 // 거울상들을 센다
+@<Launch the workers and count the tasks among them@>
+numsolutions *= 2 // count the mirror images
 
-@ 일꾼마다 원본의 상태를 통째로 따로 든다. 배열 넷과 스택, 스택의 꼭대기, 지금 줄,
-비트열 둘, 그리고 해의 셈이다. 이름을 순차판과 똑같이 지어 두었으니
-|@<결정적인 반복문@>|을 한 글자도 바꾸지 않고 일꾼 안에 끼울 수 있다.
+@ Each worker carries the whole state of the original separately: four
+arrays and the stack, the top of the stack, the current row, two bit strings,
+and the count of solutions. The names are exactly those of the sequential
+version, so |@<The critical loop@>| can be spliced into the worker without
+changing a single character.
 
-배열 이름은 원본의 헝가리식 이름을 줄였다. |queen|은 |aQueenBitRes|, |cols|는
-|aQueenBitCol|, |negd|는 |aQueenBitNegDiag|, |posd|는 |aQueenBitPosDiag|,
-|stack|은 |aStack|이다. 파수꾼 자리에 넣는 |^uint64(0)|은 모든 비트가 1인 수다.
-여기서 |^|는 비트를 모두 뒤집는 단항 연산자인데, 이 문서의 코드에는 배타적 논리합과
-같은 기호로 찍힌다.
+The array names shorten the original's Hungarian names: |queen| is
+|aQueenBitRes|, |cols| is |aQueenBitCol|, |negd| is |aQueenBitNegDiag|, |posd|
+is |aQueenBitPosDiag|, and |stack| is |aStack|. The |^uint64(0)| stored in the
+sentinel slot is the number with all bits 1. Here |^| is the unary operator
+that flips every bit, though in this document's code it prints as the same
+symbol as exclusive or.
 
-일꾼의 셈 |numsolutions|는 전역 변수와 이름이 같아서 그것을 가린다. 바로 그 덕에
-|@<해를 하나 찾았다@>|의 |numsolutions++|가 일꾼 제 것을 늘린다. 모두 끝나면
-일꾼들의 셈을 전역 셈에 더한다. 해 하나마다 공유 변수를 원자적으로 늘리면 여러
-코어가 캐시 줄 하나를 두고 다투어 느려진다.
+The worker's count |numsolutions| has the same name as the global variable and
+shadows it. Precisely because of that, the |numsolutions++| of
+|@<One solution found@>| increments the worker's own count. When all are done,
+the workers' counts are added to the global count. Incrementing a shared
+variable atomically for every solution would make several cores fight over a
+single cache line and slow things down.
 
-다음 작업은 공유 계수기 |next|를 원자적으로 하나 늘려 받는다. 먼저 끝낸 일꾼이 다음
-것을 가져가니, 작업의 크기가 고르지 않아도 균형이 맞는다. 고루틴은
-|sync.WaitGroup|의 |Go|로 띄우고, 모두 끝나기를 기다린다.
+A worker takes its next task by atomically incrementing the shared counter
+|next|. Whichever worker finishes first takes the next one, so the load stays
+balanced even though the tasks vary in size. The goroutines are launched with
+|Go| of |sync.WaitGroup|, and we wait for all of them to finish.
 
-@<일꾼들을 띄워 작업을 나누어 센다@>=
+@<Launch the workers and count the tasks among them@>=
 var wg sync.WaitGroup
-var next int64 = -1 // 마지막으로 나누어 준 작업
+var next int64 = -1 // the last task handed out
 counts := make([]uint64, workers)
 for w := range counts {
 	wg.Go(func() {
 		var (
-			queen, cols, negd, posd [maxBoard]uint64 // 줄마다
-			stack        [maxBoard + 2]uint64       // 줄마다 아직 해 보지 않은 칸
-			sp, numrows  int                         // 스택의 꼭대기, 지금 줄
-			lsb, bitfield uint64                     // 가장 낮은 1비트, 해 볼 칸
-			numsolutions uint64                      // 이 일꾼의 셈
+			queen, cols, negd, posd [maxBoard]uint64 // for each row
+			stack        [maxBoard + 2]uint64       // for each row, the squares not yet tried
+			sp, numrows  int                         // the top of the stack, the current row
+			lsb, bitfield uint64                     // the lowest 1-bit, the squares to try
+			numsolutions uint64                      // this worker's count
 		)
-		stack[0] = ^uint64(0) // 파수꾼
+		stack[0] = ^uint64(0) // the sentinel
 		for {
 			k := int(atomic.AddInt64(&next, 1))
 			if k >= len(tasks) {
 				break
 			}
-			@<작업 |tasks[k]|를 받아 셋째 줄에서 시작한다@>
-			@<결정적인 반복문@>
+			@<Take task |tasks[k]| and start at the third row@>
+			@<The critical loop@>
 		}
 		counts[w] = numsolutions
 	})
@@ -236,19 +257,22 @@ for _, c := range counts {
 	numsolutions += c
 }
 
-@ 작업 하나는 첫 두 줄의 여왕 |t.q0|와 |t.q1|을 정해 둔 상태다. 셋째 줄의 세 위협
-비트열은 그 둘에서 곧바로 나온다. 둘째 줄의 비트열을 거치지 않고 한 번에 적으면
-아래와 같다.
+@ A task is a state in which the queens |t.q0| and |t.q1| of the first two
+rows are fixed. The three threat bit strings of the third row follow directly
+from those two. Written in one step, without going through the bit strings of
+the second row, they are as below.
 
-스택에는 파수꾼 위에 $0$을 둘 쌓는다. 첫 두 줄에는 이 작업에서 해 볼 칸이 더
-없다는 뜻이다. 그러면 셋째 줄을 다 해 보았을 때 반복문이 $0$ 둘을 꺼내며
-올라가다가 파수꾼에 닿아 멈추고, 일꾼은 다음 작업으로 간다. 원본이 홀수 판의 두
-번째 탐색에서 쓴 요령을 한 줄 더 넓힌 것이다.
+On the stack, two $0$s are pushed above the sentinel. They mean that the first
+two rows have no more squares to try in this task. Then, when the third row
+has been tried out, the loop climbs up popping the two $0$s, stops when it
+hits the sentinel, and the worker moves on to the next task. This is the
+trick the original used in the second pass on odd boards, widened by one row.
 
-셋째 줄이 마지막 줄인 $N=3$에서도 이대로 맞게 돈다. $N=2$에는 서로 잡지 않는 두
-여왕을 첫 두 줄에 놓을 방법이 없으니 작업이 아예 생기지 않는다.
+It also works correctly for $N=3$, where the third row is the last row. For
+$N=2$ there is no way to place two non-attacking queens in the first two rows,
+so no tasks are created at all.
 
-@<작업 |tasks[k]|를 받아 셋째 줄에서 시작한다@>=
+@<Take task |tasks[k]| and start at the third row@>=
 t := tasks[k]
 cols[2] = t.q0 | t.q1
 negd[2] = (t.q0>>1 | t.q1) >> 1
@@ -260,16 +284,18 @@ bitfield = mask &^ (cols[2] | negd[2] | posd[2])
 @z
 
 @x
-@ 첫 번째 탐색은 보통의 탐색과 같되, 첫 줄에서 비트 $0$부터 $\lfloor N/2\rfloor-1$까지만
-연다. 홀수 판이면 가운데 비트 $\lfloor N/2\rfloor$는 빠진다. 이를테면 $N=5$면
-|bitfield|는 \.{00011}, $N=7$이면 \.{0000111}이다.
+@ The first pass is an ordinary search, except that the first row opens only
+bits $0$ through $\lfloor N/2\rfloor-1$. On an odd board the middle bit
+$\lfloor N/2\rfloor$ is left out. For example, for $N=5$ |bitfield| is
+\.{00011}, and for $N=7$ it is \.{0000111}.
 
-식 |1<<half - 1|을 \CEE/의 눈으로 읽으면 안 된다. \GO/에서는 밀기가 빼기보다 먼저
-묶이므로 이것은 $2^{\hbox{\sevenit half\/}}-1$이다. \CEE/에서는 거꾸로 빼기가 먼저 묶여 같은 식이
-$2^{\hbox{\sevenit half\/}-1}$이 된다. 원본이 \.{(1 << half) - 1}이라고 괄호를 친 것은 그래서다.
-앞 절의 |mask|도 마찬가지다.
+Do not read the expression |1<<half - 1| with \CEE/ eyes. In \GO/, shifts bind
+tighter than subtraction, so this is $2^{\hbox{\sevenit half\/}}-1$. In \CEE/,
+on the contrary, subtraction binds first, and the same expression would be
+$2^{\hbox{\sevenit half\/}-1}$. That is why the original puts parentheses in
+\.{(1 << half) - 1}. The same goes for |mask| in the previous section.
 
-@<첫 줄의 낮은 절반을 연다@>=
+@<Open the lower half of the first row@>=
 half := n >> 1
 bitfield = 1<<half - 1
 sp = 1
@@ -277,16 +303,18 @@ queen[0] = 0
 cols[0], posd[0], negd[0] = 0, 0, 0
 
 @y
-@ 첫 번째 탐색의 작업들이다. 첫 줄의 여왕 |q0|를 비트 번호가 낮은 절반에서 하나씩
-고르고, 둘째 줄에서 그 여왕에 막히지 않는 칸마다 작업을 하나 만든다. 둘째 줄의
-위협은 |q0| 자신과, 그것을 양쪽으로 한 칸씩 민 것이다. 가장 낮은 비트를 뽑고 끄는
-일은 결정적인 반복문에서와 같이 |-f & f|와 |&^=|로 한다.
+@ The tasks of the first pass. Pick the first row's queen |q0| one at a time
+from the half with lower bit numbers, and make a task for each square of the
+second row not blocked by that queen. The second row's threats are |q0| itself
+and |q0| shifted one square each way. Extracting and turning off the lowest bit
+is done with |-f & f| and |&^=|, as in the critical loop.
 
-식 |uint64(1)<<(n>>1) - 1|을 \CEE/의 눈으로 읽으면 안 된다. \GO/에서는 밀기가
-빼기보다 먼저 묶이므로 이것은 $2^{\lfloor N/2\rfloor}-1$이다. \CEE/에서는 거꾸로 빼기가
-먼저 묶인다. 원본이 \.{(1 << half) - 1}이라고 괄호를 친 것은 그래서다.
+Do not read the expression |uint64(1)<<(n>>1) - 1| with \CEE/ eyes. In \GO/,
+shifts bind tighter than subtraction, so this is $2^{\lfloor N/2\rfloor}-1$.
+In \CEE/, on the contrary, subtraction binds first. That is why the original
+puts parentheses in \.{(1 << half) - 1}.
 
-@<첫 줄의 낮은 절반을 연다@>=
+@<Open the lower half of the first row@>=
 for f := uint64(1)<<(n>>1) - 1; f != 0; f &^= -f & f {
 	q0 := -f & f
 	for bf := mask &^ (q0 | q0>>1 | q0<<1); bf != 0; bf &^= -bf & bf {
@@ -297,16 +325,18 @@ for f := uint64(1)<<(n>>1) - 1; f != 0; f &^= -f & f {
 @z
 
 @x
-@ 두 번째 탐색은 홀수 판에서만 한다. 첫 줄은 가운데 칸 하나뿐이니 여왕을 거기
-놓은 채로 시작한다. 둘째 줄의 세 위협 비트열은 그 여왕에서 곧바로 나온다. 첫 줄에는
-해 볼 칸이 더 없으니 스택에는 $0$을 쌓는다.
+@ The second pass is made only on odd boards. The first row has only the
+middle square, so we start with a queen placed there. The three threat bit
+strings of the second row follow directly from that queen. The first row has
+no more squares to try, so $0$ is pushed onto the stack.
 
-둘째 줄의 비트열은 |(bitfield-1)>>1|이다. 가운데 비트 하나만 선 수에서 $1$을 빼면
-그 아래 비트가 모두 1이 된다. 이를테면 $N=7$이면 \.{0001000}이 \.{0000111}이
-된다. 그것을 한 칸 오른쪽으로 밀면 \.{0000011}이다. 가운데 바로 옆 칸은 어차피
-대각선에 막히니, 처음부터 빼 두는 셈이다.
+The second row's bit string is |(bitfield-1)>>1|. Subtracting $1$ from a
+number with only the middle bit set turns every bit below it into 1. For
+example, for $N=7$, \.{0001000} becomes \.{0000111}. Shifting that one square
+right gives \.{0000011}. The square right next to the middle is blocked by a
+diagonal anyway, so it is left out from the start.
 
-@<첫 줄 가운데에 여왕을 놓고, 둘째 줄의 낮은 절반을 연다@>=
+@<Put a queen in the middle of the first row, and open the lower half of the second row@>=
 bitfield = 1 << (n >> 1)
 numrows = 1
 queen[0] = bitfield
@@ -315,16 +345,18 @@ cols[1] = bitfield
 negd[1] = bitfield >> 1
 posd[1] = bitfield << 1
 sp = 1
-stack[sp] = 0; sp++ // 첫 줄은 이 한 칸뿐이다
+stack[sp] = 0; sp++ // the first row has only this one square
 bitfield = (bitfield - 1) >> 1
 
 @y
-@ 두 번째 탐색의 작업들이다. 홀수 판에서만 만든다. 첫 줄의 여왕은 가운데 칸에 있고,
-둘째 줄은 원본대로 |(q0-1)>>1|의 칸들만 연다. 가운데 비트 하나만 선 수에서 $1$을
-빼면 그 아래 비트가 모두 1이 되고, 그것을 한 칸 오른쪽으로 밀면 가운데 바로 옆 칸이
-빠진다. 그 칸은 어차피 대각선에 막힌다.
+@ The tasks of the second pass, made only on odd boards. The first row's queen
+is in the middle square, and the second row opens, as in the original, only
+the squares of |(q0-1)>>1|. Subtracting $1$ from a number with only the middle
+bit set turns every bit below it into 1, and shifting that one square right
+leaves out the square right next to the middle. That square is blocked by a
+diagonal anyway.
 
-@<첫 줄 가운데에 여왕을 놓고, 둘째 줄의 낮은 절반을 연다@>=
+@<Put a queen in the middle of the first row, and open the lower half of the second row@>=
 q0 := uint64(1) << (n >> 1)
 for bf := (q0 - 1) >> 1; bf != 0; bf &^= -bf & bf {
 	tasks = append(tasks, task{q0, -bf & bf})
@@ -333,16 +365,18 @@ for bf := (q0 - 1) >> 1; bf != 0; bf &^= -bf & bf {
 @z
 
 @x
-@* 판 찍기.
-선택항 \.{-p}를 주면 찾은 해마다 판을 찍는다. 원본의 함수 |printtable|이다. 우리는
-짝마다 하나씩만 찾으니, 찾은 해와 그 거울상을 함께 찍는다. 해의 번호는 짝마다 둘씩
-나아간다.
+@* Printing the boards.
+With the option \.{-p}, a board is printed for each solution found. This is
+the original's function |printtable|. We find only one of each pair, so we
+print the solution found together with its mirror image. The solution numbers
+advance by two for each pair.
 
-줄 |i|의 여왕 |queen[i]|는 이미 1비트 하나뿐이다. 원본은 거기서 가장 낮은 비트를
-다시 뽑는데, 할 필요가 없는 일이라 뺐다. 판의 왼쪽 칸이 비트~$0$이다. 거울상은
-비트 $N-1-j$를 $j$번째 칸에 찍어 얻는다.
+The queen |queen[i]| of row |i| is already a single 1-bit. The original
+extracts the lowest bit from it again, which is unnecessary, so I dropped it.
+The left square of the board is bit~$0$. The mirror image is obtained by
+printing bit $N-1-j$ in square $j$.
 
-@<해와 그 거울상을 찍는다@>=
+@<Print the solution and its mirror image@>=
 for k := 0; k < 2; k++ {
 	fmt.Fprintf(out, "*** Solution #: %d ***\n", 2*(numsolutions+1)+uint64(k)-1)
 	for i := 0; i < n; i++ {
@@ -360,54 +394,61 @@ for k := 0; k < 2; k++ {
 }
 
 @y
-@* 판 찍기.
-병렬판은 판을 찍지 않는다. 판을 보려면 이 변경 파일 없이 짠 순차판에 \.{-p}를 준다.
+@* Printing the boards.
+The parallel version does not print boards. To see them, give \.{-p} to the
+sequential version, built without this change file.
 
 @z
 
 @x
-것이다. 그래도 나는 소머즈의 스택을 그대로 두었다. 이 글이 설명하려는 것이 그의
-기법이기 때문이다.
+kept Somers's stack, since what this document sets out to explain is his
+technique.
 @y
-것이다. 그래도 나는 소머즈의 스택을 그대로 두었다. 이 글이 설명하려는 것이 그의
-기법이기 때문이다.
+kept Somers's stack, since what this document sets out to explain is his
+technique.
 
-@ 병렬판은 이 기계의 코어 열 개(성능 코어 여덟, 효율 코어 둘)로 이만큼 빨라진다.
-시간은 초다.
+@ On this machine's ten cores (eight performance cores, two efficiency cores)
+the parallel version speeds things up this much. Times are in seconds.
 $$\vbox{\halign{\hfil$#$\quad&\hfil#\quad&\hfil#\quad&\hfil#\cr
-N&\rm 순차판&\rm 병렬판(일꾼 $10$)&\rm 배\cr
+N&\rm sequential&\rm parallel ($10$ workers)&\rm speedup\cr
 \noalign{\smallskip}
 16&3.576&0.484&7.4\cr
 17&25.04&3.402&7.4\cr
 18&185.7&26.72&6.9\cr}}$$
-$N=17$에서 일꾼의 수를 바꾸어 보면 이렇다.
+Varying the number of workers for $N=17$ gives this.
 $$\vbox{\halign{\hfil#\quad&&\hfil#\quad\cr
-\rm 일꾼&1&2&4&6&8&10\cr
-\rm 시간&27.89&14.32&7.320&4.947&3.829&3.393\cr}}$$
-\noindent 일꾼 여덟까지는 거의 곧게 는다. 여덟이면 일꾼 하나의 $7.3$배다. 거기서
-둘을 더 붙여도 $8.2$배에 그치는 것은 그 둘이 효율 코어이기 때문이다.
+\rm workers&1&2&4&6&8&10\cr
+\rm time&27.89&14.32&7.320&4.947&3.829&3.393\cr}}$$
+\noindent Up to eight workers it scales almost linearly: eight workers are
+$7.3$ times as fast as one. Adding two more only reaches $8.2$ times, because
+those two are efficiency cores.
 
-일꾼 하나로 돌리면 순차판보다 $10$퍼센트쯤 느린데, 그 까닭은 찾지 못했다. 첫 두
-줄을 미리 정해 두니 훑는 노드는 오히려 조금 적은데도 그렇다. 일꾼이 끌어다 쓰는
-바깥 변수 |mask|와 |boardMinus|를 일꾼 안의 사본으로 바꾸어 보았고, 일꾼의 배열이
-힙으로 나가지 않고 스택에 머무는 것도 확인했지만, 둘 다 아니었다.
+With a single worker it runs about $10$ percent slower than the sequential
+version, and I have not found out why. Fixing the first two rows in advance
+actually visits slightly fewer nodes. I tried replacing the outer variables
+|mask| and |boardMinus| that the workers use with copies inside the worker,
+and confirmed that the workers' arrays stay on the stack instead of escaping
+to the heap, but neither was the cause.
 @z
 
 @x
-\item{$\bullet$} 판을 찍는 기능을 선택항 \.{-p}로 두었다. 원본은 소스의 주석을 풀어
-다시 컴파일해야 했다.
+\item{$\bullet$} Printing the boards is the option \.{-p}. In the original one
+had to uncomment a line of the source and recompile.
 @y
-\item{$\bullet$} 판을 찍는 기능은 없다. 순차판에는 선택항 \.{-p}로 있다. 대신 첫 두
-줄로 탐색을 나누어 고루틴 여럿에 맡긴다.
+\item{$\bullet$} There is no board printing; the sequential version has it as
+the option \.{-p}. Instead, the search is split by the first two rows and
+handed to several goroutines.
 @z
 
 @x
-같다. 사용법 줄에 \.{[-p]}가 붙고, 받는 범위의 두 수가 다를 뿐이다.
+\.{[-p]} is added to the usage line, and the two numbers of the accepted range
+differ.
 \smallskip
 @y
-같다. 사용법 줄에 \.{[-p]}가 붙고, 받는 범위의 두 수가 다를 뿐이다.
-\item{$\bullet$} 병렬판. $N=1$부터 $16$까지를 일꾼 $1$, $2$, $3$, $10$개로 돌린
-$64$가지가 모두 맞고, $N=12$까지는 경쟁 탐지기(\.{-race})를 붙여 돌렸다. $N=17$과
-$18$도 맞다.
+\.{[workers]} is added to the usage line, and the two numbers of the accepted
+range differ.
+\item{$\bullet$} The parallel version. All $64$ runs of $N=1$ through $16$
+with $1$, $2$, $3$, and $10$ workers are correct, and up to $N=12$ they were
+also run with the race detector (\.{-race}). $N=17$ and $18$ are correct too.
 \smallskip
 @z
