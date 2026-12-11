@@ -1,11 +1,10 @@
 @i ../types.gw
 @s bufio.Scanner int
 
-\input kotexgweb
 \input luamplib.sty
 
-% 그림들이 함께 쓰는 정의. 뒤따르는 \mplibcode 토막이 물려받도록
-% \mplibcodeinherit 을 켜 둔다.
+% Definitions shared by the figures. \mplibcodeinherit is on so that the
+% \mplibcode chunks that follow inherit them.
 \mplibcodeinherit{enable}
 \mplibcode
 picture nlbl[], slbl[];
@@ -20,29 +19,33 @@ def D = dd:=dd+90; ww:=zz; zz:=ww+rr rotated dd; draw ww--zz; enddef;
 def U = dd:=dd-90; ww:=zz; zz:=ww+rr rotated dd; draw ww--zz; enddef;
 def O = zz:=origin; dd:=-90; D; enddef;
 
-% 차수 n의 용은 단위 경로에 *D 를 n 번 곱한 것이다. 그 접기열 F(n) 은
-% F(n) = F(n-1) D G(n-1), G(n) = F(n-1) U G(n-1) 로 저절로 난다.
+% The dragon of order n is the unit path multiplied by *D n times. Its
+% folding sequence F(n) comes out by itself from
+% F(n) = F(n-1) D G(n-1), G(n) = F(n-1) U G(n-1).
 def Dn(expr n) = if n>0: Dn(n-1); D; Un(n-1); fi enddef;
 def Un(expr n) = if n>0: Dn(n-1); U; Un(n-1); fi enddef;
 
 
-% 일반화된 용. 단위 경로에 경로 01012 를 거듭 곱한 것으로, 접기열은 프로그램의
-% m 명령이 뱉은 것을 그대로 옮겼다.
+% Generalized dragons: the unit path multiplied by the path 01012 again and
+% again. The folding sequences are copied verbatim from what the program's m
+% command spat out.
 \endmplibcode
 
-\def\title{용 곡선 계산기}
+\def\title{A Dragon-Curve Calculator}
 \font\logo=logo10
 
-% 명령 목록의 한 항목. 첫 인자는 명령의 꼴, 나머지는 설명.
+% One item of the command list. The first argument is the form of the
+% command, the rest is its description.
 \def\thing#1#2\par{\smallskip\item{$\bullet$}#1\hfil\break#2\par}
 \def\<#1>{\hbox{$\langle\,$#1$\,\rangle$}}
 
-@* 들어가며.
-종이띠를 반으로 접고, 접힌 것을 또 반으로 접고, 그렇게 $n$번 접은 다음 모든 접힌
-자리를 직각으로 펴 보라. 자를 대고 그린 적도 없는데 {\it 용 곡선\/}({\it dragon curve\/})이
-나온다. 접힌 자리를 왼쪽 순서대로 적으면 \.D와 \.U로 된 열이 되는데, 그 열이 곧
-곡선이다. 이 프로그램은 그런 {\it 접기열\/}과 그것이 그리는 경로를 가지고 노는
-대화식 계산기다.
+@* Introduction.
+Fold a strip of paper in half, fold the folded strip in half again, and so
+on, $n$ times; then open every fold out to a right angle. Without ever
+having been drawn with a ruler, out comes a {\it dragon curve}. Writing down
+the folds in order from the left gives a sequence of \.D's and \.U's, and
+that sequence is the curve. This program is an interactive calculator for
+playing with such {\it folding sequences\/} and the paths they draw.
 $$
 \mplibcode
 beginfig(1);
@@ -54,7 +57,8 @@ beginfig(1);
   endfor
   x := 0;
   for n=1 upto 5:
-    % 칸 너비는 그림과 라벨 가운데 넓은 쪽. 둘 다 칸 한가운데 놓는다.
+    % A column is as wide as the wider of picture and label; both are
+    % centered in the column.
     wd := xpart urcorner p[n] - xpart llcorner p[n];
     cw := max(wd, xpart urcorner nlbl[n] - xpart llcorner nlbl[n]);
     draw p[n] shifted (x + .5(cw-wd) - xpart llcorner p[n],
@@ -71,79 +75,94 @@ beginfig(1);
 endfig;
 \endmplibcode
 $$
-\figcap{{\sl 그림\/} 1: 접을수록 자라는 용. 위는 차수 $1$부터 $5$까지고, 아래는 차수
-$12$다. 차수 $n$의 용은 선분 $2^n$개로 되어 있다. 한 번 더 접으면 앞 차수의
-접기열이 바로 놓인 사본과 뒤집힌 사본으로 되풀이되는데, 그 되풀이가 이 프로그램의
-{\it 접기 곱\/}이다. 프로그램으로는 \.{p0} 다음에 \.{*D}를 $n$번 하면 나온다.}
+\figcap{{\sl Figure\/} 1: Dragons grow with each fold. Above are the orders
+$1$ through $5$; below is order $12$. The dragon of order $n$ consists of
+$2^n$ segments. One more fold repeats the previous folding sequence as an
+upright copy and a flipped copy, and that repetition is this program's
+{\it folding product}. In the program, you get it by doing \.{*D} $n$
+times after \.{p0}.}
 
-바탕이 되는 이론은 Dekking이 일반화한 용 곡선과 거기 딸린 {\it 타일 계산\/}이고,
-커누스의 노트 ``다이아몬드와 용''(diamonds and dragons)에 나온다. 프로그램 자체는
-커누스가 2010년 9월에 \.{CWEB}으로 쓴 \.{dragon-calc.w}인데, 나는 그것을 \GO/로
-옮기면서 한글로 다시 썼다. 원본 끝에 그는 이렇게 적어 두었다: ``맡은 일이 많아
-이 프로그램을 몹시 서둘러 써야 했음을 헤아려 주시기 바랍니다.'' 서두른 자리가
-군데군데 보이길래 몇 곳은 손을 보았고, 그럴 때마다 어디를 왜 고쳤는지 밝혀 두었다.
+The underlying theory is Dekking's generalized dragon curves and the
+{\it tile computations\/} that go with them, as described in Knuth's notes on
+``diamonds and dragons.'' The program itself is \.{dragon-calc.w}, which
+Knuth wrote in \.{CWEB} in September 2010; I ported it to \GO/ and retold it
+in my own words. At the end of the original he wrote: ``Please realize that
+I had to write this program in an awful hurry, because of many other
+commitments.'' Signs of the hurry show here and there, so I touched up a few
+places, and each time I say where and why.
 
-@ 프로그램은 물음표 대신 \.{>}를 내밀고 명령을 기다린다. 할 수 있는 일은 다음과 같다.
+@ The program puts out a \.{>} instead of a question mark and waits for a
+command. Here is what it can do.
 
-\thing{\.p\<경로>}
-  현재 지그재그 경로를 \<경로>가 말하는 방향열로 정한다. 방향은 숫자 \.0, \.1,
-  \.2, \.3이고 차례대로 ``오른쪽,'' ``위,'' ``왼쪽,'' ``아래''를 뜻한다. 방향열은
-  반드시 \.0으로 시작하고 짝홀이 번갈아야 한다. 그러면 컴퓨터가 $z$를 알려 주는데,
-  이는 복소평면의 $0$에서 떠나 방향~$k$마다 $i^k$만큼 움직였을 때 다다르는 끝점이다.
-  이를테면 \.{p01012}는 $z=1+2i$를 준다. 처음 경로는 그냥 \.0이고, $z=1$이다.
+\thing{\.p\<path>}
+  Set the current zigzag path to the sequence of directions specified by
+  \<path>. Directions are the digits \.0, \.1, \.2, \.3, meaning ``right,''
+  ``up,'' ``left,'' and ``down,'' respectively. The sequence must begin with
+  \.0 and alternate in parity. The computer then tells you $z$, the endpoint
+  reached by starting at $0$ in the complex plane and moving by $i^k$ for
+  each direction~$k$. For example, \.{p01012} yields $z=1+2i$. At the
+  beginning the current path is simply \.0, and $z=1$.
 
-\thing{\<접기열>}
-  현재 경로를 \<접기열>이 말하는 것으로 정한다. \.D와 \.U로 된 열이다. 길이가
-  $s-1$인 접기열은 길이가 $s$인 경로에 대응한다. 방향~$0$에서 떠나 \.D마다 방향을
-  $+1$, \.U마다 $-1$(mod~$4$)만큼 튼다. 이를테면 \.{DUDD}는 \.{p01012}와 같다.
-  (역사가 남긴 짐을 사과드린다. 이 표기에서는 {\it 아래로\/} 접는 \.D가 실제
-  방향은 {\it 위로\/} 틀게 한다.)
+\thing{\<folding sequence>}
+  Set the current path to the one specified by \<folding sequence>, a
+  sequence of \.D's and \.U's. A folding sequence of length $s-1$
+  corresponds to a path of length $s$: start in direction~$0$ and turn by
+  $+1$ for each \.D and by $-1$ (mod~$4$) for each \.U. For example, \.{DUDD}
+  is equivalent to \.{p01012}. (I apologize for the historical baggage of
+  this notation: the {\it down\/}-fold \.D makes the actual direction go
+  {\it up}.)
 
-\thing{\.*\<경로> 또는 \.*\<접기열>}
-  현재 경로에 주어진 경로나 접기열을 Dekking의 {\it 접기 곱\/}으로 곱한다. 현재
-  경로가 \.{01012}일 때 \.{*03}이나 \.{*U}는 그것을 \.{0101210303}으로 바꾸고
-  $z\gets3+i$로 만든다.
+\thing{\.*\<path> or \.*\<folding sequence>}
+  Multiply the current path by the given path or folding sequence, using
+  Dekking's {\it folding product}. If the current path is \.{01012}, then
+  \.{*03} or \.{*U} changes it to \.{0101210303} and sets $z\gets3+i$.
 
-\thing{\<타일>\.*\<타일>}
-  타일 둘의 접기 곱을 지금의 $z$에 대하여 셈한다. \<타일>은 쉼표로 나눈 정수 둘이다.
-  이를테면 $z=1+2i$일 때 \.{3,2*-2,3}은 \.{-8,1}을 준다. 셈이
-  $(3+2i)*(-2+3i)=i(3+2i)+z(-2+2i)=-8+i$이기 때문이다.
+\thing{\<tile>\.*\<tile>}
+  Compute the folding product of two tiles with respect to the current
+  value of~$z$. A \<tile> is two integers separated by a comma. For
+  example, when $z=1+2i$, \.{3,2*-2,3} yields \.{-8,1}, because
+  $(3+2i)*(-2+3i)=i(3+2i)+z(-2+2i)=-8+i$.
 
-\thing{\.{a*}\<타일>}
-  현재 경로의 폴리오미노에 든 모든 타일 $v$와 주어진 타일 $w$의 곱 $v*w$를 셈한다.
-  특히 \.{1,0}을 주면 폴리오미노의 타일을 모두 늘어놓는 셈이 된다.
+\thing{\.{a*}\<tile>}
+  Compute the folding product $v*w$ of all tiles $v$ in the polyomino of
+  the current path with the given tile $w$. In particular, giving \.{1,0}
+  simply lists all the tiles of the polyomino.
 
-\thing{\.c\<타일> 또는 \.c}
-  주어진 타일의 합동류와 형을 보인다. 타일을 주지 않으면 현재 폴리오미노에 든
-  타일 모두의 합동류와 형을 보인다.
+\thing{\.c\<tile> or \.c}
+  Show the congruence class and type of the given tile. Or, if no tile is
+  given, show the congruence classes and types of all tiles in the current
+  polyomino.
 
-\thing{\.f\<타일> 또는 \.F\<타일>}
-  주어진 타일 $u$를 ``인수분해''하여 $u=v*w$가 되는 $v$와 $w$를 찾는다. 여기서 $v$는
-  현재 폴리오미노의 타일이다. \.f 대신 \.F를 쓰면 되돌이에 들어설 때까지 $w$를
-  같은 방식으로 계속 쪼갠다. 현재 경로가 판을 채울 때만 쓸 수 있는 명령이다.
+\thing{\.f\<tile> or \.F\<tile>}
+  ``Factor'' the given tile $u$ to obtain $v$ and $w$ with $u=v*w$, where
+  $v$ is a tile in the current polyomino. With \.F instead of \.f, go on
+  factoring $w$ in the same way, until cycling. These commands are allowed
+  only when the current path is plane-filling.
 
 \thing{\.m}
-  현재 경로를 그리는 {\logo METAPOST} 명령을 뱉는다.
+  Output {\logo METAPOST} commands to draw the current path.
 
-\thing{\.v\<정수>}
-  말수를 정한다. 명령 \.{v0}이 가장 조용하고 \.{v-1}이 가장 수다스럽다.
+\thing{\.v\<integer>}
+  Set the level of verbosity. The command \.{v0} gives the least output and
+  \.{v-1} the most.
 
 \thing{\.q}
-  프로그램을 그만둔다.
+  Quit the program.
 
-\thing{\.{\char`\%}\<주석>}
-  아무 일도 하지 않되, 주어진 주석을 공손히 헤아려 본다.
+\thing{\.{\char`\%}\<comment>}
+  Do nothing, but politely think about whatever comment has been given.
 
-\thing{\.i\<파일이름>}
-  주어진 파일에서 명령을 읽어 실행하고 돌아온다(그 파일에 ``그만'' 명령이 없다면).
-  파일 안에는 \.i를 뺀 아무 명령이나 올 수 있다. 포함한 파일을 쌓아 두는 수고는
-  하고 싶지 않았다.
+\thing{\.i\<filename>}
+  Take commands from the given file, then come back for more (unless the
+  file included a ``quit'' command). The file may contain any command except
+  \.i; I didn't want to bother maintaining a stack of included files.
 
-@ 뼈대는 이렇다. 명령을 한 줄씩 받아 알아듣고 시키기를 되풀이할 뿐이다. 되풀이에
-|commands|라는 이름표를 달아 두는 것이 요긴하다. 명령 하나를 처리하다 그만두려면
-안쪽 어디에서든 |break commands|, 다음 명령으로 넘어가려면 |continue commands|라고
-쓰면 되기 때문이다. 원본은 이 노릇을 |goto|와 이름표 예닐곱 개로 했는데, 그중에는
-반복문 {\it 안으로\/} 뛰어드는 것도 있다.
+@ The skeleton goes like this: take a command line, understand it, carry it
+out, and repeat. It's important to put the label |commands| on that loop.
+To give up on a command from anywhere inside, we write |break commands|;
+to go on to the next command, |continue commands|. The original did this
+job with |goto| and half a dozen labels, one of which even jumps {\it into\/}
+a loop.
 @c
 package main
 
@@ -154,44 +173,47 @@ import (
 	"os"
 )
 
-@<상수@>
-@<자료 구조@>
-@<전역 변수@>
-@<함수들@>
+@<Constants@>
+@<Data structures@>
+@<Global variables@>
+@<Functions@>
 
 func main() {
 	reset()
 	stdin := bufio.NewScanner(os.Stdin)
 	var incl *bufio.Scanner
-	status := 0 // 종료 부호
+	status := 0 // exit status
 commands:
 	for {
 		var line string
-		@<명령 한 줄을 받는다@>@;
+		@<Get a command line@>@;
 		sc := &scanner{buf: line}
-		@<명령을 알아보고 시킨다@>@;
-		@<줄 끝에 남은 것을 나무란다@>@;
+		@<Recognize the command and carry it out@>@;
+		@<Complain about junk at the end of the line@>@;
 	}
-	@<{\logo METAPOST} 파일을 닫는다@>@;
+	@<Close the {\logo METAPOST} file@>@;
 	os.Exit(status)
 }
 
-@* 명령 알아듣기.
-명령은 표준 입력에서 오거나, \.i로 포함한 파일에서 온다. 포함한 파일이 동나면
-|incl|을 비워 다시 사람에게 묻는다. 표준 입력이 동나는 것(\.{Ctrl-D})은 \.q와 같이
-친다---원본은 이 경우를 살피지 않아 빈 명령을 끝없이 되풀이한다.
+@* Understanding commands.
+Commands come from standard input or from a file included with \.i. When an
+included file runs out, |incl| is cleared and we ask the person again.
+Running out of standard input (\.{Ctrl-D}) counts the same as \.q---the
+original doesn't check for this case and repeats an empty command forever.
 
-스캐너의 |Scan|은 읽다가 탈이 났을 때도 동났을 때처럼 |false|만 돌려주므로, 둘은
-|Err()|로 가린다. 포함한 파일은 통째로 메모리에 읽어 두었으니, 날 수 있는 탈은
-64KB가 넘는 줄뿐이다. 그때는 그 사실을 알리고 사람에게 돌아간다. 표준 입력에서
-탈이 나면 더 읽을 길이 없다. 그때까지 뱉은 그림 파일은 닫아 주되, 종료 부호~$1$로
-끝내 \.q로 그만둔 것과 가린다.
+A scanner's |Scan| returns just |false| on a read error as well as at the
+end, so |Err()| tells the two apart. An included file has been read into
+memory whole, so the only possible error is a line longer than 64KB. In that
+case we say so and return to the person. If standard input fails, there's no
+way to read any further. We still close whatever picture file has been
+written so far, but exit with status~$1$ to distinguish this from quitting
+with \.q.
 
-@<명령 한 줄을 받는다@>=
+@<Get a command line@>=
 if incl != nil {
 	if !incl.Scan() {
 		if err := incl.Err(); err != nil {
-			fmt.Printf("파일을 끝까지 읽지 못했다: %v\n", err)
+			fmt.Printf("Couldn't read the file to the end: %v\n", err)
 		}
 		incl = nil
 		continue
@@ -204,7 +226,7 @@ if incl != nil {
 	fmt.Print("> ")
 	if !stdin.Scan() {
 		if err := stdin.Err(); err != nil {
-			fmt.Fprintf(os.Stderr, "\n명령을 읽다가 탈이 났다: %v\n", err)
+			fmt.Fprintf(os.Stderr, "\nError while reading commands: %v\n", err)
 			status = 1
 		}
 		break commands
@@ -212,20 +234,20 @@ if incl != nil {
 	line = stdin.Text()
 }
 
-@ 명령을 읽는 일은 모두 |scanner| 하나가 맡는다. 줄 하나와 다음에 읽을 자리만
-들고 있으면 되니 단출하다.
+@ All reading of commands is the job of a single |scanner|. It needs to hold
+only one line and the position to read next, so it's compact.
 
-@<자료 구조@>=
+@<Data structures@>=
 type scanner struct {
-	buf string // 명령 한 줄
-	p   int    // 다음에 읽을 자리
+	buf string // one command line
+	p   int    // the position to read next
 }
 
-@ 글자 하나를 다루는 잔손질들. 줄 끝을 넘어가면 |peek|은 $0$을 돌려주므로, 어느
-검사도 줄 밖으로 나갈 걱정이 없다. C판이 |'\n'|을 파수꾼으로 삼은 자리를 여기서는
-이 $0$이 대신한다.
+@ Small chores for handling one character. Past the end of the line |peek|
+returns $0$, so no test ever has to worry about running off the line. This
+$0$ takes over the role of the |'\n'| that the C version used as a sentinel.
 
-@<함수들@>=
+@<Functions@>=
 func (sc *scanner) eof() bool { return sc.p >= len(sc.buf) }
 
 func (sc *scanner) peek() byte {
@@ -251,9 +273,9 @@ func (sc *scanner) skip() {
 
 func (sc *scanner) rest() string { return sc.buf[sc.p:] }
 
-@ 정수 하나를 읽는다. 부호는 앞에 붙은 빼기표 하나로 족하다.
+@ Read one integer. A single minus sign in front is all the sign we need.
 
-@<함수들@>=
+@<Functions@>=
 func (sc *scanner) num() int64 {
 	sc.skip()
 	neg := sc.peek() == '-'
@@ -271,25 +293,26 @@ func (sc *scanner) num() int64 {
 	return k
 }
 
-@ 반드시 있어야 할 글자를 확인하고, 없으면 알아듣지 못했다고 말한다. 어디서 걸렸는지는
-따로 밝히지 않아도 된다. 읽던 자리가 그대로 남으므로 줄 끝 검사가 남은 것을 고스란히
-보여 주기 때문이다.
+@ Check for a character that must be there, and if it isn't, say we don't
+understand. There's no need to say where it went wrong: the reading position
+stays put, so the end-of-line check shows exactly what's left.
 
-@<함수들@>=
+@<Functions@>=
 func (sc *scanner) must(c byte) bool {
 	sc.skip()
 	if sc.peek() != c {
-		fmt.Println("무슨 말씀인지 모르겠다!")
+		fmt.Println("Sorry, I don't understand that command!")
 		return false
 	}
 	sc.p++
 	return true
 }
 
-@ 타일 하나는 쉼표로 나눈 정수 둘이다. 타일이 되려면 두 좌표의 합이 홀수여야 하는데,
-왜 그런지는 타일을 이야기할 때 밝힌다.
+@ A tile is two integers separated by a comma. To be a tile, the sum of the
+two coordinates must be odd; why that is so comes out when we talk about
+tiles.
 
-@<함수들@>=
+@<Functions@>=
 func (sc *scanner) tile() (pair, bool) {
 	var v pair
 	v.x = sc.num()
@@ -298,21 +321,23 @@ func (sc *scanner) tile() (pair, bool) {
 	}
 	v.y = sc.num()
 	if (v.x+v.y)&1 == 0 {
-		fmt.Printf("타일이 아니다: %d,%d\n", v.x, v.y)
+		fmt.Printf("Bad tile (%d,%d)!\n", v.x, v.y)
 		return v, false
 	}
 	return v, true
 }
 
-@ 이제 첫 글자를 보고 갈 길을 정한다. 이 |switch| 하나가 프로그램의 지도인 셈이다.
-명령을 알아듣지 못했거나 도중에 걸렸으면 |break|로 |switch|를 빠져나가는데, 그러면
-줄 끝 검사까지는 그대로 거친다. C의 |switch| 안 |break|가 하던 일과 똑같다.
+@ Now we look at the first character and decide where to go. This one
+|switch| is, in effect, the map of the program. If a command isn't
+understood or gets stuck partway, we leave the |switch| with |break|, and
+the end-of-line check still happens. That's exactly what |break| inside a C
+|switch| used to do.
 
-@<명령을 알아보고 시킨다@>=
+@<Recognize the command and carry it out@>=
 sc.skip()
 if sc.eof() {
 	if incl == nil {
-		fmt.Println("명령을 입력하시라. 그만두려면 q.")
+		fmt.Println("Please type a command, or say q to quit.")
 	}
 	continue
 }
@@ -322,32 +347,33 @@ case 'q':
 case '%':
 	continue
 case 'i':
-	@<파일에서 명령을 읽어 온다@>@;
+	@<Take commands from a file@>@;
 case 'v':
 	sc.get()
 	vbose = int(sc.num())
-@<나머지 명령들@>@;
+@<The other commands@>@;
 }
 
-@ 말수는 비트 세 개로 정한다. 명령 \.{v-1}이면 모든 비트가 서므로 가장
-수다스럽다.
+@ The verbosity is three bits. The command \.{v-1} turns on every bit, so
+it's the chattiest.
 
-@<상수@>=
+@<Constants@>=
 const (
-	echoIncl  = 1 << 0 // 포함한 파일의 명령을 되울릴까?
-	tellFolds = 1 << 1 // 방향을 받으면 접기열도 보일까?
-	tellDirs  = 1 << 2 // 접기열을 받으면 방향도 보일까?
+	echoIncl  = 1 << 0 // echo the commands of an included file?
+	tellFolds = 1 << 1 // show the folding sequence when given directions?
+	tellDirs  = 1 << 2 // show the directions when given a folding sequence?
 )
 
-@ @<전역 변수@>=
-var vbose int // 말수
+@ @<Global variables@>=
+var vbose int // level of verbosity
 
-@ 파일 하나를 통째로 읽어 |incl|에 걸어 둔다. 원본은 파일 손잡이를 들고 다니며
-닫을 때를 살펴야 했지만, 통째로 읽어 두면 그럴 일이 없다.
+@ Read a whole file and hang it on |incl|. The original had to carry a file
+handle around and watch for when to close it, but reading the file whole
+makes that unnecessary.
 
-@<파일에서 명령을 읽어 온다@>=
+@<Take commands from a file@>=
 if incl != nil {
-	fmt.Println("파일 안에서 또 파일을 부를 수는 없다.")
+	fmt.Println("Sorry; you can't include one file in another.")
 	continue
 }
 sc.get()
@@ -355,109 +381,115 @@ sc.skip()
 name := sc.rest()
 data, err := os.ReadFile(name)
 if err != nil {
-	fmt.Printf("파일 `%s'를 읽을 수 없다!\n", name)
+	fmt.Printf("Sorry --- I couldn't open file `%s' for reading!\n", name)
 	continue
 }
 incl = bufio.NewScanner(bytes.NewReader(data))
 continue
 
-@ 명령 하나를 다 처리하고도 줄에 무엇이 남아 있으면 알려 준다. 잘못 친 명령이
-어디서 걸렸는지 이 줄이 일러 준다.
+@ If anything is left on the line after a command has been processed, we
+say so. This line tells where a mistyped command went wrong.
 
-@<줄 끝에 남은 것을 나무란다@>=
+@<Complain about junk at the end of the line@>=
 sc.skip()
 if !sc.eof() {
-	fmt.Printf("명령 뒤에 남은 것은 무시했다: %s\n", sc.rest())
+	fmt.Printf("Junk at end of command has been ignored: %s\n", sc.rest())
 }
 
-@* 지그재그 경로.
-경로는 길이가 $s$인 방향열 $d_0d_1\ldots d_{s-1}$이다. 방향 $k$는 복소평면에서
-$i^k$만큼 움직이는 것을 뜻하니, 끝점은
-$$z=\sum_{k=0}^{s-1}i^{d_k}$$
-이다. 방향은 $d_0=0$에서 시작해 짝홀이 번갈아야 한다. 즉 가로, 세로, 가로,
-세로\dots 로 지그재그다.
+@* Zigzag paths.
+A path is a sequence of directions $d_0d_1\ldots d_{s-1}$ of length $s$.
+Direction $k$ means moving by $i^k$ in the complex plane, so the endpoint is
+$$z=\sum_{k=0}^{s-1}i^{d_k}.$$
+The directions start with $d_0=0$ and must alternate in parity. That is,
+horizontal, vertical, horizontal, vertical, \dots: a zigzag.
 
-같은 것을 {\it 접기열\/}로도 적을 수 있다. 여기서 $f_k$는 $d_k$에서 $d_{k+1}$로 트는
-방향이라, \.D면 $+1$, \.U면 $-1$이다(mod~$4$). 방향이 $s$개면 트는 자리는 $s-1$개이므로
-접기열의 길이는 $s-1$이다. 두 표현은 서로 오갈 수 있고, 프로그램은 늘 둘 다 들고
-있는다.
+The same thing can also be written as a {\it folding sequence}. Here $f_k$
+is the turn from $d_k$ to $d_{k+1}$: $+1$ for \.D, $-1$ for \.U (mod~$4$).
+With $s$ directions there are $s-1$ turns, so the folding sequence has
+length $s-1$. The two representations can be converted back and forth, and
+the program always keeps both.
 
-@<전역 변수@>=
+@<Global variables@>=
 var (
-	dir []byte // 현재 경로의 방향들 (0..3)
-	fold []byte // 현재 경로의 접기열 (D/U), 길이는 s-1
-	s    int    // 현재 경로의 길이
-	z    pair   // 경로의 끝점
+	dir []byte // the directions of the current path (0..3)
+	fold []byte // the folding sequence of the current path (D/U), of length s-1
+	s    int    // length of the current path
+	z    pair   // endpoint of the path
 )
 
-@ 경로가 길어질수록 접기 곱은 길이를 곱절로 불리므로, 끝없이 자라지 않게 고삐를
-매어 둔다. 원본에서 이 값은 배열의 크기였지만(그래서 넘으면 ``나를 다시
-컴파일하라''고 했다), 여기서는 그저 고삐다. 슬라이스는 필요한 만큼 자란다.
+@ The folding product doubles the length of a path (at least), so to keep
+paths from growing without end we put a rein on them. In the original this
+value was the size of an array (hence going over it said ``recompile me''),
+but here it's just a rein. Slices grow as needed.
 
-@<상수@>=
-const maxm = 1 << 15 // 다룰 수 있는 가장 긴 경로
+@<Constants@>=
+const maxm = 1 << 15 // the longest path we can handle
 
-@ 처음 경로는 방향 하나짜리 \.0이다. 잘못된 경로를 받았을 때도 이리로 되돌아온다.
+@ The initial path is \.0, with a single direction. We also come back here
+when given a bad path.
 
-@<함수들@>=
+@<Functions@>=
 func reset() {
 	s, dir, fold, z = 1, []byte{0}, nil, pair{1, 0}
-	@<곁들인 표를 지운다@>@;
+	@<Forget the auxiliary tables@>@;
 }
 
-@ \.p 명령. 숫자를 받아 임시 슬라이스 |nd|에 모은다. 잘못된 방향을 만나면 |nd|를
-단위 경로로 바꾸고 빠져나가므로, 뒤따르는 코드가 그대로 되돌리기 노릇까지 한다.
+@ The \.p command. Digits are collected in a temporary slice |nd|. On a bad
+direction we replace |nd| by the unit path and break out, so the code that
+follows doubles as the reset.
 
-@<나머지 명령들@>=
+@<The other commands@>=
 case 'p':
 	sc.get()
 	var nd []byte
 	for c := sc.peek(); c >= '0' && c <= '3'; c = sc.peek() {
-		@<이 방향이 옳은지 살핀다@>@;
+		@<Check that this direction is valid@>@;
 		nd = append(nd, c-'0')
 		sc.get()
 	}
-	@<모은 방향을 현재 경로로 삼는다@>@;
+	@<Make the collected directions the current path@>@;
 
-@ 첫 방향은 \.0이어야 하고, 그다음부터는 짝홀이 번갈아야 한다. 방향 $k$가 자리
-$j$에 오려면 $k\equiv j\pmod2$라는 말이다.
+@ The first direction must be \.0, and from then on the parity must
+alternate. For direction $k$ to come in position $j$ we need $k\equiv
+j\pmod2$.
 
-@<이 방향이 옳은지 살핀다@>=
+@<Check that this direction is valid@>=
 if len(nd) == 0 && c != '0' {
-	fmt.Println("경로는 방향 0에서 시작해야 한다!")
+	fmt.Println("A path must start in direction 0!")
 	nd = []byte{0}
 	break
 }
 if (int(c-'0')^len(nd))&1 != 0 {
-	fmt.Printf("짝홀이 어긋난 방향이다: %c\n", c)
+	fmt.Printf("Direction %c in this path has bad parity!\n", c)
 	nd = []byte{0}
 	break
 }
 
-@ @<모은 방향을 현재 경로로 삼는다@>=
+@ @<Make the collected directions the current path@>=
 if len(nd) > maxm {
-	@<너무 길다고 알린다@>@;
+	@<Complain that the path is too long@>@;
 	nd = nd[:1]
 }
 dir, s = nd, len(nd)
-@<방향에서 |z|를 셈한다@>@;
-@<방향을 접기열로 바꾼다@>@;
-@<접기열을 보인다@>@;
-@<경로의 값을 알린다@>@;
+@<Compute |z| from the directions@>@;
+@<Convert the directions to a folding sequence@>@;
+@<Show the folding sequence@>@;
+@<Report the values of the path@>@;
 
-@ @<너무 길다고 알린다@>=
-fmt.Printf("경로가 %d보다 길어지면 감당할 수 없다!\n", maxm)
+@ @<Complain that the path is too long@>=
+fmt.Printf("Sorry, I can't deal with paths longer than %d!\n", maxm)
 
-@ @<방향에서 |z|를 셈한다@>=
+@ @<Compute |z| from the directions@>=
 z = pair{}
 for _, d := range dir {
 	z = z.add(ipower[d])
 }
 
-@ 트는 쪽은 방향의 차이가 알려 준다. 차이가 $\pm1$인데 $-1$은 $3$과 같으므로,
-비트 $2$가 서 있는지만 보면 \.U인지 \.D인지 갈린다.
+@ The difference of the directions tells which way we turn. The difference
+is $\pm1$, and $-1$ is the same as $3$, so just looking at whether bit $2$
+is on tells \.U from \.D.
 
-@<방향을 접기열로 바꾼다@>=
+@<Convert the directions to a folding sequence@>=
 fold = make([]byte, 0, s)
 for j := 0; j+1 < s; j++ {
 	if (int(dir[j+1])-int(dir[j]))&2 != 0 {
@@ -467,9 +499,9 @@ for j := 0; j+1 < s; j++ {
 	}
 }
 
-@ \.D나 \.U로 시작하는 명령은 접기열을 통째로 준 것이다.
+@ A command that starts with \.D or \.U gives a whole folding sequence.
 
-@<나머지 명령들@>=
+@<The other commands@>=
 case 'D', 'U':
 	var nf []byte
 	for c := sc.peek(); c == 'D' || c == 'U'; c = sc.peek() {
@@ -477,19 +509,21 @@ case 'D', 'U':
 		sc.get()
 	}
 	if len(nf)+1 > maxm {
-		@<너무 길다고 알린다@>@;
+		@<Complain that the path is too long@>@;
 		nf = nil
 	}
 	fold, s = nf, len(nf)+1
-	@<접기열을 방향으로 바꾼다@>@;
-	@<방향들을 보인다@>@;
-	@<경로의 값을 알린다@>@;
+	@<Convert the folding sequence to directions@>@;
+	@<Show the directions@>@;
+	@<Report the values of the path@>@;
 
-@ 거꾸로 가는 길. 방향 $0$에서 떠나 접기열대로 틀면서 $z$도 함께 모은다. C판은
-접기열 뒤에 붙은 널 문자를 파수꾼 삼아 마지막 한 번을 거저 돌지만, \GO/의 슬라이스에는
-그런 것이 없으므로 마지막 자리를 따로 살핀다.
+@ The way back. Start in direction $0$ and turn as the folding sequence says,
+accumulating $z$ along the way. The C version uses the null character after
+the folding sequence as a sentinel and makes one last pass for free, but
+\GO/ slices have no such thing, so we check for the last position
+separately.
 
-@<접기열을 방향으로 바꾼다@>=
+@<Convert the folding sequence to directions@>=
 dir = make([]byte, s)
 z = pair{}
 cur := 0
@@ -505,15 +539,16 @@ for k := 0; k < s; k++ {
 	}
 }
 
-@ 말수에 따라 방향열이나 접기열을 되비쳐 준다. 방향을 준 사람에게는 접기열을,
-접기열을 준 사람에게는 방향을 보이는 셈이다.
+@ Depending on the verbosity, we echo the direction sequence or the folding
+sequence: whoever gave directions is shown the folding sequence, and
+whoever gave a folding sequence is shown the directions.
 
-@<접기열을 보인다@>=
+@<Show the folding sequence@>=
 if vbose&tellFolds != 0 {
 	fmt.Printf(" %s,", fold)
 }
 
-@ @<방향들을 보인다@>=
+@ @<Show the directions@>=
 if vbose&tellDirs != 0 {
 	fmt.Print(" ")
 	for _, d := range dir {
@@ -521,18 +556,20 @@ if vbose&tellDirs != 0 {
 	}
 }
 
-@ 경로가 바뀔 때마다 길이와 끝점을 알리고, 곁들여 두었던 표들을 지운다.
+@ Whenever the path changes, we report its length and endpoint and forget
+the auxiliary tables.
 
-@<경로의 값을 알린다@>=
+@<Report the values of the path@>=
 fmt.Printf(" s=%d, z=", s)
-@<복소수 |z|를 찍는다@>@;
+@<Print the complex number |z|@>@;
 fmt.Println()
-@<곁들인 표를 지운다@>@;
+@<Forget the auxiliary tables@>@;
 
-@ 가우스 정수를 사람이 읽는 꼴로 적는다. 계수가 $1$과 $-1$이면 적지 않고, 실수부가
-$0$이면 아예 빼먹되 허수부까지 $0$이면 그냥 \.0이라고 쓴다.
+@ Write a Gaussian integer in a form people can read. Coefficients $1$ and
+$-1$ aren't written, and a real part of $0$ is left out altogether---unless
+the imaginary part is $0$ too, in which case we simply write \.0.
 
-@<복소수 |z|를 찍는다@>=
+@<Print the complex number |z|@>=
 if z.x != 0 {
 	fmt.Print(z.x)
 } else if z.y == 0 {
@@ -549,20 +586,24 @@ case z.y < 0:
 	fmt.Printf("-%di", -z.y)
 }
 
-@* 접기 곱.
-Dekking의 접기 곱은 접기열 둘을 엮어 더 긴 접기열을 만든다. 현재 접기열이 $F$이고
-곱할 접기열이 $g_0g_1\ldots g_{n-1}$이면, 곱은
-$$F\,g_0\,\tilde F\,g_1\,F\,g_2\,\tilde F\,\cdots$$
-이다. 여기서 $\tilde F$는 $F$를 거꾸로 읽으면서 \.D와 \.U를 맞바꾼 것이다. 곧
-곱할 글자 하나마다 $F$의 사본이 하나씩 끼어드는데, 그 사본이 바로 놓였다 뒤집혔다를
-번갈아 한다. 길이를 세어 보면 $(s-1)+ns=s(n+1)-1$이니, 경로의 길이는 $s$와 $n+1$의
-곱이 된다.
+@* The folding product.
+Dekking's folding product weaves two folding sequences into a longer one. If
+the current folding sequence is $F$ and the one to multiply by is
+$g_0g_1\ldots g_{n-1}$, the product is
+$$F\,g_0\,\tilde F\,g_1\,F\,g_2\,\tilde F\,\cdots,$$
+where $\tilde F$ is $F$ read backwards with \.D and \.U interchanged. That
+is, each letter of the multiplier brings in another copy of $F$, and the
+copies alternate between upright and flipped. Counting the length gives
+$(s-1)+ns=s(n+1)-1$, so the length of the path becomes the product of $s$
+and $n+1$.
 
-종이접기로 생각하면 뻔한 이야기다. 접은 종이띠를 다시 접으면, 원래의 접힌 자리들이
-한 번은 그대로, 한 번은 거꾸로 뒤집혀 되풀이되기 때문이다.
+Thought of as paper folding, it's obvious. When you fold a folded strip
+again, the original folds repeat, once as they were and once turned upside
+down.
 
-곱하는 것이 \.D 하나여야 할 까닭은 없다. 무엇을 곱하느냐에 따라 딴판인 곡선이
-쏟아지는데, Dekking이 일반화한 용이 바로 이것들이다.
+There's no reason the multiplier has to be a single \.D. Depending on what
+you multiply by, entirely different curves pour out; these are Dekking's
+generalized dragons.
 $$
 \mplibcode
 beginfig(2);
@@ -594,16 +635,20 @@ beginfig(2);
 endfig;
 \endmplibcode
 $$
-\figcap{{\sl 그림\/} 2: 단위 경로에 경로 \.{01012}(접기열 \.{DUDD})를 거듭 곱한 것. 곱할
-때마다 길이가 다섯 곱절이 된다. 그림 1의 용은 이 자리에 \.D 하나를 곱한 것일
-뿐이다.}
+\figcap{{\sl Figure\/} 2: The unit path multiplied again and again by the
+path \.{01012} (folding sequence \.{DUDD}). Each multiplication makes it
+five times as long. The dragon of Figure 1 is just a single \.D multiplied
+in this place.}
 
-@ 곱할 것은 접기열로 줄 수도 있고 방향열로 줄 수도 있다. 원본은 두 경우를 아예
-따로 적어 같은 고리를 두 벌 두었는데, 나는 방향열을 먼저 접기열로 바꾸어 곱셈
-자체는 한 벌만 두었다. 덤으로 되비치는 차례도 하나로 맞췄다---원본은 접기열을 받으면
-접기열을 먼저, 방향열을 받으면 방향열을 먼저 보인다.
+@ The multiplier can be given as a folding sequence or as a direction
+sequence. The original wrote out the two cases completely separately, with
+two copies of the same loop; I convert a direction sequence to a folding
+sequence first, so the multiplication itself exists only once. As a bonus
+the order of echoing is the same in both cases---the original shows the
+folding sequence first when given a folding sequence, and the directions
+first when given directions.
 
-@<나머지 명령들@>=
+@<The other commands@>=
 case '*':
 	sc.get()
 	var nf []byte
@@ -614,17 +659,18 @@ case '*':
 			sc.get()
 		}
 	case c == '0':
-		@<방향열을 읽어 접기열 |nf|로 바꾼다@>@;
+		@<Read a direction sequence and convert it to a folding sequence |nf|@>@;
 	default:
-		fmt.Println("무엇을 곱하라는 것인지 모르겠다!")
+		fmt.Println("Improper multiplication!")
 		break
 	}
-	@<접기 곱을 셈한다@>@;
+	@<Compute the folding product@>@;
 
-@ 곱할 방향열도 \.0으로 시작하고 짝홀이 번갈아야 한다. 어긋나는 글자를 만나면
-거기서 멈추므로, 남은 것은 줄 끝 검사가 알려 준다.
+@ The direction sequence to multiply by must also start with \.0 and
+alternate in parity. Reading stops at a character that doesn't fit, so the
+end-of-line check reports what's left.
 
-@<방향열을 읽어 접기열 |nf|로 바꾼다@>=
+@<Read a direction sequence and convert it to a folding sequence |nf|@>=
 prev := sc.get()
 for c := sc.peek(); c >= '0' && c <= '3' && (c^prev)&1 != 0; c = sc.peek() {
 	if (int(c)-int(prev))&2 != 0 {
@@ -636,17 +682,18 @@ for c := sc.peek(); c >= '0' && c <= '3' && (c^prev)&1 != 0; c = sc.peek() {
 	sc.get()
 }
 
-@ 곱셈 자체. 변수 |j|가 사본의 방향을 기억한다. 그 |j|가 양수면 뒤집힌 사본을
-거꾸로 훑으며
-붙이고 그러면서 $0$이 되고, $0$이면 바른 사본을 앞에서부터 붙이고 다시 $s-1$이 된다.
-그래서 사본이 저절로 번갈아 놓인다. 붙이면서 읽는 자리는 언제나 $s-1$보다 앞이라,
-새로 붙인 글자가 아직 읽어야 할 글자를 덮을 걱정은 없다.
+@ The multiplication itself. The variable |j| remembers the orientation of
+the copy. When |j| is positive we append a flipped copy, scanning backwards,
+and |j| ends up at $0$; when it is $0$ we append an upright copy from the
+front, and |j| goes back to $s-1$. So the copies alternate by themselves.
+The position we read while appending is always before $s-1$, so there's no
+danger of a newly appended letter overwriting one still to be read.
 
-@<접기 곱을 셈한다@>=
+@<Compute the folding product@>=
 j := s - 1
 for _, c := range nf {
 	if len(fold)+s >= maxm {
-		@<너무 길다고 알린다@>@;
+		@<Complain that the path is too long@>@;
 		reset()
 		break
 	}
@@ -662,32 +709,37 @@ for _, c := range nf {
 	}
 }
 s = len(fold) + 1
-@<접기열을 방향으로 바꾼다@>@;
-@<접기열을 보인다@>@;
-@<방향들을 보인다@>@;
-@<경로의 값을 알린다@>@;
+@<Convert the folding sequence to directions@>@;
+@<Show the folding sequence@>@;
+@<Show the directions@>@;
+@<Report the values of the path@>@;
 
-@* 가우스 정수와 타일.
-좌표 둘을 묶은 |pair|는 이 프로그램에서 두 가지 노릇을 한다. 하나는 복소평면의
-점, 곧 가우스 정수 $x+yi$이고, 다른 하나는 {\it 타일\/}이다.
+@* Gaussian integers and tiles.
+The two coordinates bundled in a |pair| play two roles in this program. One
+is a point of the complex plane, the Gaussian integer $x+yi$; the other is a
+{\it tile}.
 
-타일이란 경로가 지나간 변 하나를 가리키는 이름이다. 변의 두 끝점을 더한 값으로
-그 변을 부르기로 하면, 두 끝점은 한 좌표만 $1$ 차이가 나므로 합의 두 좌표를 더한
-것은 언제나 홀수다. 그래서 $x+y$가 홀수인 가우스 정수와 변이 하나씩 짝을 이룬다.
-프로그램이 타일을 받을 때마다 $x+y$의 홀짝을 따지는 까닭이 이것이다.
+A tile is a name for one edge that the path has traversed. If we name an
+edge by the sum of its two endpoints, then since the endpoints differ by $1$
+in just one coordinate, the two coordinates of the sum always add up to an
+odd number. So edges correspond one-to-one with Gaussian integers whose
+$x+y$ is odd. That's why the program checks the parity of $x+y$ whenever it
+receives a tile.
 
-@<자료 구조@>=
+@<Data structures@>=
 type pair struct{ x, y int64 }
 
-@ $i$의 거듭제곱 넷은 방향 넷이기도 하다. 자주 쓰이니 표로 만들어 둔다.
+@ The four powers of $i$ are also the four directions. They're used often,
+so we make them a table.
 
-@<전역 변수@>=
+@<Global variables@>=
 var ipower = [4]pair{{1, 0}, {0, 1}, {-1, 0}, {0, -1}}
 
-@ 복소수의 덧셈, 뺄셈, 곱셈은 쉽다. 나눗셈은 나누어떨어질 때만 쓰므로 켤레를
-곱해 노름으로 나누면 그만이다.
+@ Complex addition, subtraction, and multiplication are easy. Division is
+used only when it comes out even, so multiplying by the conjugate and
+dividing by the norm does the job.
 
-@<함수들@>=
+@<Functions@>=
 func (a pair) add(b pair) pair { return pair{a.x + b.x, a.y + b.y} }
 
 func (a pair) sub(b pair) pair { return pair{a.x - b.x, a.y - b.y} }
@@ -703,30 +755,33 @@ func (a pair) div(b pair) pair {
 
 func (a pair) norm() int64 { return a.x*a.x + a.y*a.y }
 
-@ 타일에는 {\it 형\/}({\it type\/})이 있다. 형은 $0$부터 $3$까지 넷인데, 타일에 $i$를 곱하면
-형이 하나씩 줄어든다(mod~$4$). 단위 타일 \.{1,0}이 형~$0$이다. 아래 식이 그것을
-좌표의 낮은 두 비트만으로 집어낸다. 커누스는 이 줄에 ``그렇다, 이게 된다!''는 주석을
-달아 두었다.
+@ Tiles have a {\it type}. There are four types, $0$ through $3$, and
+multiplying a tile by $i$ decreases its type by one (mod~$4$). The unit
+tile \.{1,0} has type~$0$. The formula below picks the type out of just the
+two low bits of the coordinates. Knuth put the comment ``yes it works!'' on
+this line.
 
-@<함수들@>=
+@<Functions@>=
 func (w pair) typ() int { return int((w.x&1 + (w.x+w.y)&2 + 3) & 3) }
 
-@ 타일의 접기 곱은 지금 경로의 $z$에 매여 있다. 이제 $d$를 $w$의 형이라 할 때
-$$v*w=i^{-d}v+z\,(w+i^{2-d})$$
-이다. 곧 $v$를 $w$의 형만큼 되돌려 놓고, $w$를 원점 쪽으로 한 칸 당긴 것에 $z$를
-곱해 더한다. 경로가 바뀌면 $z$가 바뀌므로 같은 두 타일의 곱도 달라진다.
+@ The folding product of tiles depends on the $z$ of the current path. Let
+$d$ be the type of $w$; then
+$$v*w=i^{-d}v+z\,(w+i^{2-d}).$$
+That is, turn $v$ back by the type of $w$, pull $w$ one step toward the
+origin, multiply that by $z$, and add. When the path changes, $z$ changes,
+so the product of the same two tiles changes too.
 
-@<함수들@>=
+@<Functions@>=
 func fprod(v, w pair) pair {
 	d := w.typ()
 	e := w.add(ipower[(2-d)&3])
 	return ipower[(-d)&3].mul(v).add(z.mul(e))
 }
 
-@ 타일 둘을 곱하라는 명령은 첫 글자가 숫자나 빼기표라, 나머지를 모두 걸러 낸
-자리에서 받는다.
+@ A command to multiply two tiles starts with a digit or a minus sign, so we
+take it at the place where everything else has been filtered out.
 
-@<나머지 명령들@>=
+@<The other commands@>=
 default:
 	v, ok := sc.tile()
 	if !ok {
@@ -742,15 +797,16 @@ default:
 	u := fprod(v, w)
 	fmt.Printf(" %d,%d\n", u.x, u.y)
 
-@* 폴리오미노.
-경로가 지나간 변들을 모두 모은 것이 그 경로의 {\it 폴리오미노\/}다. 타일 하나가
-변 하나이므로, 길이 $s$인 경로의 폴리오미노에는 타일이 $s$개 있다. 앞에서 정한
-대로 변마다 두 끝점의 합을 적어 두면 된다. 첫 타일은 늘 \.{1,0}이다.
+@* Polyominoes.
+The set of all edges a path has traversed is that path's {\it polyomino}.
+A tile is an edge, so the polyomino of a path of length $s$ has $s$ tiles.
+As agreed above, we record each edge as the sum of its two endpoints. The
+first tile is always \.{1,0}.
 
-이 표는 쓸 일이 생길 때만 만든다. 경로가 바뀌면 지워 두었다가, 필요해지면 그때
-다시 만든다.
+This table is built only when it's needed. When the path changes it is
+forgotten, and it's rebuilt when needed again.
 
-@<함수들@>=
+@<Functions@>=
 func makePoly() {
 	if poly != nil {
 		return
@@ -764,16 +820,17 @@ func makePoly() {
 	}
 }
 
-@ @<전역 변수@>=
-var poly []pair // 현재 경로의 폴리오미노
+@ @<Global variables@>=
+var poly []pair // the polyomino of the current path
 
-@ @<곁들인 표를 지운다@>=
+@ @<Forget the auxiliary tables@>=
 poly, cclass, fill = nil, nil, nil
 
-@ 명령 \.{a*}는 폴리오미노의 타일 모두에 주어진 타일을 곱한다. 이를테면
-\.{a*1,0}은 단위 타일을 곱하는 것이니 폴리오미노를 그냥 늘어놓는 셈이다.
+@ The command \.{a*} multiplies every tile of the polyomino by the given
+tile. For example, \.{a*1,0} multiplies by the unit tile, which simply lists
+the polyomino.
 
-@<나머지 명령들@>=
+@<The other commands@>=
 case 'a':
 	sc.get()
 	makePoly()
@@ -790,33 +847,36 @@ case 'a':
 	}
 	fmt.Println()
 
-@* 합동류.
-이제 가장 재미있는 대목, 두 타일이 합동인지 가리는 일이다.
+@* Congruence classes.
+Now for the most fun part: telling whether two tiles are congruent.
 
-이제 $Z=(2+2i)z$라 하자. 두 타일이 {\it 합동\/}이라 함은 하나에 $i$의 거듭제곱을 곱하고
-$Z$의 배수를 더해 다른 하나로 갈 수 있다는 뜻이다. 그러니 합동류를 셈하려면 타일을
-$Z$로 나눈 나머지로 줄인 다음, $i$를 곱해 만나는 넷을 한 무리로 묶으면 된다.
+Let $Z=(2+2i)z$. Two tiles are {\it congruent\/} if one can be turned into
+the other by multiplying by a power of $i$ and adding a multiple of $Z$. So
+to compute congruence classes, we reduce a tile to its remainder modulo $Z$
+and then group together the four that meet under multiplication by $i$.
 
-수 $Z$의 배수들이 이루는 격자를 다루기 좋은 기저로 바꾸는 것이 첫 일이다. 두 수
-$Z$와 $iZ$가 그 격자를 낳는데, 이 둘에 정수 조합을 거듭 먹여 $(U,0)$과 $(V_x,D)$ 꼴로 만든다.
-하나는 실수축에 눕고 다른 하나의 허수부는 $D$가 되게 하는 것이다---행렬로 치면
-에르미트 정규형이다. 그러면 나머지 줄이기가 간단해진다. 먼저 $(V_x,D)$의 배수를
-빼서 허수부를 $[0,D)$에 넣고, 그다음 $(U,0)$의 배수를 빼서 실수부를 $[0,U)$에 넣는다.
+The first job is to change the lattice of multiples of $Z$ to a convenient
+basis. The two numbers $Z$ and $iZ$ generate that lattice, and repeated
+integer combinations bring them to the form $(U,0)$ and $(V_x,D)$: one
+lies on the real axis and the other has imaginary part $D$---in matrix
+terms, Hermite normal form. Then reduction is simple. First subtract a
+multiple of $(V_x,D)$ to put the imaginary part in $[0,D)$, then a multiple
+of $(U,0)$ to put the real part in $[0,U)$.
 
-@ 기저를 얻는 방법은 허수부에 유클리드 호제법을 돌리는 것이다. 큰 쪽에서 작은 쪽을
-빼기를 되풀이하다 한쪽 허수부가 $0$이 되면 끝난다. 격자를 낳는 성질은 그동안
-그대로다.
+@ We get the basis by running Euclid's algorithm on the imaginary parts:
+keep subtracting the smaller from the larger until one imaginary part is
+$0$. The property of generating the lattice is preserved throughout.
 
-@<함수들@>=
+@<Functions@>=
 func makeClasses() {
 	if cclass != nil {
 		return
 	}
-	@<격자의 기저 |uu|와 |vv|를 얻는다@>@;
-	@<합동류 표를 채운다@>@;
+	@<Get the lattice basis |uu| and |vv|@>@;
+	@<Fill the table of congruence classes@>@;
 }
 
-@ @<격자의 기저 |uu|와 |vv|를 얻는다@>=
+@ @<Get the lattice basis |uu| and |vv|@>=
 uu = z.mul(pair{2, 2})
 vv = pair{-uu.y, uu.x}
 if uu.y < 0 {
@@ -835,20 +895,22 @@ if uu.x < 0 {
 	uu.x = -uu.x
 }
 
-@ @<전역 변수@>=
+@ @<Global variables@>=
 var (
-	cclass [][]int // 합동류 표
-	uu, vv pair    // 격자의 기저: |uu| 는 실수축에, |vv| 의 허수부는 $D$
+	cclass [][]int // the table of congruence classes
+	uu, vv pair    // the lattice basis: |uu| on the real axis, |vv| with imaginary part $D$
 )
 
-@ 표는 나머지로 줄인 점마다 한 칸씩이다. 줄인 결과의 실수부는 $[0,U)$, 허수부는
-$[0,D)$에 있고 두 좌표의 합은 홀수이므로, 허수부를 반으로 접어 |cclass[y>>1][x]|에
-넣으면 자리를 절반만 쓰고도 넉넉하다.
+@ The table has one slot per reduced point. A reduced result has real part
+in $[0,U)$ and imaginary part in $[0,D)$, and its two coordinates add up to
+an odd number, so folding the imaginary part in half and storing in
+|cclass[y>>1][x]| uses only half the space and is plenty.
 
-원본은 이 표를 크기 $256\times131072$짜리 정적 배열로 잡아 두었다. 정수 하나를
-$4$바이트로 쳐도 $134$메가바이트다. 여기서는 경로마다 꼭 필요한 만큼만 잡는다.
+The original made this table a static array of size $256\times131072$. Even
+at $4$ bytes per integer, that's $134$ megabytes. Here we allocate only as
+much as each path needs.
 
-@<합동류 표를 채운다@>=
+@<Fill the table of congruence classes@>=
 rows, cols := int(vv.y>>1), int(uu.x)
 cclass = make([][]int, rows)
 for j := range cclass {
@@ -857,12 +919,14 @@ for j := range cclass {
 		cclass[j][k] = -1
 	}
 }
-@<아직 번호가 없는 칸마다 새 합동류를 준다@>@;
+@<Give a new class to each slot that has no number yet@>@;
 
-@ 표를 훑다가 아직 번호가 없는 칸을 만나면 새 번호를 주고, 거기에 $i$, $i^2$, $i^3$을
-곱해 나오는 세 칸에도 같은 번호를 준다. 그 넷이 한 합동류다.
+@ While scanning the table, whenever we meet a slot with no number yet, we
+give it a new number, and give the same number to the three slots reached by
+multiplying by $i$, $i^2$, and $i^3$. Those four make up one congruence
+class.
 
-@<아직 번호가 없는 칸마다 새 합동류를 준다@>=
+@<Give a new class to each slot that has no number yet@>=
 c := 0
 for j := 0; j < rows; j++ {
 	for k := 0; k < cols; k++ {
@@ -879,9 +943,10 @@ for j := 0; j < rows; j++ {
 	}
 }
 
-@ 나머지 줄이기. 값을 받아 값을 돌려주므로 부른 쪽의 타일은 그대로 남는다.
+@ Reduction. It takes a value and returns a value, so the caller's tile is
+left as it was.
 
-@<함수들@>=
+@<Functions@>=
 func reduce(w pair) pair {
 	if w.y < 0 {
 		q := (vv.y - 1 - w.y) / vv.y
@@ -898,62 +963,67 @@ func reduce(w pair) pair {
 	return w
 }
 
-@ @<함수들@>=
+@ @<Functions@>=
 func classOf(w pair) int { return cclass[w.y>>1][w.x] }
 
-@ \.c 명령. 타일을 주면 그것 하나를, 주지 않으면 폴리오미노 전체를 보인다.
+@ The \.c command. Given a tile, it shows that one; otherwise it shows the
+whole polyomino.
 
-값이 $z=0$이면 $Z=0$이라 나눌 것이 없다. 원본은 이 경우를 살피지 않아 $0$으로 나누는데,
-기계에 따라 죽거나(x86) 엉뚱한 값을 뱉는다(ARM에서 실제로 그랬다). \GO/는 $0$으로
-나누면 반드시 패닉이므로 미리 막는다. 명령 \.{p0123}처럼 제자리로 돌아오는 경로가
-그런 경우다.
+When $z=0$ we have $Z=0$, and there's nothing to divide by. The original
+doesn't check for this case and divides by $0$, which either crashes (on
+x86) or spits out garbage (as it actually did on ARM), depending on the
+machine. In \GO/ dividing by $0$ always panics, so we head it off. A path
+that returns to its start, like \.{p0123}, is such a case.
 
-@<나머지 명령들@>=
+@<The other commands@>=
 case 'c':
 	sc.get()
 	if z.norm() == 0 {
-		fmt.Println("z가 0이라 합동류를 따질 수 없다!")
+		fmt.Println("Sorry, z is 0, so there are no congruence classes!")
 		break
 	}
 	makeClasses()
 	sc.skip()
 	if sc.eof() {
-		@<폴리오미노 전체의 합동류를 보인다@>@;
+		@<Show the classes of the whole polyomino@>@;
 		break
 	}
 	w, ok := sc.tile()
 	if !ok {
 		break
 	}
-	@<타일 하나의 합동류와 형을 보인다@>@;
+	@<Show the class and type of one tile@>@;
 
-@ 보이는 꼴은 `타일: 류\_형'이다. 원본은 이 자리에서 타일인지 아닌지를 살피지 않아,
-홀짝이 어긋난 값을 주면 엉뚱한 칸을 읽고 엉뚱한 번호를 답한다. 함수 |tile|이 이미 살피므로
-여기서는 그럴 일이 없다.
+@ The form shown is `tile is class\_type'. The original doesn't check here
+whether the value is a tile or not, so given a value of the wrong parity it
+reads the wrong slot and answers with a wrong number. Function |tile| has
+already checked, so that can't happen here.
 
-@<타일 하나의 합동류와 형을 보인다@>=
-fmt.Printf(" %d,%d: %d_%d\n", w.x, w.y, classOf(reduce(w)), w.typ())
+@<Show the class and type of one tile@>=
+fmt.Printf(" %d,%d is %d_%d\n", w.x, w.y, classOf(reduce(w)), w.typ())
 
-@ @<폴리오미노 전체의 합동류를 보인다@>=
+@ @<Show the classes of the whole polyomino@>=
 makePoly()
 for _, w := range poly {
-	@<타일 하나의 합동류와 형을 보인다@>@;
+	@<Show the class and type of one tile@>@;
 }
 
-@* 인수분해.
-경로가 {\it 판을 채운다\/}({\it plane-filling\/})는 것은 $s=\vert z\vert^2$이고 폴리오미노의
-타일들이 서로 합동이 아니라는 뜻이다. 그런 경로에서는 합동류마다 폴리오미노의 타일이
-꼭 하나씩 있으므로, 타일 $u$를 받으면 그것과 합동인 폴리오미노의 타일 $v$가 하나로
-정해진다. 그러면 $u=v*w$가 되는 $w$도 곱셈 식을 뒤집어 얻을 수 있다. 이것이
-\.f 명령이다.
+@* Factoring.
+A path is {\it plane-filling\/} if $s=\vert z\vert^2$ and the tiles of its
+polyomino are mutually incongruent. For such a path, each congruence class
+contains exactly one tile of the polyomino, so given a tile $u$, the tile
+$v$ of the polyomino congruent to it is uniquely determined. Then the $w$
+with $u=v*w$ can be obtained by turning the multiplication formula around.
+That's the \.f command.
 
-@<전역 변수@>=
-var fill []int // 합동류마다 폴리오미노의 타일 번호
+@<Global variables@>=
+var fill []int // for each congruence class, the number of its polyomino tile
 
-@ 표를 만들다가 같은 합동류에 타일이 둘 들어오면 판을 채우지 않는 경로다. 그때는
-표를 버린다---|fill|이 비어 있다는 것이 곧 ``판을 채우지 않는다''는 표시다.
+@ If, while building the table, two tiles land in the same congruence class,
+the path isn't plane-filling. Then we throw the table away---an empty |fill|
+is itself the sign for ``not plane-filling.''
 
-@<판을 채우는 경로인지 살펴본다@>=
+@<See whether the path is plane-filling@>=
 if fill == nil && z.norm() == int64(s) {
 	makePoly()
 	makeClasses()
@@ -971,14 +1041,14 @@ if fill == nil && z.norm() == int64(s) {
 	}
 }
 
-@ \.f는 한 번만 쪼개고 \.F는 되돌이에 들어설 때까지 쪼갠다.
+@ \.f factors just once, and \.F keeps factoring until cycling.
 
-@<나머지 명령들@>=
+@<The other commands@>=
 case 'f', 'F':
 	all := sc.get() == 'F'
-	@<판을 채우는 경로인지 살펴본다@>@;
+	@<See whether the path is plane-filling@>@;
 	if fill == nil {
-		fmt.Println("지금 경로는 판을 채우지 않는다!")
+		fmt.Println("Sorry, the current path isn't plane-filling!")
 		break
 	}
 	u, ok := sc.tile()
@@ -987,28 +1057,30 @@ case 'f', 'F':
 	}
 	cyc := []pair{u}
 	for {
-		@<|u|를 |v*w|로 쪼갠다@>@;
+		@<Factor |u| as |v*w|@>@;
 		if !all {
 			break
 		}
-		@<되돌이에 들어섰으면 그만둔다@>@;
+		@<Stop if we've started cycling@>@;
 		u = w
 	}
 
-@ 쪼개는 식은 곱셈 식을 뒤집은 것이다. 타일 $u$와 합동인 폴리오미노의 타일 $v$를 찾고,
-두 형의 차이 $k$만큼 되돌린 다음 $z$로 나눈다. 이론은 ``다이아몬드와 용'' 노트에 있다.
+@ The factoring formula is the multiplication formula turned around. Find
+the tile $v$ of the polyomino congruent to $u$, turn back by the difference
+$k$ of the two types, and divide by $z$. The theory is in the ``diamonds and
+dragons'' notes.
 
-@<|u|를 |v*w|로 쪼갠다@>=
+@<Factor |u| as |v*w|@>=
 v := poly[fill[classOf(reduce(u))]]
 k := (u.typ() - v.typ()) & 3
 e := u.sub(v.mul(ipower[(-k)&3])).div(z)
 w := e.add(ipower[(-k)&3])
 fmt.Printf(" %d,%d = %d,%d * %d,%d\n", u.x, u.y, v.x, v.y, w.x, w.y)
 
-@ |cyc[0]|에는 지금까지 본 것 가운데 가장 작은 것을 둔다. 크기가 $\vert w\vert=1$이면
-$1*w=w$이므로 더 쪼갤 것이 없다.
+@ We keep in |cyc[0]| the smallest one seen so far. If $\vert w\vert=1$,
+then $1*w=w$, so there's nothing more to factor.
 
-@<되돌이에 들어섰으면 그만둔다@>=
+@<Stop if we've started cycling@>=
 if w.norm() == 1 {
 	break
 }
@@ -1028,48 +1100,49 @@ if w.norm() < cyc[0].norm() {
 	cyc = append(cyc, w)
 }
 
-@* 그림 그리기.
-마지막으로, 일반화된 용 곡선을 눈으로 볼 수 있게 {\logo METAPOST} 명령을 뱉는다.
-접기열의 \.D와 \.U를 그대로 {\logo METAPOST}의 매크로 이름으로 쓰는 것이 재치 있다.
-매크로 하나가 붓을 $90^\circ$ 틀고 한 칸 긋는다.
+@* Drawing pictures.
+Finally, so that generalized dragon curves can be seen with the eyes, we
+output {\logo METAPOST} commands. A clever touch is using the \.D and \.U of
+the folding sequence directly as the names of {\logo METAPOST} macros. Each
+macro turns the pen by $90^\circ$ and draws one step.
 
-@<상수@>=
-const mpFile = "/tmp/dragon-calc.mp" // 그림을 적을 곳
+@<Constants@>=
+const mpFile = "/tmp/dragon-calc.mp" // where to write the pictures
 
-@ @<전역 변수@>=
+@ @<Global variables@>=
 var (
-	out   *os.File // {\logo METAPOST} 출력
-	count int      // 지금까지 뱉은 그림의 수
+	out   *os.File // {\logo METAPOST} output
+	count int      // number of pictures output so far
 )
 
-@ 첫 그림을 뱉을 때 파일을 열면서 머리말을 적는다. 눈금 |rr|를 고치면 그림 크기가
-달라진다.
+@ When we output the first picture, we open the file and write the preamble.
+Changing the unit |rr| changes the size of the pictures.
 
-@<함수들@>=
+@<Functions@>=
 func openOut() {
 	if out != nil {
 		return
 	}
 	f, err := os.Create(mpFile)
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "%s에 그림을 적을 수 없다!\n", mpFile)
+		fmt.Fprintf(os.Stderr, "Oops, I can't open %s for output! Have to quit...\n", mpFile)
 		os.Exit(1)
 	}
 	out = f
 	fmt.Fprint(out, preamble)
 }
 
-@ @<상수@>=
-const preamble = `% 용 곡선 계산기가 뱉은 그림
-numeric dd; pair rr,ww,zz; rr=(10bp,0); % 원하면 rr를 고치라
+@ @<Constants@>=
+const preamble = `% Output from DRAGON-CALC
+numeric dd; pair rr,ww,zz; rr=(10bp,0); % adjust rr if desired!
 def D = dd:=dd+90; ww:=zz; zz:=ww+rr rotated dd; draw ww--zz; enddef;
 def U = dd:=dd-90; ww:=zz; zz:=ww+rr rotated dd; draw ww--zz; enddef;
 def O = zz:=origin; dd:=-90; D; enddef;
 `
 
-@ \.m 명령. 접기열을 한 줄에 서른두 개씩 끊어 적는다.
+@ The \.m command. The folding sequence is written thirty-two to a line.
 
-@<나머지 명령들@>=
+@<The other commands@>=
 case 'm':
 	sc.get()
 	openOut()
@@ -1083,14 +1156,14 @@ case 'm':
 	}
 	fmt.Fprint(out, ";\nendfig;\n")
 
-@ 그만둘 때 파일을 닫는다. 그림을 하나도 뱉지 않았으면 파일을 열지도 않았을 테니
-할 일이 없다.
+@ When quitting we close the file. If no picture was ever output, the file
+was never even opened, so there's nothing to do.
 
-@<{\logo METAPOST} 파일을 닫는다@>=
+@<Close the {\logo METAPOST} file@>=
 if out != nil {
 	fmt.Fprint(out, "\nbye.\n")
 	out.Close()
-	fmt.Fprintf(os.Stderr, "경로 %d개의 그림을 %s에 적었다.\n", count, mpFile)
+	fmt.Fprintf(os.Stderr, "METAPOST output for %d paths written on %s.\n", count, mpFile)
 }
 
-@* 색인.
+@* Index.

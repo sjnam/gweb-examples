@@ -1,4 +1,4 @@
-//line dragon-calc/dragon-calc.gw:148
+//line dragon-calc/dragon-calc.gw:167
 package main
 
 import (
@@ -8,69 +8,69 @@ import (
 	"os"
 )
 
-//line dragon-calc/dragon-calc.gw:336
+//line dragon-calc/dragon-calc.gw:361
 const (
-	echoIncl  = 1 << 0 // 포함한 파일의 명령을 되울릴까?
-	tellFolds = 1 << 1 // 방향을 받으면 접기열도 보일까?
-	tellDirs  = 1 << 2 // 접기열을 받으면 방향도 보일까?
+	echoIncl  = 1 << 0 // echo the commands of an included file?
+	tellFolds = 1 << 1 // show the folding sequence when given directions?
+	tellDirs  = 1 << 2 // show the directions when given a folding sequence?
 )
 
-//line dragon-calc/dragon-calc.gw:398
-const maxm = 1 << 15 // 다룰 수 있는 가장 긴 경로
+//line dragon-calc/dragon-calc.gw:426
+const maxm = 1 << 15 // the longest path we can handle
 
-//line dragon-calc/dragon-calc.gw:1037
-const mpFile = "/tmp/dragon-calc.mp" // 그림을 적을 곳
+//line dragon-calc/dragon-calc.gw:1110
+const mpFile = "/tmp/dragon-calc.mp" // where to write the pictures
 
-//line dragon-calc/dragon-calc.gw:1063
-const preamble = `% 용 곡선 계산기가 뱉은 그림
-numeric dd; pair rr,ww,zz; rr=(10bp,0); % 원하면 rr를 고치라
+//line dragon-calc/dragon-calc.gw:1136
+const preamble = `% Output from DRAGON-CALC
+numeric dd; pair rr,ww,zz; rr=(10bp,0); % adjust rr if desired!
 def D = dd:=dd+90; ww:=zz; zz:=ww+rr rotated dd; draw ww--zz; enddef;
 def U = dd:=dd-90; ww:=zz; zz:=ww+rr rotated dd; draw ww--zz; enddef;
 def O = zz:=origin; dd:=-90; D; enddef;
 `
 
-//line dragon-calc/dragon-calc.gw:219
+//line dragon-calc/dragon-calc.gw:241
 type scanner struct {
-	buf string // 명령 한 줄
-	p   int    // 다음에 읽을 자리
+	buf string // one command line
+	p   int    // the position to read next
 }
 
-//line dragon-calc/dragon-calc.gw:680
+//line dragon-calc/dragon-calc.gw:730
 type pair struct{ x, y int64 }
 
-//line dragon-calc/dragon-calc.gw:343
-var vbose int // 말수
+//line dragon-calc/dragon-calc.gw:368
+var vbose int // level of verbosity
 
-//line dragon-calc/dragon-calc.gw:386
+//line dragon-calc/dragon-calc.gw:413
 var (
-	dir  []byte // 현재 경로의 방향들 (0..3)
-	fold []byte // 현재 경로의 접기열 (D/U), 길이는 s-1
-	s    int    // 현재 경로의 길이
-	z    pair   // 경로의 끝점
+	dir  []byte // the directions of the current path (0..3)
+	fold []byte // the folding sequence of the current path (D/U), of length s-1
+	s    int    // length of the current path
+	z    pair   // endpoint of the path
 )
 
-//line dragon-calc/dragon-calc.gw:685
+//line dragon-calc/dragon-calc.gw:736
 var ipower = [4]pair{{1, 0}, {0, 1}, {-1, 0}, {0, -1}}
 
-//line dragon-calc/dragon-calc.gw:768
-var poly []pair // 현재 경로의 폴리오미노
+//line dragon-calc/dragon-calc.gw:824
+var poly []pair // the polyomino of the current path
 
-//line dragon-calc/dragon-calc.gw:839
+//line dragon-calc/dragon-calc.gw:899
 var (
-	cclass [][]int // 합동류 표
-	uu, vv pair    // 격자의 기저: |uu| 는 실수축에, |vv| 의 허수부는 $D$
+	cclass [][]int // the table of congruence classes
+	uu, vv pair    // the lattice basis: |uu| on the real axis, |vv| with imaginary part $D$
 )
 
-//line dragon-calc/dragon-calc.gw:951
-var fill []int // 합동류마다 폴리오미노의 타일 번호
+//line dragon-calc/dragon-calc.gw:1020
+var fill []int // for each congruence class, the number of its polyomino tile
 
-//line dragon-calc/dragon-calc.gw:1040
+//line dragon-calc/dragon-calc.gw:1113
 var (
-	out   *os.File // {\logo METAPOST} 출력
-	count int      // 지금까지 뱉은 그림의 수
+	out   *os.File // {\logo METAPOST} output
+	count int      // number of pictures output so far
 )
 
-//line dragon-calc/dragon-calc.gw:229
+//line dragon-calc/dragon-calc.gw:251
 func (sc *scanner) eof() bool { return sc.p >= len(sc.buf) }
 
 func (sc *scanner) peek() byte {
@@ -96,7 +96,7 @@ func (sc *scanner) skip() {
 
 func (sc *scanner) rest() string { return sc.buf[sc.p:] }
 
-//line dragon-calc/dragon-calc.gw:257
+//line dragon-calc/dragon-calc.gw:279
 func (sc *scanner) num() int64 {
 	sc.skip()
 	neg := sc.peek() == '-'
@@ -114,18 +114,18 @@ func (sc *scanner) num() int64 {
 	return k
 }
 
-//line dragon-calc/dragon-calc.gw:279
+//line dragon-calc/dragon-calc.gw:301
 func (sc *scanner) must(c byte) bool {
 	sc.skip()
 	if sc.peek() != c {
-		fmt.Println("무슨 말씀인지 모르겠다!")
+		fmt.Println("Sorry, I don't understand that command!")
 		return false
 	}
 	sc.p++
 	return true
 }
 
-//line dragon-calc/dragon-calc.gw:293
+//line dragon-calc/dragon-calc.gw:316
 func (sc *scanner) tile() (pair, bool) {
 	var v pair
 	v.x = sc.num()
@@ -134,23 +134,23 @@ func (sc *scanner) tile() (pair, bool) {
 	}
 	v.y = sc.num()
 	if (v.x+v.y)&1 == 0 {
-		fmt.Printf("타일이 아니다: %d,%d\n", v.x, v.y)
+		fmt.Printf("Bad tile (%d,%d)!\n", v.x, v.y)
 		return v, false
 	}
 	return v, true
 }
 
-//line dragon-calc/dragon-calc.gw:403
+//line dragon-calc/dragon-calc.gw:432
 func reset() {
 	s, dir, fold, z = 1, []byte{0}, nil, pair{1, 0}
 
-//line dragon-calc/dragon-calc.gw:771
+//line dragon-calc/dragon-calc.gw:827
 	poly, cclass, fill = nil, nil, nil
 
-//line dragon-calc/dragon-calc.gw:406
+//line dragon-calc/dragon-calc.gw:435
 }
 
-//line dragon-calc/dragon-calc.gw:691
+//line dragon-calc/dragon-calc.gw:743
 func (a pair) add(b pair) pair { return pair{a.x + b.x, a.y + b.y} }
 
 func (a pair) sub(b pair) pair { return pair{a.x - b.x, a.y - b.y} }
@@ -166,17 +166,17 @@ func (a pair) div(b pair) pair {
 
 func (a pair) norm() int64 { return a.x*a.x + a.y*a.y }
 
-//line dragon-calc/dragon-calc.gw:712
+//line dragon-calc/dragon-calc.gw:765
 func (w pair) typ() int { return int((w.x&1 + (w.x+w.y)&2 + 3) & 3) }
 
-//line dragon-calc/dragon-calc.gw:720
+//line dragon-calc/dragon-calc.gw:775
 func fprod(v, w pair) pair {
 	d := w.typ()
 	e := w.add(ipower[(2-d)&3])
 	return ipower[(-d)&3].mul(v).add(z.mul(e))
 }
 
-//line dragon-calc/dragon-calc.gw:754
+//line dragon-calc/dragon-calc.gw:810
 func makePoly() {
 	if poly != nil {
 		return
@@ -190,13 +190,13 @@ func makePoly() {
 	}
 }
 
-//line dragon-calc/dragon-calc.gw:811
+//line dragon-calc/dragon-calc.gw:871
 func makeClasses() {
 	if cclass != nil {
 		return
 	}
 
-//line dragon-calc/dragon-calc.gw:820
+//line dragon-calc/dragon-calc.gw:880
 	uu = z.mul(pair{2, 2})
 	vv = pair{-uu.y, uu.x}
 	if uu.y < 0 {
@@ -215,9 +215,9 @@ func makeClasses() {
 		uu.x = -uu.x
 	}
 
-//line dragon-calc/dragon-calc.gw:816
+//line dragon-calc/dragon-calc.gw:876
 
-//line dragon-calc/dragon-calc.gw:852
+//line dragon-calc/dragon-calc.gw:914
 	rows, cols := int(vv.y>>1), int(uu.x)
 	cclass = make([][]int, rows)
 	for j := range cclass {
@@ -227,7 +227,7 @@ func makeClasses() {
 		}
 	}
 
-//line dragon-calc/dragon-calc.gw:866
+//line dragon-calc/dragon-calc.gw:930
 	c := 0
 	for j := 0; j < rows; j++ {
 		for k := 0; k < cols; k++ {
@@ -244,10 +244,10 @@ func makeClasses() {
 		}
 	}
 
-//line dragon-calc/dragon-calc.gw:817
+//line dragon-calc/dragon-calc.gw:877
 }
 
-//line dragon-calc/dragon-calc.gw:885
+//line dragon-calc/dragon-calc.gw:950
 func reduce(w pair) pair {
 	if w.y < 0 {
 		q := (vv.y - 1 - w.y) / vv.y
@@ -264,38 +264,38 @@ func reduce(w pair) pair {
 	return w
 }
 
-//line dragon-calc/dragon-calc.gw:902
+//line dragon-calc/dragon-calc.gw:967
 func classOf(w pair) int { return cclass[w.y>>1][w.x] }
 
-//line dragon-calc/dragon-calc.gw:1049
+//line dragon-calc/dragon-calc.gw:1122
 func openOut() {
 	if out != nil {
 		return
 	}
 	f, err := os.Create(mpFile)
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "%s에 그림을 적을 수 없다!\n", mpFile)
+		fmt.Fprintf(os.Stderr, "Oops, I can't open %s for output! Have to quit...\n", mpFile)
 		os.Exit(1)
 	}
 	out = f
 	fmt.Fprint(out, preamble)
 }
 
-//line dragon-calc/dragon-calc.gw:162
+//line dragon-calc/dragon-calc.gw:181
 func main() {
 	reset()
 	stdin := bufio.NewScanner(os.Stdin)
 	var incl *bufio.Scanner
-	status := 0 // 종료 부호
+	status := 0 // exit status
 commands:
 	for {
 		var line string
 
-//line dragon-calc/dragon-calc.gw:191
+//line dragon-calc/dragon-calc.gw:213
 		if incl != nil {
 			if !incl.Scan() {
 				if err := incl.Err(); err != nil {
-					fmt.Printf("파일을 끝까지 읽지 못했다: %v\n", err)
+					fmt.Printf("Couldn't read the file to the end: %v\n", err)
 				}
 				incl = nil
 				continue
@@ -308,7 +308,7 @@ commands:
 			fmt.Print("> ")
 			if !stdin.Scan() {
 				if err := stdin.Err(); err != nil {
-					fmt.Fprintf(os.Stderr, "\n명령을 읽다가 탈이 났다: %v\n", err)
+					fmt.Fprintf(os.Stderr, "\nError while reading commands: %v\n", err)
 					status = 1
 				}
 				break commands
@@ -316,14 +316,14 @@ commands:
 			line = stdin.Text()
 		}
 
-//line dragon-calc/dragon-calc.gw:171
+//line dragon-calc/dragon-calc.gw:190
 		sc := &scanner{buf: line}
 
-//line dragon-calc/dragon-calc.gw:312
+//line dragon-calc/dragon-calc.gw:337
 		sc.skip()
 		if sc.eof() {
 			if incl == nil {
-				fmt.Println("명령을 입력하시라. 그만두려면 q.")
+				fmt.Println("Please type a command, or say q to quit.")
 			}
 			continue
 		}
@@ -334,9 +334,9 @@ commands:
 			continue
 		case 'i':
 
-//line dragon-calc/dragon-calc.gw:349
+//line dragon-calc/dragon-calc.gw:375
 			if incl != nil {
-				fmt.Println("파일 안에서 또 파일을 부를 수는 없다.")
+				fmt.Println("Sorry; you can't include one file in another.")
 				continue
 			}
 			sc.get()
@@ -344,58 +344,58 @@ commands:
 			name := sc.rest()
 			data, err := os.ReadFile(name)
 			if err != nil {
-				fmt.Printf("파일 `%s'를 읽을 수 없다!\n", name)
+				fmt.Printf("Sorry --- I couldn't open file `%s' for reading!\n", name)
 				continue
 			}
 			incl = bufio.NewScanner(bytes.NewReader(data))
 			continue
 
-//line dragon-calc/dragon-calc.gw:326
+//line dragon-calc/dragon-calc.gw:351
 		case 'v':
 			sc.get()
 			vbose = int(sc.num())
 
-//line dragon-calc/dragon-calc.gw:412
+//line dragon-calc/dragon-calc.gw:442
 		case 'p':
 			sc.get()
 			var nd []byte
 			for c := sc.peek(); c >= '0' && c <= '3'; c = sc.peek() {
 
-//line dragon-calc/dragon-calc.gw:426
+//line dragon-calc/dragon-calc.gw:457
 				if len(nd) == 0 && c != '0' {
-					fmt.Println("경로는 방향 0에서 시작해야 한다!")
+					fmt.Println("A path must start in direction 0!")
 					nd = []byte{0}
 					break
 				}
 				if (int(c-'0')^len(nd))&1 != 0 {
-					fmt.Printf("짝홀이 어긋난 방향이다: %c\n", c)
+					fmt.Printf("Direction %c in this path has bad parity!\n", c)
 					nd = []byte{0}
 					break
 				}
 
-//line dragon-calc/dragon-calc.gw:417
+//line dragon-calc/dragon-calc.gw:447
 				nd = append(nd, c-'0')
 				sc.get()
 			}
 
-//line dragon-calc/dragon-calc.gw:438
+//line dragon-calc/dragon-calc.gw:469
 			if len(nd) > maxm {
 
-//line dragon-calc/dragon-calc.gw:449
-				fmt.Printf("경로가 %d보다 길어지면 감당할 수 없다!\n", maxm)
+//line dragon-calc/dragon-calc.gw:480
+				fmt.Printf("Sorry, I can't deal with paths longer than %d!\n", maxm)
 
-//line dragon-calc/dragon-calc.gw:440
+//line dragon-calc/dragon-calc.gw:471
 				nd = nd[:1]
 			}
 			dir, s = nd, len(nd)
 
-//line dragon-calc/dragon-calc.gw:452
+//line dragon-calc/dragon-calc.gw:483
 			z = pair{}
 			for _, d := range dir {
 				z = z.add(ipower[d])
 			}
 
-//line dragon-calc/dragon-calc.gw:461
+//line dragon-calc/dragon-calc.gw:493
 			fold = make([]byte, 0, s)
 			for j := 0; j+1 < s; j++ {
 				if (int(dir[j+1])-int(dir[j]))&2 != 0 {
@@ -405,15 +405,15 @@ commands:
 				}
 			}
 
-//line dragon-calc/dragon-calc.gw:512
+//line dragon-calc/dragon-calc.gw:547
 			if vbose&tellFolds != 0 {
 				fmt.Printf(" %s,", fold)
 			}
 
-//line dragon-calc/dragon-calc.gw:527
+//line dragon-calc/dragon-calc.gw:563
 			fmt.Printf(" s=%d, z=", s)
 
-//line dragon-calc/dragon-calc.gw:536
+//line dragon-calc/dragon-calc.gw:573
 			if z.x != 0 {
 				fmt.Print(z.x)
 			} else if z.y == 0 {
@@ -430,13 +430,13 @@ commands:
 				fmt.Printf("-%di", -z.y)
 			}
 
-//line dragon-calc/dragon-calc.gw:529
+//line dragon-calc/dragon-calc.gw:565
 			fmt.Println()
 
-//line dragon-calc/dragon-calc.gw:771
+//line dragon-calc/dragon-calc.gw:827
 			poly, cclass, fill = nil, nil, nil
 
-//line dragon-calc/dragon-calc.gw:473
+//line dragon-calc/dragon-calc.gw:505
 		case 'D', 'U':
 			var nf []byte
 			for c := sc.peek(); c == 'D' || c == 'U'; c = sc.peek() {
@@ -445,15 +445,15 @@ commands:
 			}
 			if len(nf)+1 > maxm {
 
-//line dragon-calc/dragon-calc.gw:449
-				fmt.Printf("경로가 %d보다 길어지면 감당할 수 없다!\n", maxm)
+//line dragon-calc/dragon-calc.gw:480
+				fmt.Printf("Sorry, I can't deal with paths longer than %d!\n", maxm)
 
-//line dragon-calc/dragon-calc.gw:481
+//line dragon-calc/dragon-calc.gw:513
 				nf = nil
 			}
 			fold, s = nf, len(nf)+1
 
-//line dragon-calc/dragon-calc.gw:493
+//line dragon-calc/dragon-calc.gw:527
 			dir = make([]byte, s)
 			z = pair{}
 			cur := 0
@@ -469,9 +469,9 @@ commands:
 				}
 			}
 
-//line dragon-calc/dragon-calc.gw:485
-
 //line dragon-calc/dragon-calc.gw:517
+
+//line dragon-calc/dragon-calc.gw:552
 			if vbose&tellDirs != 0 {
 				fmt.Print(" ")
 				for _, d := range dir {
@@ -479,12 +479,12 @@ commands:
 				}
 			}
 
-//line dragon-calc/dragon-calc.gw:486
+//line dragon-calc/dragon-calc.gw:518
 
-//line dragon-calc/dragon-calc.gw:527
+//line dragon-calc/dragon-calc.gw:563
 			fmt.Printf(" s=%d, z=", s)
 
-//line dragon-calc/dragon-calc.gw:536
+//line dragon-calc/dragon-calc.gw:573
 			if z.x != 0 {
 				fmt.Print(z.x)
 			} else if z.y == 0 {
@@ -501,13 +501,13 @@ commands:
 				fmt.Printf("-%di", -z.y)
 			}
 
-//line dragon-calc/dragon-calc.gw:529
+//line dragon-calc/dragon-calc.gw:565
 			fmt.Println()
 
-//line dragon-calc/dragon-calc.gw:771
+//line dragon-calc/dragon-calc.gw:827
 			poly, cclass, fill = nil, nil, nil
 
-//line dragon-calc/dragon-calc.gw:607
+//line dragon-calc/dragon-calc.gw:652
 		case '*':
 			sc.get()
 			var nf []byte
@@ -519,7 +519,7 @@ commands:
 				}
 			case c == '0':
 
-//line dragon-calc/dragon-calc.gw:628
+//line dragon-calc/dragon-calc.gw:674
 				prev := sc.get()
 				for c := sc.peek(); c >= '0' && c <= '3' && (c^prev)&1 != 0; c = sc.peek() {
 					if (int(c)-int(prev))&2 != 0 {
@@ -531,21 +531,21 @@ commands:
 					sc.get()
 				}
 
-//line dragon-calc/dragon-calc.gw:618
+//line dragon-calc/dragon-calc.gw:663
 			default:
-				fmt.Println("무엇을 곱하라는 것인지 모르겠다!")
+				fmt.Println("Improper multiplication!")
 				break
 			}
 
-//line dragon-calc/dragon-calc.gw:646
+//line dragon-calc/dragon-calc.gw:693
 			j := s - 1
 			for _, c := range nf {
 				if len(fold)+s >= maxm {
 
-//line dragon-calc/dragon-calc.gw:449
-					fmt.Printf("경로가 %d보다 길어지면 감당할 수 없다!\n", maxm)
+//line dragon-calc/dragon-calc.gw:480
+					fmt.Printf("Sorry, I can't deal with paths longer than %d!\n", maxm)
 
-//line dragon-calc/dragon-calc.gw:650
+//line dragon-calc/dragon-calc.gw:697
 					reset()
 					break
 				}
@@ -562,7 +562,7 @@ commands:
 			}
 			s = len(fold) + 1
 
-//line dragon-calc/dragon-calc.gw:493
+//line dragon-calc/dragon-calc.gw:527
 			dir = make([]byte, s)
 			z = pair{}
 			cur := 0
@@ -578,12 +578,12 @@ commands:
 				}
 			}
 
-//line dragon-calc/dragon-calc.gw:512
+//line dragon-calc/dragon-calc.gw:547
 			if vbose&tellFolds != 0 {
 				fmt.Printf(" %s,", fold)
 			}
 
-//line dragon-calc/dragon-calc.gw:517
+//line dragon-calc/dragon-calc.gw:552
 			if vbose&tellDirs != 0 {
 				fmt.Print(" ")
 				for _, d := range dir {
@@ -591,10 +591,10 @@ commands:
 				}
 			}
 
-//line dragon-calc/dragon-calc.gw:527
+//line dragon-calc/dragon-calc.gw:563
 			fmt.Printf(" s=%d, z=", s)
 
-//line dragon-calc/dragon-calc.gw:536
+//line dragon-calc/dragon-calc.gw:573
 			if z.x != 0 {
 				fmt.Print(z.x)
 			} else if z.y == 0 {
@@ -611,13 +611,13 @@ commands:
 				fmt.Printf("-%di", -z.y)
 			}
 
-//line dragon-calc/dragon-calc.gw:529
+//line dragon-calc/dragon-calc.gw:565
 			fmt.Println()
 
-//line dragon-calc/dragon-calc.gw:771
+//line dragon-calc/dragon-calc.gw:827
 			poly, cclass, fill = nil, nil, nil
 
-//line dragon-calc/dragon-calc.gw:730
+//line dragon-calc/dragon-calc.gw:785
 		default:
 			v, ok := sc.tile()
 			if !ok {
@@ -633,7 +633,7 @@ commands:
 			u := fprod(v, w)
 			fmt.Printf(" %d,%d\n", u.x, u.y)
 
-//line dragon-calc/dragon-calc.gw:777
+//line dragon-calc/dragon-calc.gw:834
 		case 'a':
 			sc.get()
 			makePoly()
@@ -650,28 +650,28 @@ commands:
 			}
 			fmt.Println()
 
-//line dragon-calc/dragon-calc.gw:912
+//line dragon-calc/dragon-calc.gw:979
 		case 'c':
 			sc.get()
 			if z.norm() == 0 {
-				fmt.Println("z가 0이라 합동류를 따질 수 없다!")
+				fmt.Println("Sorry, z is 0, so there are no congruence classes!")
 				break
 			}
 			makeClasses()
 			sc.skip()
 			if sc.eof() {
 
-//line dragon-calc/dragon-calc.gw:938
+//line dragon-calc/dragon-calc.gw:1006
 				makePoly()
 				for _, w := range poly {
 
-//line dragon-calc/dragon-calc.gw:935
-					fmt.Printf(" %d,%d: %d_%d\n", w.x, w.y, classOf(reduce(w)), w.typ())
+//line dragon-calc/dragon-calc.gw:1003
+					fmt.Printf(" %d,%d is %d_%d\n", w.x, w.y, classOf(reduce(w)), w.typ())
 
-//line dragon-calc/dragon-calc.gw:941
+//line dragon-calc/dragon-calc.gw:1009
 				}
 
-//line dragon-calc/dragon-calc.gw:922
+//line dragon-calc/dragon-calc.gw:989
 				break
 			}
 			w, ok := sc.tile()
@@ -679,14 +679,14 @@ commands:
 				break
 			}
 
-//line dragon-calc/dragon-calc.gw:935
-			fmt.Printf(" %d,%d: %d_%d\n", w.x, w.y, classOf(reduce(w)), w.typ())
+//line dragon-calc/dragon-calc.gw:1003
+			fmt.Printf(" %d,%d is %d_%d\n", w.x, w.y, classOf(reduce(w)), w.typ())
 
-//line dragon-calc/dragon-calc.gw:977
+//line dragon-calc/dragon-calc.gw:1047
 		case 'f', 'F':
 			all := sc.get() == 'F'
 
-//line dragon-calc/dragon-calc.gw:957
+//line dragon-calc/dragon-calc.gw:1027
 			if fill == nil && z.norm() == int64(s) {
 				makePoly()
 				makeClasses()
@@ -704,9 +704,9 @@ commands:
 				}
 			}
 
-//line dragon-calc/dragon-calc.gw:980
+//line dragon-calc/dragon-calc.gw:1050
 			if fill == nil {
-				fmt.Println("지금 경로는 판을 채우지 않는다!")
+				fmt.Println("Sorry, the current path isn't plane-filling!")
 				break
 			}
 			u, ok := sc.tile()
@@ -716,19 +716,19 @@ commands:
 			cyc := []pair{u}
 			for {
 
-//line dragon-calc/dragon-calc.gw:1002
+//line dragon-calc/dragon-calc.gw:1074
 				v := poly[fill[classOf(reduce(u))]]
 				k := (u.typ() - v.typ()) & 3
 				e := u.sub(v.mul(ipower[(-k)&3])).div(z)
 				w := e.add(ipower[(-k)&3])
 				fmt.Printf(" %d,%d = %d,%d * %d,%d\n", u.x, u.y, v.x, v.y, w.x, w.y)
 
-//line dragon-calc/dragon-calc.gw:991
+//line dragon-calc/dragon-calc.gw:1061
 				if !all {
 					break
 				}
 
-//line dragon-calc/dragon-calc.gw:1012
+//line dragon-calc/dragon-calc.gw:1084
 				if w.norm() == 1 {
 					break
 				}
@@ -748,11 +748,11 @@ commands:
 					cyc = append(cyc, w)
 				}
 
-//line dragon-calc/dragon-calc.gw:995
+//line dragon-calc/dragon-calc.gw:1065
 				u = w
 			}
 
-//line dragon-calc/dragon-calc.gw:1073
+//line dragon-calc/dragon-calc.gw:1146
 		case 'm':
 			sc.get()
 			openOut()
@@ -766,27 +766,27 @@ commands:
 			}
 			fmt.Fprint(out, ";\nendfig;\n")
 
-//line dragon-calc/dragon-calc.gw:330
+//line dragon-calc/dragon-calc.gw:355
 		}
 
-//line dragon-calc/dragon-calc.gw:173
+//line dragon-calc/dragon-calc.gw:192
 
-//line dragon-calc/dragon-calc.gw:368
+//line dragon-calc/dragon-calc.gw:394
 		sc.skip()
 		if !sc.eof() {
-			fmt.Printf("명령 뒤에 남은 것은 무시했다: %s\n", sc.rest())
+			fmt.Printf("Junk at end of command has been ignored: %s\n", sc.rest())
 		}
 
-//line dragon-calc/dragon-calc.gw:174
+//line dragon-calc/dragon-calc.gw:193
 	}
 
-//line dragon-calc/dragon-calc.gw:1090
+//line dragon-calc/dragon-calc.gw:1163
 	if out != nil {
 		fmt.Fprint(out, "\nbye.\n")
 		out.Close()
-		fmt.Fprintf(os.Stderr, "경로 %d개의 그림을 %s에 적었다.\n", count, mpFile)
+		fmt.Fprintf(os.Stderr, "METAPOST output for %d paths written on %s.\n", count, mpFile)
 	}
 
-//line dragon-calc/dragon-calc.gw:176
+//line dragon-calc/dragon-calc.gw:195
 	os.Exit(status)
 }

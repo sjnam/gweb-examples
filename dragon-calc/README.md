@@ -3,7 +3,7 @@
 An interactive calculator for Dekking's generalized dragon curves and the tile
 computations in his note *Diamonds and dragons*.
 
-- Document: [dragon-calc.gw](dragon-calc.gw)
+- Document: [dragon-calc.gw](dragon-calc.gw), in English
 - Based on: Knuth's 2010 CWEB program
 - Figures: two MetaPost figures
 
