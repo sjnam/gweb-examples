@@ -3,7 +3,7 @@
 Finds all *perfect digital invariants* of order m: integers equal to the sum of
 the m-th powers of their own digits, such as 153 = 1³ + 5³ + 3³.
 
-- Document: [back-pdi.gw](back-pdi.gw)
+- Document: [back-pdi.gw](back-pdi.gw), in English
 - Based on: Knuth's CWEB program
 - Figures: one MetaPost figure
 
