@@ -16,7 +16,7 @@ To rebuild after editing a `.gw` file, you need `gtangle`, `gweave`, and luatex
 
 ```sh
 make ziptree      # ziptree/ziptree.go + ziptree/ziptree_test.go + ziptree/ziptree.pdf
-make matula-big   # change-file variant: matula/matula-big/matula.go + matula/matula-big/matula.pdf
+make wordcube-par # change-file variant: wordcube/wordcube-par/wordcube.go + wordcube/wordcube-par/wordcube.pdf
 make all          # every example (except the change-file variants)
 make clean        # remove intermediate files and change-file variants
 ```
@@ -32,8 +32,6 @@ make clean        # remove intermediate files and change-file variants
 * [back-pi-day](back-pi-day) — Solves Johan de Ruiter's 2018 Pi Day puzzle.
 * [back-skeleton](back-skeleton) — Constructs Junya Take's skeleton
   multiplication puzzles.
-* [perfect-partition-square](perfect-partition-square) — Michael Keller's
-  puzzle of packing the 14 partitions of 7 into a 7×7 square.
 
 ### Chessboards
 
@@ -41,8 +39,6 @@ make clean        # remove intermediate files and change-file variants
   counting solutions of the N queens problem.
 * [nqueens-takaken](nqueens-takaken) — Squeezes more out of N queens with
   Takaken's eight symmetries and goroutines.
-* [back-warnsdorf](back-warnsdorf) — Explores knight's tours that follow
-  Warnsdorf's rule, including every branch at ties.
 * [perec](perec) — Reconstructs Georges Perec's *Life: A User's Manual* from
   its two constraints.
 
@@ -54,13 +50,6 @@ make clean        # remove intermediate files and change-file variants
   constraints of a digraph along a Gray path.
 * [spiders](spiders) — Solves the problem of `koda-ruskey` and `li-ruskey`
   from the other side, closing the trilogy.
-
-### Graphs and trees
-
-* [hopcroft-karp](hopcroft-karp) — Finds a maximum matching in a bipartite
-  graph with the Hopcroft–Karp algorithm.
-* [matula](matula) — Decides with Matula's algorithm whether a free tree is
-  isomorphic to a subtree of another free tree.
 
 ### Words and codes
 
@@ -76,8 +65,6 @@ make clean        # remove intermediate files and change-file variants
 
 ### Shapes and patterns
 
-* [back-dissect](back-dissect) — Finds all ways to cut a square into pieces
-  that fill another shape.
 * [hyperbolic](hyperbolic) — Computes the tiling of the hyperbolic plane by
   36°-45°-90° triangles.
 * [dragon-calc](dragon-calc) — An interactive calculator for Dekking's

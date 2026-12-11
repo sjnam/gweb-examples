@@ -7,7 +7,7 @@
 #   make <이름>      # <이름>/<이름>.gw -> <이름>/<이름>.go(들) + <이름>/<이름>.pdf
 #                    #   예) make ziptree
 #   make <변경>      # <이름>/<변경>.ch 판 -> <이름>/<변경>/ 아래에 같은 것들
-#                    #   예) make matula-big
+#                    #   예) make wordcube-par
 #   make all         # 모든 예제 (변경 파일 판은 빼고)
 #   make clean       # 중간 파일과 변경 파일 판 삭제 (.go 와 .pdf 는 남김)
 #
@@ -51,7 +51,7 @@ outdir  = $(subst $(comma),_,$1)
 help:
 	@echo 'usage:'
 	@echo '  make <name>     # <name>/<name>.go(들) + <name>/<name>.pdf   (예: make ziptree)'
-	@echo '  make <change>   # <change>.ch 판 -> <name>/<change>/   (예: make matula-big)'
+	@echo '  make <change>   # <change>.ch 판 -> <name>/<change>/   (예: make wordcube-par)'
 	@echo '  make all        # 모든 예제'
 	@echo '  make clean      # 중간 파일과 변경 파일 판 삭제 (.go와 .pdf는 남김)'
 
