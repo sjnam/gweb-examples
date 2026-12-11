@@ -5,7 +5,7 @@ The sequel to [koda-ruskey](../koda-ruskey/). Now the constraints have a
 poset. The task is to list every 0/1 labeling that respects `x → y ⟹ bit x ≤
 bit y`, as a Gray path in which the root bit flips exactly once.
 
-- Document: [li-ruskey.gw](li-ruskey.gw)
+- Document: [li-ruskey.gw](li-ruskey.gw), in English
 - Based on: Knuth's CWEB program
 - Figures: four MetaPost figures
 - Read next: [spiders](../spiders/)

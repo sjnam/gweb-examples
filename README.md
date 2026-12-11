@@ -7,8 +7,9 @@ Korean, except [back-20q](back-20q), [back-pdi](back-pdi),
 [co-debruijn](co-debruijn), [commafree-eastman](commafree-eastman),
 [dragon-calc](dragon-calc), [enigmatic-puzzle](enigmatic-puzzle),
 [hyperbolic](hyperbolic), [koda-ruskey](koda-ruskey),
-[nqueens-somers](nqueens-somers), [nqueens-takaken](nqueens-takaken),
-[ntt](ntt), [perec](perec), [wordcube](wordcube), and [ziptree](ziptree),
+[li-ruskey](li-ruskey), [nqueens-somers](nqueens-somers),
+[nqueens-takaken](nqueens-takaken), [ntt](ntt), [perec](perec),
+[wordcube](wordcube), and [ziptree](ziptree),
 which are in English; all are best read as typeset PDFs.
 
 Each example directory includes the typeset PDF and the Go source, so you can

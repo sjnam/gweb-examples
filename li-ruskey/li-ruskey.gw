@@ -1,9 +1,8 @@
 @i ../types.gw
-\input kotexgweb
 \input luamplib.sty
 
-% 그림들이 함께 쓰는 정의. 뒤따르는 \mplibcode 토막이 물려받도록
-% \mplibcodeinherit 을 켜 둔다.
+% Definitions shared by the figures. \mplibcodeinherit is on so that the
+% \mplibcode chunks that follow inherit them.
 \mplibcodeinherit{enable}
 \mplibcode
 numeric u; u := 24bp;
@@ -20,7 +19,8 @@ vz[6] := vz[5] + ( u,-u);
 vz[7] := vz[0] + (-u,-u);
 vz[8] := vz[7] + (-u, u);
 
-% 변 여덟 개. 화살표는 ea[i]에서 eb[i]로, 곧 아래쪽 정점에서 위쪽 정점으로.
+% Eight edges. The arrow goes from ea[i] to eb[i], i.e., from the lower vertex
+% to the upper one.
 numeric ea[], eb[];
 ea1:=0; eb1:=1;  ea2:=1; eb2:=2;  ea3:=3; eb3:=2;  ea4:=1; eb4:=4;
 ea5:=0; eb5:=5;  ea6:=6; eb6:=5;  ea7:=7; eb7:=0;  ea8:=7; eb8:=8;
@@ -30,8 +30,8 @@ def clearflags =
   for t=0 upto 8: gry[t] := false; rng[t] := false; endfor
 enddef;
 
-% 그래프 한 벌을 (dx,0)만큼 옮겨 그린다. gry[t]가 참이면 정점 t와 거기 닿는 변을
-% 흐리게, rng[t]가 참이면 정점 t를 동그라미로 둘러싼다.
+% Draw one copy of the graph shifted by (dx,0). If gry[t] is true, vertex t
+% and the edges touching it are pale; if rng[t] is true, vertex t is circled.
 def pale(expr b) =
   if b: drawoptions(withcolor .72white); else: drawoptions(); fi
 enddef;
@@ -54,7 +54,7 @@ def drawG(expr dx) =
     pale(gry[t]);
     drawdot (vz[t]+(dx,0)) withpen pencircle scaled dotsize;
   endfor
-  % 동그라미를 두른 정점은 이름표를 더 바깥으로 밀어낸다.
+  % A circled vertex pushes its label farther out.
   numeric ex;
   for t=3,8:
     pale(gry[t]); ex := if rng[t]: 6bp else: 0 fi;
@@ -75,49 +75,56 @@ enddef;
 
 
 
-% bit 0이 0에서 1로 뒤집힐 때 프린지가 어떻게 바뀌는가.
-% 위줄이 $0_0\tau_{00}$, 아래줄이 $0_1\tau_{01}$.
+% How the fringe changes when bit 0 flips from 0 to 1.
+% The top row is $0_0\tau_{00}$, the bottom row $0_1\tau_{01}$.
 
-% 낡은 링크. 전이가 일어날 때 오른쪽 끝 이음매 하나만 곧바로 잇고, 나머지
-% 이음매에는 깃발을 꽂아 두었다가 알고리즘의 눈길이 거기 닿을 때 하나씩 고친다.
+% Stale links. At a transition only the rightmost seam is joined at once; the
+% other seams get a flag and are fixed one at a time when the algorithm's
+% gaze reaches them.
 \endmplibcode
 
-\def\title{리--러스키}
+\def\title{Li--Ruskey}
 
 \def\bit#1{\\{bit}[#1]}
-\def\p#1{\overline#1}          % 수동 노드에 씌우는 줄
+\def\p#1{\overline#1}          % the bar over a passive node
 \let\from=\gets
 
-@* 들어가며.
-이 프로그램은 짝꿍인 \.{koda-ruskey.w}가 푸는 문제를 크게 넓힌다. 거기서는 비트에
-붙는 조건이 {\it 숲\/}을 이루었다. 여기서는 그 조건이 방향까지 갖는다---어떤 변은
-``왼쪽이 켜지면 오른쪽도 켜져야'' 하고, 어떤 변은 그 반대다. 그런 조건 그래프의
-라벨링을 하나도 빠짐없이, 그것도 한 번에 한 비트씩만 바꾸며 늘어놓는 것이 할 일이다.
+@* Introduction.
+This program greatly widens the problem solved by its companion,
+\.{koda-ruskey.w}. There, the conditions on the bits formed a {\it forest}.
+Here those conditions also have a direction---some edges say ``if the left
+is on, the right must be on too,'' and some say the opposite. The task is to
+list all the labelings of such a constraint graph, without missing a single
+one, changing only one bit at a time.
 
-커누스의 \.{CWEB} 프로그램 \pdfURL{\.{li-ruskey.w}}%
-{https://www-cs-faculty.stanford.edu/\TILDE/knuth/programs/li-ruskey.w}를
-\GO/로 옮긴 것인데, 원문의 첫 문단은
-이렇게 시작한다: ``이 프로그램의 목적은 아주 유쾌한 이론을 가진 예쁜 알고리즘을
-구현하는 것이다. 그런데 미리 사과해 둘 것이, 이 알고리즘은 아무래도 꽤 미묘해서
-바보에게 설명할 방법을 나는 도무지 생각해 내지 못했다.'' 그러니 우리도 각오는 하되,
-할 수 있는 데까지는 찬찬히 풀어 쓰기로 하자. 짝꿍 \.{koda-ruskey.w}를 먼저 읽고
-오면 훨씬 수월하다.
+It's a \GO/ port of Knuth's \.{CWEB} program \pdfURL{\.{li-ruskey.w}}%
+{https://www-cs-faculty.stanford.edu/\TILDE/knuth/programs/li-ruskey.w},
+whose first paragraph begins: ``The purpose of this program is to implement a
+pretty algorithm that has a very pleasant theory. But I apologize at the
+outset that the algorithm seems to be rather subtle,'' and ``I have not been
+able to think of any way to explain it to dummies.'' So let's brace
+ourselves, but unpack things as carefully as we can. It's much easier if you
+read the companion \.{koda-ruskey.w} first.
 
-원문에는 재미있는 사연이 붙어 있다. 커누스가 \.{koda-ruskey.w}를 쓰고 나자 Frank
-Ruskey가 ``제자 Gang (Kenny) Li와 함께 훨씬 일반적인 방법을 만들어 두었다''고
-알려 왔는데, 아직 발표 전이었다. 커누스는 그들의 방법이 무엇일지 궁금해하는 것을
-참지 못하고 스스로 아래의 알고리즘을 만들어 냈다. 프로그램 이름이 {\it 리--러스키\/}인
-까닭이다.
+The original comes with an amusing story. After Knuth wrote
+\.{koda-ruskey.w}, ``Frank Ruskey told me that he had developed a much more
+general procedure, in yet-unpublished work with his student Gang (Kenny)
+Li.'' Knuth says ``I wasn't able to refrain from pondering what their method
+might be,'' and worked out the algorithm below on his own. That's why the
+program is called {\it Li--Ruskey}.
 
-우리가 여기에 하나 더 얹은 것이 있다. 원문에는 코루틴으로 푸는 방법이 얼개만
-적혀 있고, 그 구현은 ``연습문제로 남겨 두겠다''며 비워 두었다. 코루틴들의
-초기화가 ``조금 까다로운 정도가 아니'' 어서다. 우리는 그 연습문제를 푼다---\GO/의
-고루틴과 채널로. 그러면 커누스가 걸림돌로 짚어 둔 대목이 저절로 사라지는 것을
-보게 된다.
+We've added one thing on top. The original sketches only the outline of a
+solution with coroutines and leaves the implementation unwritten: ``In fact,
+I've decided not to implement the coroutines directly,'' suggesting instead
+that a simulation would make a nice exercise, because ``the initialization of
+all the coroutines considered here is more than a little tricky.'' We solve
+that exercise---with \GO/'s goroutines and channels. And we'll see the
+obstacle Knuth pointed out vanish by itself.
 
-그래서 이 프로그램은 답을 두 번 만든다. 한 번은 고루틴으로, 한 번은 원문의
-고리 없는 방법으로. 두 벌이 글자 하나 다르지 않아야 한다. 명령줄 첫 인자로
-\.{-v}를 주면 속을 들여다보는 출력이 함께 나온다.
+So this program makes the answer twice: once with goroutines, and once with
+the original's loopless method. The two must not differ by a single
+character. Giving \.{-v} as the first command-line argument also prints
+output that lets you look inside.
 @c
 package main
 
@@ -127,57 +134,63 @@ import (
 	"strings"
 )
 
-@<자료형@>@;
-@<전역 변수@>@;
-@<함수들@>@;
+@<Types@>@;
+@<Global variables@>@;
+@<Functions@>@;
 
 func main() {
-	@<명령줄을 읽는다@>@;
-	@<자료구조를 차린다@>@;
-	fmt.Printf("%s에서 나오는 라벨링:\n", spec)
-	@<고루틴으로 모든 라벨링을 만든다@>@;
-	fmt.Printf("\n이번에는 고리 없이 다시:\n")
-	@<고리 없이 모든 라벨링을 만든다@>@;
+	@<Read the command line@>@;
+	@<Set up the data structures@>@;
+	fmt.Printf("Labelings generated from \"%s\":\n", spec)
+	@<Generate all labelings with goroutines@>@;
+	fmt.Printf("\nTrying again, looplessly:\n")
+	@<Generate all labelings looplessly@>@;
 }
 
-@* 문제.
-방향을 지우고 보았을 때 사이클이 하나도 없는 다이그래프를 {\it 전면
-비순환\/}({\it totally acyclic\/})이라 부르자. 그러니까 화살표를 다 선분으로 바꾸면 나무
-또는 숲이 되는 그래프다. 그런 그래프의 정점마다 $0$ 아니면 $1$을 적되,
-$$x\to y \quad\hbox{이면}\quad \bit x\le\bit y$$
-가 되도록 적는 방법을 {\it 라벨링\/}이라 하자. 화살표를 거슬러 $1$이 퍼져 나갈 수는
-없다는 뜻이다. 우리가 할 일은 그런 라벨링을 모두 만들되 {\it 한 번에 한 비트씩만\/}
-바꾸며 늘어놓는 것, 곧 {\it 그레이 경로\/}를 만드는 것이다.
+@* The problem.
+Call a digraph {\it totally acyclic\/} if it has no cycles at all when the
+directions are ignored---that is, a graph that becomes a tree or a forest
+when every arrow is replaced by a line segment. Let a {\it labeling\/} of
+such a graph be a way of writing $0$ or $1$ on each vertex so that
+$$x\to y \quad\hbox{implies}\quad \bit x\le\bit y.$$
+In other words, a $1$ can't spread against an arrow. Our job is to make all
+such labelings, listed {\it changing only one bit at a time}; that is, to
+make a {\it Gray path}.
 
-조건이 하나 더 있다. 뿌리로 지정한 정점 $v$에 대해, $\bit v$는 $0$에서 시작해서
-경로 전체를 통틀어 {\it 꼭 한 번만\/} 바뀌어야 한다. 이 조건이 뒤에 볼 재귀
-구조의 버팀목이다.
+There's one more condition. For a vertex $v$ designated as the root,
+$\bit v$ must start at $0$ and change {\it exactly once\/} over the whole
+path. This condition is the mainstay of the recursive structure we'll see
+later.
 
-@ 이 문제가 얼마나 뻑뻑한지 작은 보기로 느껴 보자. 정점 셋에 변 둘인
-$x\to y\from z$를 보면 라벨링은 다섯 가지뿐이고, 그것들이 그레이 경로를 이루는
-방법은 본질적으로 하나뿐이다:
+@ To feel how stiff this problem is, take a small example. For
+$x\to y\from z$, with three vertices and two edges, there are only five
+labelings, and there's essentially only one way for them to form a Gray
+path:
 $$(000,\ 010,\ 011,\ 111,\ 110).$$
-여기서 알 수 있는 것이 있다. 경로의 {\it 끝\/}을 $11\ldots1$처럼 편한 라벨링으로
-못박을 수는 없다는 것이다. 그리고 화살표를 모두 뒤집고 비트를 모두 뒤집은 쌍대
-그래프를 보면, 경로의 {\it 시작\/}을 $00\ldots0$으로 못박을 수도 없다는 것을
-알게 된다. 짝꿍 \.{koda-ruskey.w}에서는 언제나 모두 $0$에서 시작할 수 있었으니,
-그만큼 사정이 달라진 것이다.
+This tells us something. We can't pin the {\it end\/} of the path to a
+convenient labeling like $11\ldots1$. And looking at the dual graph, with all
+arrows reversed and all bits complemented, we see that we can't pin the
+{\it start\/} of the path to $00\ldots0$ either. In the companion
+\.{koda-ruskey.w} we could always start from all $0$s, so things have changed
+that much.
 
-@ 그래프는 어떻게 적어 넣을까. 연결되어 있다고 가정해도 좋으므로, 뿌리를 $0$이라
-부르고 나머지 정점에 $1,\ldots,n$을 붙이되 {\it 각 정점에서 $0$으로 가는 {\rm(}방향을
-무시한\/{\rm)} 길이 이름의 오름차순을 거꾸로 따라가도록\/} 붙인다. 그러면 정점 $k>0$마다
-$k$와 이웃한 정점 $j_k<k$가 하나씩 정해진다. 그래서 그래프를
-$${\pm}j_1{\pm}j_2\ldots{\pm}j_n$$
-꼴로 적는다. 부호는 $j_k\to k$면 더하기, $j_k\from k$면 빼기다. 이를테면 $0\to1\from2$는
-\.{+0-1}이고, $1\to0\from2$는 \.{-0-0}이다. 이렇게 적는 방법은 $2^n\,n!$가지 있다.
+@ How do we write the graph down? We may assume it's connected, so we call
+the root $0$ and name the other vertices $1,\ldots,n$ {\it so that the path
+{\rm(}ignoring directions\/{\rm)} from each vertex to $0$ follows the names
+in decreasing order}. Then each vertex $k>0$ has one neighbor $j_k<k$. So we
+write the graph in the form
+$${\pm}j_1{\pm}j_2\ldots{\pm}j_n,$$
+where the sign is plus if $j_k\to k$ and minus if $j_k\from k$. For example,
+$0\to1\from2$ is \.{+0-1}, and $1\to0\from2$ is \.{-0-0}. There are
+$2^n\,n!$ such specifications.
 
-@ 여기에 조건을 하나 더 걸어 둔다. 정점 이름이 {\it 전위 순서\/}({\it preorder\/})를
-따른다는 것, 곧 어떤 $k$와 $l$에 대해서도 $j_k<j_l<k<l$인 일이 없다는 것이다.
-말로 하면 ``한 부분나무는 이름이 연속한 구간을 차지한다''는 뜻이고, 이 덕분에
-뒤에서 링크를 잇는 일이 크게 간단해진다. 이 조건까지 걸면 적는 방법은
-$2^n{2n\choose n}{1\over n+1}$가지로 줄어든다.
+@ We impose one more condition here: the vertex names follow {\it preorder},
+that is, there are no $k$ and $l$ with $j_k<j_l<k<l$. In words, ``each
+subtree occupies an interval of consecutive names,'' and this greatly
+simplifies the linking later on. With this condition the number of
+specifications drops to $2^n{2n\choose n}{1\over n+1}$.
 
-앞으로 계속 쓸 보기는 \.{+0+1-2+1+0-5-0+7}이다.
+The example we'll keep using is \.{+0+1-2+1+0-5-0+7}.
 $$
 \mplibcode
 beginfig(1);
@@ -186,151 +199,159 @@ beginfig(1);
 endfig;
 \endmplibcode
 $$
-\figcap{{\it 그림\/}~1: 이 글에서 계속 쓸 보기 \.{+0+1-2+1+0-5-0+7}. 화살표는 모두
-아래에서 위로 간다. 여기서 $j_k\to k$인 정점 $k$를 {\it 양\/}({\it positive\/}), $j_k\from k$인
-정점을 {\it 음\/}({\it negative\/})이라 부르는데, 여기서는 $\{1,2,4,5,8\}$이 양이고
-$\{3,6,7\}$이 음이다.}
+\figcap{{\it Figure\/}~1: The example used throughout,
+\.{+0+1-2+1+0-5-0+7}. The arrows all go from bottom to top. A vertex $k$ with
+$j_k\to k$ is called {\it positive}, one with $j_k\from k$ {\it negative};
+here $\{1,2,4,5,8\}$ are positive and $\{3,6,7\}$ negative.}
 
-@ 명령줄을 읽는 일은 부호와 수를 번갈아 집는 것이다. 전위 순서인지도 여기서
-확인한다. 스택에는 ``다음 $j_k$로 나올 수 있는 값들''이 쌓여 있으니, 읽은 $j$가
-스택 꼭대기보다 작으면 그만큼 팝하고, 그러고도 꼭대기와 다르면 전위 순서를 어긴
-것이다.
-@<명령줄을 읽는다@>=
+@ Reading the command line means picking up signs and numbers alternately.
+We also check for preorder here. The stack holds ``the values that may come
+next as $j_k$,'' so if the $j$ we read is less than the top of the stack we
+pop that many, and if it then still differs from the top, preorder has been
+violated.
+@<Read the command line@>=
 args := os.Args[1:]
 if len(args) > 0 && args[0] == "-v" {
 	verbose = true
 	args = args[1:]
 }
 if len(args) != 1 {
-	die("쓰는 법: li-ruskey [-v] 그래프명세   (보기: +0+1-2+1+0-5-0+7)")
+	die("Usage: li-ruskey [-v] graphspec   (e.g., +0+1-2+1+0-5-0+7)")
 }
 spec = args[0]
-@<명세를 훑어 |jj|와 |js|를 채운다@>@;
+@<Scan the spec, filling in |jj| and |js|@>@;
 
-@ @<명세를 훑어 |jj|와 |js|를 채운다@>=
+@ @<Scan the spec, filling in |jj| and |js|@>=
 jj, js = []int{0}, []int{0}
 stack := make([]int, len(spec)+2)
 l, c := 0, 0
 for k := 1; c < len(spec); k++ {
-	@<부호 하나를 읽는다@>@;
-	@<수 하나를 읽어 |j|에 넣는다@>@;
-	@<전위 순서인지 확인하고 |j|를 스택에 얹는다@>@;
+	@<Read one sign@>@;
+	@<Read one number into |j|@>@;
+	@<Check preorder and push |j| on the stack@>@;
 	jj = append(jj, j)
 	n = k
 }
 if n == 0 {
-	die("정점이 하나뿐인 그래프로는 할 일이 없습니다")
+	die("There's nothing to do with a one-vertex graph!")
 }
 
-@ @<부호 하나를 읽는다@>=
+@ @<Read one sign@>=
 switch spec[c] {
 case '+':
 	js = append(js, 0)
 case '-':
 	js = append(js, 1)
 default:
-	die("`%s'는 + 나 - 로 시작해야 합니다", spec[c:])
+	die("Parsing error: `%s' should start with + or -!", spec[c:])
 }
 c++
 
-@ @<수 하나를 읽어 |j|에 넣는다@>=
+@ @<Read one number into |j|@>=
 j, start := 0, c
 for c < len(spec) && spec[c] >= '0' && spec[c] <= '9' {
 	j = 10*j + int(spec[c]-'0')
 	c++
 }
 if start == c {
-	die("`%s': 부호 뒤에는 수가 와야 합니다", spec[start-1:])
+	die("Parsing error: `%s' should have a number after the sign!", spec[start-1:])
 }
 if j >= k {
-	die("`%d%s'는 %d보다 작은 수로 시작해야 합니다", j, spec[c:], k)
+	die("Parsing error: `%d%s' should start with a number less than %d!", j, spec[c:], k)
 }
 
-@ @<전위 순서인지 확인하고 |j|를 스택에 얹는다@>=
+@ @<Check preorder and push |j| on the stack@>=
 for j < stack[l] {
 	l--
 }
 if j != stack[l] {
-	die("`%d%s'는 %d보다 크고 %d보다 작은 수로 시작하면 안 됩니다",
+	die("Parsing error: `%d%s' shouldn't start with a number between %d and %d!",
 		j, spec[c:], stack[l], stack[l+1])
 }
 l++
 stack[l] = k
 
-@ @<전역 변수@>=
+@ @<Global variables@>=
 var (
-	spec    string // 명령줄에서 받은 그래프 명세
-	n       int    // 정점 수. 정점 이름은 $0$부터 |n|까지
-	jj      []int  // |jj[k]|는 $j_k$
-	js      []int  // $j_k\to k$면 $0$, $j_k\from k$면 $1$
-	verbose bool   // \.{-v}가 붙었는가
+	spec    string // the graph spec from the command line
+	n       int    // number of vertices; vertex names run from $0$ to |n|
+	jj      []int  // |jj[k]| is $j_k$
+	js      []int  // $0$ if $j_k\to k$, $1$ if $j_k\from k$
+	verbose bool   // was \.{-v} given?
 )
 
-@* 가까이 있는 양 정점과 음 정점.
-정점 $x$에서 $y$로 가는 유향 경로가 있으면 $x\preceq y$라 쓰자. 그러면 라벨링의 조건은
-``$x\preceq y$이면 $\bit x\le\bit y$''로 요약된다.
+@* Close positive and negative vertices.
+Write $x\preceq y$ if there's a directed path from vertex $x$ to $y$. Then
+the condition on labelings boils down to ``$x\preceq y$ implies
+$\bit x\le\bit y$.''
 
-이제 이 알고리즘의 심장이 되는 두 집합을 정의한다. 그래프에서 $x\preceq0$인 정점
-$x$를 모두 지우면 그래프가 여러 조각으로 갈라지는데, 그 조각들의 뿌리를 모아
-{\it $0$에 가까운 양 정점\/}의 집합 $A$라 부른다. 마찬가지로 $0\preceq y$인 정점
-$y$를 모두 지우고 남은 조각들의 뿌리를 모은 것이 {\it $0$에 가까운 음 정점\/}의
-집합 $B$다.
+Now we define the two sets at the heart of this algorithm. Deleting every
+vertex $x$ with $x\preceq0$ splits the graph into pieces, and the roots of
+those pieces form the set $A$ of {\it positive vertices close to $0$}.
+Likewise, deleting every vertex $y$ with $0\preceq y$ and collecting the
+roots of the remaining pieces gives the set $B$ of {\it negative vertices
+close to $0$}.
 $$
 \mplibcode
 beginfig(2);
   numeric dx; dx := 8u;
   clearflags;
-  gry[0] := true; gry[7] := true;              % $x\preceq0$ 인 것들
+  gry[0] := true; gry[7] := true;              % those with $x\preceq0$
   rng[1] := true; rng[5] := true; rng[8] := true;
   drawG(0);
-  label.bot(btex $0$으로 가는 것들을 지우면 $A=\{1,5,8\}$ etex, (-.5u, -1.6u));
+  label.bot(btex without $x\preceq0$: $A=\{1,5,8\}$ etex, (-.5u, -1.6u));
   clearflags;
-  for t=0,1,2,4,5: gry[t] := true; endfor      % $0\preceq y$ 인 것들
+  for t=0,1,2,4,5: gry[t] := true; endfor      % those with $0\preceq y$
   rng[3] := true; rng[6] := true; rng[7] := true;
   drawG(dx);
-  label.bot(btex $0$에서 가는 것들을 지우면 $B=\{3,6,7\}$ etex, (dx-.5u, -1.6u));
+  label.bot(btex without $0\preceq y$: $B=\{3,6,7\}$ etex, (dx-.5u, -1.6u));
 endfig;
 \endmplibcode
 $$
-\figcap{{\it 그림\/}~2: 보기 그래프에서 $A$와 $B$를 얻는 법. 왼쪽은 $x\preceq0$인
-$\{0,7\}$을 지워 $A=\{1,5,8\}$을 얻은 것이고, 오른쪽은 $0\preceq y$인
-$\{0,1,2,4,5\}$를 지워 $B=\{3,6,7\}$을 얻은 것이다. 흐린 것이 지워진 정점,
-동그라미가 남은 조각의 뿌리다.}
+\figcap{{\it Figure\/}~2: How to get $A$ and $B$ for the example graph. On
+the left, deleting $\{0,7\}$, those with $x\preceq0$, gives $A=\{1,5,8\}$;
+on the right, deleting $\{0,1,2,4,5\}$, those with $0\preceq y$, gives
+$B=\{3,6,7\}$. Pale vertices are deleted, and circles mark the roots of the
+remaining pieces.}
 
-@ 이 두 집합이 왜 그렇게 중요한가. 까닭은 이렇다. 먼저 $\bit0=0$인 라벨링이란 정확히, $x\preceq0$인
-모든 $x$에 $\bit x=0$을 준 다음 $a\in A$를 뿌리로 하는 부분그래프들을 제멋대로
-라벨링한 것이기 때문이다. 마찬가지로 $\bit0=1$인 라벨링은 $0\preceq y$인 모든
-$y$에 $\bit y=1$을 준 다음 $b\in B$를 뿌리로 하는 부분그래프들을 라벨링한 것이다.
-그러니 $k$를 뿌리로 하는 부분그래프의 라벨링 수를 $n_k$라 하면
-$$n_0=\prod_{a\in A}n_a\;+\;\prod_{b\in B}n_b$$
-다. 정점 $k$마다 같은 방식으로 $A_k$와 $B_k$를 정의하면 같은 식이 그대로 성립한다.
+@ Why do these two sets matter so much? Here's why. A labeling with
+$\bit0=0$ is exactly what you get by setting $\bit x=0$ for every $x$ with
+$x\preceq0$ and then labeling the subgraphs rooted at $a\in A$ however you
+like. Likewise, a labeling with $\bit0=1$ sets $\bit y=1$ for every $y$ with
+$0\preceq y$ and then labels the subgraphs rooted at $b\in B$. So if $n_k$ is
+the number of labelings of the subgraph rooted at $k$,
+$$n_0=\prod_{a\in A}n_a\;+\;\prod_{b\in B}n_b.$$
+Defining $A_k$ and $B_k$ in the same way for each vertex $k$, the same
+formula holds as it stands.
 
-@ 집합 $A_k$와 $B_k$의 원소 가운데 $k$와 변 하나로 바로 이어진 것, 곧 나무 용어로
-$k$의 {\it 자식\/}인 것을 {\it 으뜸\/}({\it principal\/})이라 부른다. 으뜸이 아닌 원소도
-있다. 실제로 $A_k$의 으뜸 아닌 원소는 모두 어떤 으뜸 $b\in B_k$에 대해 $A_b$에
-들어 있고, $B_k$의 으뜸 아닌 원소는 모두 어떤 으뜸 $a\in A_k$에 대해 $B_a$에
-들어 있다. 보기에서 $8$은 $A_7$에 들어 있고 $3$은 $B_1$에 들어 있다.
+@ Elements of $A_k$ and $B_k$ that are joined to $k$ directly by an edge---in
+tree terms, the {\it children\/} of $k$---are called {\it principal}. There
+are also elements that aren't principal. In fact every nonprincipal element
+of $A_k$ is in $A_b$ for some principal $b\in B_k$, and every nonprincipal
+element of $B_k$ is in $B_a$ for some principal $a\in A_k$. In the example,
+$8$ is in $A_7$ and $3$ is in $B_1$.
 
-정점 하나가 여러 집합에 겹쳐 나온다는 것---$3$은 $B_2$, $B_1$, $B_0$에 모두
-나온다---이 이 문제가 짝꿍보다 어려운 까닭이다. 그래서 ``어느 집합의 원소로서의
-$k$''를 하나의 기록으로 삼는다.
-@<자료형@>=
+That one vertex can appear in several sets---$3$ appears in all of $B_2$,
+$B_1$, and $B_0$---is why this problem is harder than its companion's. So we
+make ``$k$ as an element of some set'' a record of its own.
+@<Types@>=
 type info struct {
-	id       int // 이 기록이 가리키는 정점 이름
-	alfprime int // $\alpha'_{ka}$ 또는 $\beta'_{kb}$
-	del      int // $\delta_{ka}\bmod2$ 또는 $\epsilon_{kb}\bmod2$
-	sib      int // 같은 집합에서 바로 왼쪽 원소. 없으면 $-1$
-	ref      int // 한 칸 더 으뜸 쪽에 있는 같은 정점의 기록. 없으면 $-1$
+	id       int // name of the vertex this record refers to
+	alfprime int // $\alpha'_{ka}$ or $\beta'_{kb}$
+	del      int // $\delta_{ka}\bmod2$ or $\epsilon_{kb}\bmod2$
+	sib      int // the element immediately to the left in the same set; $-1$ if none
+	ref      int // the record of the same vertex one step closer to principal; $-1$ if none
 }
 
-@ 목록을 만드는 규칙은 놀랄 만큼 짧다. 정점 $k$와 그 이웃 $j=j_k$를 잡고 $k$를
-|list[j][js[k]]|에 넣는다. 그러고서 $j$가 뿌리가 아니고 $j$의 부호가 $k$와
-{\it 다르면\/}, $j$를 그 이웃 $j_j$로 갈아 끼우고 같은 일을 되풀이한다. 길이
-방향을 꺾는 자리마다 $k$가 새로 한 번씩 등록되는 셈이다.
+@ The rule for making the lists is amazingly short. Take vertex $k$ and its
+neighbor $j=j_k$, and put $k$ into |list[j][js[k]]|. Then, if $j$ isn't the
+root and $j$'s sign {\it differs\/} from $k$'s, replace $j$ by its neighbor
+$j_j$ and do the same again. In effect, $k$ is registered anew at each place
+where the path changes direction.
 
-앞에 끼워 넣으므로 각 목록은 이름의 {\it 내림차순\/}으로 놓인다. 나중에 합치고
-훑는 코드가 모두 이 차례를 전제한다.
-@<A와 B의 목록을 만든다@>=
+Since we insert at the front, each list is in {\it decreasing\/} order of
+names. The code that merges and scans them later all assumes this order.
+@<Make the lists of A and B@>=
 list = make([][2]int, n+2)
 for k := range list {
 	list[k][0], list[k][1] = -1, -1
@@ -348,44 +369,48 @@ for k := 1; k <= n; k++ {
 	}
 }
 
-@ @<전역 변수@>=
+@ @<Global variables@>=
 var (
-	inf  []info  // $A_k$와 $B_k$의 원소들
-	list [][2]int // |list[k][0]|은 $A_k$, |list[k][1]|은 $B_k$의 머리
-	nn   []int    // $n_k$, 곧 $G_k$의 라벨링 수
+	inf  []info  // the elements of $A_k$ and $B_k$
+	list [][2]int // |list[k][0]| heads $A_k$, |list[k][1]| heads $B_k$
+	nn   []int    // $n_k$, the number of labelings of $G_k$
 )
 
-@* 반사 그레이 코드로 이어 붙이기.
-이제 그레이 경로를 어떻게 얻는지 보인다. 혼합 진법의 반사 그레이 코드를 쓰면
-$\bit0=0$인 라벨링들을 훑는 경로 $P_0$(길이 $\prod_{a\in A}n_a$)와 $\bit0=1$인
-라벨링들을 훑는 경로 $P_1$(길이 $\prod_{b\in B}n_b$)을 각각 얻을 수 있다. 남은
-일은 하나뿐이다. 경로 $P_0$의 {\it 끝\/}과 $P_1$의 {\it 시작\/}이 $\bit0$ 하나만
-다르도록 맞추는 것.
+@* Joining with reflected Gray codes.
+Now we show how to get a Gray path. Using a mixed-radix reflected Gray code,
+we can get a path $P_0$ (of length $\prod_{a\in A}n_a$) through the
+labelings with $\bit0=0$, and a path $P_1$ (of length $\prod_{b\in B}n_b$)
+through those with $\bit0=1$. Only one thing remains: to arrange that the
+{\it end\/} of $P_0$ and the {\it start\/} of $P_1$ differ only in $\bit0$.
 
-이제 $P_0$가 $\bit a=\alpha_a\ (a\in A)$로 시작하고 $P_1$이 $\bit b=\beta_b\ (b\in B)$로
-끝난다고 하자. 반사 그레이 코드의 성질에서 $P_0$의 끝과 $P_1$의 시작은 저절로
+Suppose $P_0$ starts with $\bit a=\alpha_a$ ($a\in A$) and $P_1$ ends with
+$\bit b=\beta_b$ ($b\in B$). By the properties of reflected Gray codes, the
+end of $P_0$ and the start of $P_1$ automatically have
 $$\alpha_a'=(\alpha_a+\delta_a)\bmod2,\qquad
-  \beta_b'=(\beta_b+\epsilon_b)\bmod2$$
-가 되는데, 여기서
+  \beta_b'=(\beta_b+\epsilon_b)\bmod2,$$
+where
 $$\delta_a=\prod_{\scriptstyle a'<a\atop\scriptstyle a'\in A} n_{a'},\qquad
-  \epsilon_b=\prod_{\scriptstyle b'<b\atop\scriptstyle b'\in B} n_{b'}$$
-다. 자기보다 앞선 자리들의 자릿수를 다 곱한 것이 홀수일 때만 그 자리가 뒤집힌다는,
-주행거리계의 익숙한 셈이다.
+  \epsilon_b=\prod_{\scriptstyle b'<b\atop\scriptstyle b'\in B} n_{b'}.$$
+It's the familiar odometer reckoning: a digit is flipped only when the
+product of the radices of all the digits before it is odd.
 
-@ 이 식들에는 우리가 원하는 조건을 만족하는 해가 꼭 하나 있다. 으뜸인 $a\in A$에는
-$\alpha_a'=1$을, 으뜸인 $b\in B$에는 $\beta_b'=0$을 주는 것이다. 그리고 으뜸이
-아닌 $a$가 으뜸 $b$에 대해 $a\in A_b$라면 $\alpha_a'=\alpha_{ba}$로, 곧 $b$를
-뿌리로 하는 부분그래프의 그레이 경로가 시작할 때의 $\bit a$ 값으로 둔다. 으뜸이
-아닌 $b$도 마찬가지로 $\beta_b'=\beta_{ab}$다. 이 값들과 앞 문단의 식이 함께
-$\alpha$와 $\beta$를 남김없이 정한다.
+@ These equations have exactly one solution satisfying the conditions we
+want. Give $\alpha_a'=1$ to each principal $a\in A$, and $\beta_b'=0$ to each
+principal $b\in B$. And if a nonprincipal $a$ has $a\in A_b$ for a principal
+$b$, set $\alpha_a'=\alpha_{ba}$, the value of $\bit a$ when the Gray path of
+the subgraph rooted at $b$ starts. Nonprincipal $b$ likewise get
+$\beta_b'=\beta_{ab}$. These values together with the equations of the
+previous paragraph determine $\alpha$ and $\beta$ completely.
 
-으뜸에 $\alpha'=1$, $\beta'=0$을 주는 것이 왜 옳은지는 이렇게 보면 된다. 비트 $\bit0$이
-$0$에서 $1$로 넘어가는 순간, $0\preceq y$인 $y$들은 모두 $1$이 되어야 한다. 으뜸
-$a\in A$는 바로 그런 $y$이므로 넘어가기 직전에 이미 $1$이어야 하고, 으뜸 $b\in B$는
-$x\preceq0$인 $x$이므로 넘어간 직후에도 아직 $0$이어야 한다. 그래야 정말로
-$\bit0$ 하나만 바뀐다.
+To see why giving principal elements $\alpha'=1$ and $\beta'=0$ is right,
+look at it this way. At the moment $\bit0$ goes from $0$ to $1$, every $y$
+with $0\preceq y$ must become $1$. A principal $a\in A$ is just such a $y$,
+so it must already be $1$ just before the transition; a principal $b\in B$
+is an $x$ with $x\preceq0$, so it must still be $0$ just after the
+transition. Only then does $\bit0$ really change alone.
 
-@ 보기 그래프에 이 셈을 아래에서부터 적용하면 이렇게 된다.
+@ Applying this reckoning from the bottom up to the example graph gives the
+following.
 $$\vbox{\halign{$#\hfill$&&\quad$#\hfill$\cr
 A_8=\emptyset&&B_8=\emptyset&&n_8=1+1=2\cr
 A_7=\{8\}&\alpha_{78}'=1,\ \alpha_{78}=0&B_7=\emptyset&&n_7=2+1=3\cr
@@ -396,39 +421,43 @@ A_3=\emptyset&&B_3=\emptyset&&n_3=1+1=2\cr
 A_2=\emptyset&&B_2=\{3\}&\beta_{23}'=0,\ \beta_{23}=1&n_2=1+2=3\cr
 A_1=\{2,4\}&\alpha_{12}'=\alpha_{14}'=1&B_1=\{3\}&\beta_{13}'=1,\ \beta_{13}=0&
   n_1=6+2=8\cr}}$$
-그리고 그래프 전체에서는 $A_0=\{1,5,8\}$, $B_0=\{3,6,7\}$이며
+And for the whole graph, $A_0=\{1,5,8\}$ and $B_0=\{3,6,7\}$, with
 $\alpha_1'=1$, $\alpha_5'=1$, $\alpha_8'=\alpha_{78}=0$;
 $\alpha_1=0$, $\alpha_5=1$, $\alpha_8=0$;
 $\beta_3'=\beta_{13}=0$, $\beta_6'=\beta_{56}=1$, $\beta_7'=0$;
-$\beta_3=1$, $\beta_6=1$, $\beta_7=0$이다. 라벨링은 모두
-$n_0=48+12=60$가지다.
+$\beta_3=1$, $\beta_6=1$, $\beta_7=0$. There are
+$n_0=48+12=60$ labelings in all.
 
-@ 작은 부분그래프들의 그레이 경로도 적어 두면 눈에 잘 들어온다. 부분그래프 $G_8$, $G_6$,
-$G_4$, $G_3$처럼 정점 하나짜리는 그냥 `$0,1$'이다. 비트 $7,8$ 위의 $G_7$은
-`$00,01,11$'이고, 비트 $5,6$ 위의 $G_5$나 비트 $2,3$ 위의 $G_2$는 `$00,10,11$'이다.
-그리고 비트 $1234$ 위의 $G_1$은 길이 $8$짜리
-$$0000,\ 0001,\ 0101,\ 0100,\ 0110,\ 0111,\ 1111,\ 1101$$
-이다. 끝이 $\bit3=\beta_{13}=0$으로 맺힌 것을 눈여겨보라.
+@ Writing down the Gray paths of the small subgraphs helps too. A one-vertex
+subgraph like $G_8$, $G_6$, $G_4$, or $G_3$ is just `$0,1$'. The $G_7$ on
+bits $7,8$ is `$00,01,11$', and the $G_5$ on bits $5,6$ and the $G_2$ on bits
+$2,3$ are `$00,10,11$'. And the $G_1$ on bits $1234$ is the length-$8$ path
+$$0000,\ 0001,\ 0101,\ 0100,\ 0110,\ 0111,\ 1111,\ 1101.$$
+Notice that it ends with $\bit3=\beta_{13}=0$.
 
-@ 셈하는 코드는 짧다. 정점 $k$를 큰 것부터 내려오며 $A_k$와 $B_k$를 각각 훑는다.
-사실 우리에게 필요한 것은 $n_k$의 홀짝뿐이지만, 컴퓨터의 낱말 크기를 넘지만
-않는다면 정확한 값도 알아 두면 좋으니 그대로 곱해 둔다.
-@<$\alpha$와 $\beta$를 셈한다@>=
+@ The code for the reckoning is short. We go down through the vertices $k$
+from largest to smallest, scanning $A_k$ and $B_k$ each in turn. Actually
+all we need is the parity of $n_k$, but as long as it doesn't exceed the
+computer's word size it's nice to know the exact value too, so we multiply
+it out.
+@<Compute $\alpha$ and $\beta$@>=
 nn = make([]int, n+1)
 for k := n; k >= 0; k-- {
 	total := 0
 	for s := 0; s <= 1; s++ {
-		@<집합 |list[k][s]|의 $\alpha'$과 $\delta$를 셈한다@>@;
+		@<Compute $\alpha'$ and $\delta$ for the set |list[k][s]|@>@;
 		total += prod
 	}
 	nn[k] = total
 }
 
-@ 목록이 이름의 내림차순이므로, 머리에서 꼬리로 가는 것이 곧 $a$가 큰 것에서 작은
-것으로 가는 것이다. 먼저 모두 |del=1|로 두고 훑으면서 $n$이 짝수인 원소 가운데
-{\it 가장 작은\/} 것을 |even|에 기억해 둔다. 그런 원소가 있으면 그보다 큰 것들은
-곱에 짝수가 끼므로 |del=0|이 된다. 두 번째 훑기가 하는 일이 그것이다.
-@<집합 |list[k][s]|의 $\alpha'$과 $\delta$를 셈한다@>=
+@ Since the lists are in decreasing order of names, going from head to tail
+means going from larger $a$ to smaller. First we set |del=1| for all of them,
+and while scanning we remember in |even| the {\it smallest\/} element whose
+$n$ is even. If there's such an element, the elements larger than it have an
+even number in their product, so they get |del=0|. That's what the second
+scan does.
+@<Compute $\alpha'$ and $\delta$ for the set |list[k][s]|@>=
 prod, even := 1, -1
 for i := list[k][s]; i >= 0; i = inf[i].sib {
 	inf[i].del = 1
@@ -451,10 +480,11 @@ for i := list[k][s]; even >= 0; i = inf[i].sib {
 	}
 }
 
-@* 코루틴, 그리고 다시 고루틴.
-짝꿍 \.{koda-ruskey.w}에서처럼, 이 생성 과정도 서로 돕는 프로그램들의 무리로 그릴
-수 있다. 이번에는 코루틴 하나가 정점 하나가 아니라 {\it 짝\/} $(k,l)$ 하나에
-대응한다. 곧 $k\in A_l$이거나 $k\in B_l$인 짝이다. 그 몸통은 이렇게 생겼다.
+@* Coroutines, and goroutines again.
+As in the companion \.{koda-ruskey.w}, this generation process can be pictured
+as a team of programs that help one another. This time a coroutine
+corresponds not to a vertex but to a {\it pair\/} $(k,l)$ with $k\in A_l$ or
+$k\in B_l$. Its body looks like this.
 $$\vbox{\halign{#\hfil\cr
 \KW{coroutine} |p()| $\{$\cr
 \quad \KW{for} $\{$\cr
@@ -468,73 +498,83 @@ $$\vbox{\halign{#\hfil\cr
 \qquad \KW{return} |call(p.sib)|;\cr
 \quad $\}$\cr
 $\}$\cr}}$$
-여기서 |p.childA|는 $A_k$의 맨 오른쪽 원소를, |p.childB|는 $B_k$의 맨 오른쪽
-원소를 가리키고, |p.sib|는 $A_l$이나 $B_l$ 안에서 |p|의 바로 왼쪽 형제를
-가리킨다. 짝꿍의 코루틴과 견주어 보라. 그것은 |p.childA|가 언제나 비어 있는
-특수한 경우다.
+Here |p.childA| points to the rightmost element of $A_k$, |p.childB| to the
+rightmost element of $B_k$, and |p.sib| to |p|'s sibling immediately to the
+left within $A_l$ or $B_l$. Compare it with the companion's coroutine: that
+one is the special case where |p.childA| is always empty.
 
-@ 몸통이 하는 일을 말로 옮기면 이렇다. 먼저 $A_k$ 쪽을 끝까지 훑는다(그동안
-$\bit k=0$이다). 다 훑었으면 $\bit k$를 $1$로 올리고, 이번에는 $B_k$ 쪽을 끝까지
-훑는다. 그러면 $k$의 부분그래프가 낼 수 있는 라벨링을 다 낸 것이니, 형제에게
-차례를 넘긴다. 형제가 한 걸음 움직이고 나면 왔던 길을 그대로 되짚어 온다.
+@ In words, the body does this. First it sweeps the $A_k$ side to the end
+(meanwhile $\bit k=0$). When that's done, it raises $\bit k$ to $1$ and this
+time sweeps the $B_k$ side to the end. Then it has produced all the labelings
+$k$'s subgraph can produce, so it passes the turn to its sibling. After the
+sibling has moved one step, it retraces the way it came.
 
-코루틴 |p.childA|가 처음 |false|를 돌려줄 때까지 $\alpha$가지를, |p.childB|는 $\beta$가지를,
-|p.sib|는 $\sigma$가지를 만든다고 하자. 그러면 |p| 자신은 두 번의 |false| 사이에
-$\sigma(\alpha+\beta)$가지를 만든다. 짝꿍의 $l(r+1)$에 해당하는 식인데,
-$\bit k=0$ 쪽에 $\alpha$가지, $\bit k=1$ 쪽에 $\beta$가지가 있으니 합쳐서
-$\alpha+\beta$인 것이다.
+Suppose coroutine |p.childA| makes $\alpha$ labelings before it first
+returns |false|, |p.childB| makes $\beta$, and |p.sib| makes $\sigma$. Then
+|p| itself makes $\sigma(\alpha+\beta)$ between two |false|s. It's the
+counterpart of the companion's $l(r+1)$: there are $\alpha$ on the side with
+$\bit k=0$ and $\beta$ on the side with $\bit k=1$, so $\alpha+\beta$ in
+all.
 
-@ 코루틴은 몇 개나 될까. 보기 그래프는 $13$개를 만든다($k=0$이고 형제가 없는
-특별한 코루틴 $0$까지 세어서다). 최악은 \.{+0+1+2+3+4-5-5-5-5-5} 같은 그래프에서
-나는 대략 $n^2\!/4$개다. 그런 그래프의 라벨링은 대충 $n\cdot2^{n/2}$가지쯤 되므로,
-자료구조를 차리는 데 선형보다 오래 걸리는 것을 부끄러워할 것까지는 없다.
+@ How many coroutines are there? The example graph makes $13$ (counting the
+special coroutine $0$, with $k=0$ and no siblings). The worst case, roughly
+$n^2\!/4$, comes from graphs like \.{+0+1+2+3+4-5-5-5-5-5}. Such a graph has
+on the order of $n\cdot2^{n/2}$ labelings, so there's no need to be ashamed
+of taking more than linear time to set up the data structures.
 
-@ 여기서부터가 우리가 원문에 보태는 대목이다. 커누스는 {\sl Fundamental
-Algorithms\/} 1.4.2절에서 ``코루틴의 초기화는 조금 까다로운 편이지만 정말로
-어렵지는 않다''고 썼는데, 이 프로그램을 두고는 그 말을 다시 생각해 봐야겠다고
-적었다. 그러고는 코루틴 구현을 아예 하지 않고 연습문제로 남겼다. 걸림돌로 짚은
-것은 이것이다:
+@ From here on is what we add to the original. In {\sl Fundamental
+Algorithms\/} Section 1.4.2, Knuth wrote that ``Initialization of coroutines
+tends to be a little tricky, although not really difficult,'' and for this
+program he noted that the statement deserves reconsideration. Then he
+didn't implement the coroutines at all, leaving them as an exercise. The
+obstacle he pointed out was this:
 
 \smallskip
 {\narrower\noindent
-짝꿍 \.{koda-ruskey.w}의 코루틴 구현에서 |parent| 포인터는 사실상 정적이었지만,
-이제는 일반적으로 동적이어야 한다. 이를테면 $0\from1\to2\from3$ 같은 그래프에서
-코루틴 $(3,2)$는 $(2,0)$과 $(2,1)$ 양쪽에서 불린다.\par}
+The |parent| pointers in the coroutine implementation of the companion
+\.{koda-ruskey.w} ``are essentially static, but now they must in general be
+dynamic.'' For example, in a graph like $0\from1\to2\from3$, coroutine
+$(3,2)$ is called from both $(2,0)$ and $(2,1)$.\par}
 \smallskip
 
-\noindent \GO/에서는 이 걸림돌이 아예 없다. 부른 쪽이 누구인지 적어 둘 필요가
-없기 때문이다. 코루틴 $(3,2)$가 어디서 불렸든, 답을 돌려줄 때는 그저 제 채널에
-값을 보내면 되고, 그 값을 기다리며 막혀 있는 고루틴이 바로 부른 쪽이다.
-그러니까 |parent| 포인터가 하던 일을 고루틴의 호출 스택이 대신하는 것이다.
+\noindent In \GO/ this obstacle doesn't exist at all, because there's no
+need to record who the caller was. Wherever coroutine $(3,2)$ was called
+from, to return an answer it simply sends a value on its own channel, and the
+goroutine blocked waiting for that value is precisely the caller. In other
+words, the goroutine's call stack does the job of the |parent| pointer.
 
-@ 그러면 초기화는? 이쪽은 진짜로 까다롭다. 짝꿍에서는 모든 비트가 $0$에서
-시작했으므로 모든 코루틴을 몸통 첫 줄에 세워 두면 그만이었다. 그런데 여기서는
-처음 라벨링부터 $0$이 아닌 비트가 섞여 있다(보기에서는 $\bit5=\bit6=1$로
-시작한다). 비트가 $1$인 정점은 제 그레이 경로의 {\it 끝\/}에 서 있는 것이니, 그
-코루틴은 몸통 첫 줄이 아니라 되짚어 오는 후반부의 첫 줄에서 시작해야 한다.
+@ And initialization? That one really is tricky. In the companion all the
+bits started at $0$, so it was enough to stand every coroutine at the first
+line of its body. But here the very first labeling already has nonzero bits
+mixed in (in the example it starts with $\bit5=\bit6=1$). A vertex whose bit
+is $1$ is standing at the {\it end\/} of its own Gray path, so its coroutine
+must start not at the first line of the body but at the first line of the
+retracing second half.
 
-게다가 코루틴마다 시작점이 다를 뿐 아니라, 어떤 코루틴은 한참 뒤에야 처음
-불린다. 그때 어디서 시작해야 하는지를 미리 표로 만들어 두려면 꽤 성가시다.
+Moreover, not only does each coroutine have a different starting point, but
+some coroutines aren't called for the first time until much later. Making a
+table in advance of where each should start would be quite a nuisance.
 
-그런데 고루틴에는 아주 쉬운 길이 있다. {\it 처음 깨어날 때 제 비트를 보면
-된다.\/} 어차피 고루틴은 첫 부름을 기다리며 자고 있고, 깨어나는 그 순간의
-$\bit k$가 곧 ``나는 지금 경로의 처음에 있는가, 끝에 있는가''를 말해 준다.
-그 값이 $0$이면 처음부터, $1$이면 후반부부터 달리면 된다. 표도, 초기화 코드도 필요
-없다---한 줄이면 된다.
-@<함수들@>=
+But goroutines offer a very easy way out: {\it look at your own bit when you
+first wake up.\/} The goroutine is asleep waiting for its first call anyway,
+and the value of $\bit k$ at the moment it wakes says ``am I at the start of
+the path, or at the end?'' If it's $0$, run from the beginning; if it's $1$,
+run from the second half. No table, no initialization code---one line does
+it.
+@<Functions@>=
 func (p *cor) run() {
 	<-p.resume
 	atEnd := vert[p.k].bit == 1
 	for {
-		@<앞으로 가는 절반@>@;
+		@<The forward half@>@;
 		atEnd = false
-		@<되짚어 오는 절반@>@;
+		@<The retracing half@>@;
 	}
 }
 
-@ 앞으로 가는 절반은 |atEnd|가 참인 첫 바퀴에서만 건너뛴다. 두 바퀴째부터는
-언제나 둘 다 돈다.
-@<앞으로 가는 절반@>=
+@ The forward half is skipped only in the first round, when |atEnd| is true.
+From the second round on, both halves always run.
+@<The forward half@>=
 if !atEnd {
 	for call(p.childA) {
 		p.yield(true)
@@ -547,7 +587,7 @@ if !atEnd {
 	p.yield(call(p.sib))
 }
 
-@ @<되짚어 오는 절반@>=
+@ @<The retracing half@>=
 for call(p.childB) {
 	p.yield(true)
 }
@@ -558,18 +598,19 @@ for call(p.childA) {
 }
 p.yield(call(p.sib))
 
-@ 코루틴 기록과 두 채널은 짝꿍에서 쓴 것 그대로다. 채널 |resume|은 부르는 쪽이
-깨우는 통로, |result|는 대답이 나오는 통로이고 둘 다 버퍼가 없다.
-@<자료형@>=
+@ The coroutine record and its two channels are just as in the companion.
+The channel |resume| is how the caller wakes it, and |result| is where the
+answer comes out; both are unbuffered.
+@<Types@>=
 type cor struct {
-	k              int           // 이 코루틴이 맡은 정점
-	childA, childB int           // $A_k$와 $B_k$의 맨 오른쪽 원소. 없으면 $-1$
-	sib            int           // 같은 집합에서 바로 왼쪽 형제. 없으면 $-1$
-	resume         chan struct{} // 부르는 쪽이 깨우는 통로
-	result         chan bool     // 대답이 나오는 통로
+	k              int           // the vertex this coroutine is responsible for
+	childA, childB int           // rightmost elements of $A_k$ and $B_k$; $-1$ if none
+	sib            int           // the sibling immediately to the left in the same set; $-1$ if none
+	resume         chan struct{} // the channel through which the caller wakes it
+	result         chan bool     // the channel through which the answer comes out
 }
 
-@ @<함수들@>=
+@ @<Functions@>=
 func call(q int) bool {
 	if q < 0 {
 		return false
@@ -583,10 +624,10 @@ func (p *cor) yield(v bool) {
 	<-p.resume
 }
 
-@ 코루틴은 |info| 기록 하나에 하나씩이니, 둘을 같은 첨자로 나란히 둔다. 거기에
-정점 $0$을 맡을 코루틴 하나를 꼬리에 더 붙인다. 이 코루틴은 어느 집합에도 속하지
-않으므로 형제가 없다.
-@<코루틴들을 잇고 고루틴으로 띄운다@>=
+@ There's one coroutine per |info| record, so the two are kept side by side
+with the same subscript. To these we append one more coroutine at the tail,
+responsible for vertex $0$. It belongs to no set, so it has no siblings.
+@<Link the coroutines and launch them as goroutines@>=
 root = len(inf)
 inf = append(inf, info{id: 0, sib: -1, ref: -1})
 co = make([]*cor, len(inf))
@@ -599,61 +640,65 @@ for i := range co {
 	go co[i].run()
 }
 
-@ 바깥세상이 할 일은 짝꿍과 똑같다. 찍고, 한 걸음 옮기고, 또 찍는다.
-@<고루틴으로 모든 라벨링을 만든다@>=
-@<프린지를 처음 상태로 되돌린다@>@;
-@<코루틴들을 잇고 고루틴으로 띄운다@>@;
+@ The outside world's job is just as in the companion: print, move one step,
+print again.
+@<Generate all labelings with goroutines@>=
+@<Reset the fringe to its initial state@>@;
+@<Link the coroutines and launch them as goroutines@>@;
 emit()
 for call(root) {
 	emit()
 }
-fmt.Println("... 여기서 되돌아 거꾸로 만든다:")
+fmt.Println("... and now we generate in reverse:")
 emit()
 for call(root) {
 	emit()
 }
 
-@ @<전역 변수@>=
+@ @<Global variables@>=
 var (
-	co   []*cor // 코루틴들. 기록 |inf|와 첨자를 나란히 쓴다
-	root int    // 정점 $0$을 맡은 코루틴의 첨자
+	co   []*cor // the coroutines; they share subscripts with the records |inf|
+	root int    // subscript of the coroutine responsible for vertex $0$
 )
 
-@* 일반화된 프린지.
-짝꿍의 고리 없는 구현은 {\it 프린지\/}({\it fringe\/})라는 생각 위에 서 있었다. 능동
-노드와 수동 노드가 섞여 있는 선형 목록이다. 지금 우리가 푸는 것은 그 문제를
-넓힌 것이니, 프린지도 넓혀 보는 것이 자연스럽다. 다행히 그대로 통한다.
+@* The generalized fringe.
+The companion's loopless implementation rested on the idea of a
+{\it fringe}: a linear list mixing active and passive nodes. What we're
+solving now generalizes that problem, so it's natural to generalize the
+fringe too. Fortunately it carries over as is.
 
-짝꿍의 한 걸음은 네 가지 기본 연산으로 이루어져 있었다:
+One step in the companion consisted of four basic operations:
 \smallskip
-\indent\indent 1) 맨 오른쪽 능동 노드 |p|를 찾는다;\par
-\indent\indent 2) $\bit p$를 뒤집는다;\par
-\indent\indent 3) |p| 오른쪽에 프린지 노드를 넣거나 뺀다;\par
-\indent\indent 4) |p|를 수동으로 만들고 그 오른쪽을 모두 능동으로 되돌린다.\par
+\indent\indent 1) find the rightmost active node |p|;\par
+\indent\indent 2) flip $\bit p$;\par
+\indent\indent 3) insert or delete fringe nodes to the right of |p|;\par
+\indent\indent 4) make |p| passive and everything to its right active again.\par
 \smallskip\noindent
-여기서도 그대로인데, (3)이 이제 넣기와 빼기를 {\it 한꺼번에\/} 해야 한다는 것만
-다르다.
+It's the same here, except that (3) must now insert and delete
+{\it at the same time}.
 
-@ 프린지의 규칙은 이렇다. 뿌리 노드 $0$은 언제나 프린지에 있다. 그리고 프린지에
-있는 노드 $k$ 바로 뒤에는 그 노드의 {\it 지금 자손\/}들이 따라온다. 여기서 $\bit k=0$이면
-지금 자손은 $a\in A_k$들과 그들의 지금 자손이고, $\bit k=1$이면 $b\in B_k$들과
-그들의 지금 자손이다.
+@ The rules of the fringe are these. The root node $0$ is always in the
+fringe. And right after a node $k$ in the fringe come its {\it current
+descendants}. If $\bit k=0$, the current descendants are the $a\in A_k$ and
+their current descendants; if $\bit k=1$, they're the $b\in B_k$ and their
+current descendants.
 
-작은 보기로 감을 잡자. 보기 그래프에서 정점 $\{1,2,3,4\}$만 떼어 낸 부분그래프
-$G_1$을 보면, 처음 라벨링 $0000$일 때 프린지는 세 노드
+A small example will give the feel of it. Take the subgraph $G_1$ of the
+example graph, on just the vertices $\{1,2,3,4\}$. For the initial labeling
+$0000$, the fringe starts with three nodes
 $$1_0\quad 2_0\quad 4_0$$
-으로 시작한다(아래첨자는 $\bit k$ 값이다). 여기서 $A_2=A_4=\emptyset$이라 $2_0$과 $4_0$은
-자손이 없다. 처음에는 모두 능동이다. 맨 오른쪽 능동 노드가 $4_0$이므로 $\bit4$를
-뒤집으면
+(the subscript is the value of $\bit k$). Here $A_2=A_4=\emptyset$, so $2_0$
+and $4_0$ have no descendants. At first all are active. The rightmost active
+node is $4_0$, so flipping $\bit4$ gives
 $$1_0\quad 2_0\quad \p4_1$$
-이 된다(줄을 그은 것이 수동이다). 다음 걸음은 $\bit2$를 뒤집는데, 이때
-$B_2=\{3\}$이 프린지로 들어온다:
+(a bar marks a passive node). The next step flips $\bit2$, and now
+$B_2=\{3\}$ enters the fringe:
 $$1_0\quad \p2_1\quad 3_0\quad 4_1 .$$
-$\bit3$의 처음 값은 $\beta'_{23}=0$이다.
+The initial value of $\bit3$ is $\beta'_{23}=0$.
 
-@ 이렇게 여덟 걸음을 가면 $G_1$의 라벨링이 모두 나온다.
+@ Going on like this for eight steps produces all the labelings of $G_1$.
 $$\vbox{\halign{$#\hfil$&
- \quad\smash{\lower.5\baselineskip\hbox{$\cdots$ $\bit#$을 뒤집는다\hfil}}\cr
+ \quad\smash{\lower.5\baselineskip\hbox{$\cdots$ flip $\bit#$\hfil}}\cr
 1_0\quad 2_0\quad 4_0&4\cr
 1_0\quad 2_0\quad \p4_1&2\cr
 1_0\quad \p2_1\quad 3_0\quad 4_1&4\cr
@@ -662,27 +707,29 @@ $$\vbox{\halign{$#\hfil$&
 1_0\quad \p2_1\quad \p3_1\quad \p4_1&1\cr
 \p1_1\quad 3_1&3\cr
 \p1_1\quad \p3_0\cr}}$$
-여섯째 걸음에서 $\bit1$이 $1$이 되며 $A_1=\{2,4\}$가 통째로 빠지고 $B_1=\{3\}$이
-들어온 것을 보라. 다시 돌리면 같은 것들이 거꾸로 나오다가 처음 자리에서 멎는다.
+Look at the sixth step, where $\bit1$ becomes $1$: all of $A_1=\{2,4\}$
+leaves and $B_1=\{3\}$ comes in. Run it again and the same labelings come out
+in reverse, stopping at the starting point.
 
-@ 이제 두 낱말을 정의한다. 노드 $k_0$의 {\it 딸림무리\/}({\it entourage\/})란 $k$를 뿌리로
-하는 부분그래프의 그레이 경로를 만들기 {\it 시작\/}할 때의 프린지 내용이고,
-$k_1$의 딸림무리란 그 과정이 {\it 끝났을\/} 때의 프린지 내용이다. 방금 본 보기가
-말해 주듯 $1_0$의 딸림무리는 $1_0\,2_0\,4_0$이고 $1_1$의 딸림무리는 $1_1\,3_0$이다.
+@ Now we define two terms. The {\it entourage\/} of node $k_0$ is the
+contents of the fringe when we {\it start\/} making the Gray path of the
+subgraph rooted at $k$; the entourage of $k_1$ is the contents of the fringe
+when that process has {\it finished}. As the example just showed, the
+entourage of $1_0$ is $1_0\,2_0\,4_0$, and that of $1_1$ is $1_1\,3_0$.
 
-일반적으로 $k_0$의 딸림무리는 $k_0$ 자신에 이어, $a\in A_k$마다 $a_t\ (t=\alpha_{ka})$의
-딸림무리를 $a$의 오름차순으로 이어 붙인 것이다. 그러니 보기 그래프에서 $0_0$의
-딸림무리, 곧 프린지의 처음 내용은
-$$0_0\quad 1_0\quad 2_0\quad 4_0\quad 5_1\quad 6_1\quad 8_0$$
-이고, 마지막 프린지가 될 $0_1$의 딸림무리는
-$$0_1\quad 3_1\quad 6_1\quad 7_0\quad 8_0$$
-이다.
+In general, the entourage of $k_0$ is $k_0$ itself followed by the
+entourages of $a_t$ ($t=\alpha_{ka}$) for $a\in A_k$, concatenated in
+increasing order of $a$. So in the example graph, the entourage of $0_0$,
+that is, the initial contents of the fringe, is
+$$0_0\quad 1_0\quad 2_0\quad 4_0\quad 5_1\quad 6_1\quad 8_0,$$
+and the entourage of $0_1$, which will be the final fringe, is
+$$0_1\quad 3_1\quad 6_1\quad 7_0\quad 8_0.$$
 
-@ 딸림무리의 맨 끝 원소는 언제나 $j_s$ 꼴인데, $s=0$이고 $A_j=\emptyset$이거나
-$s=1$이고 $B_j=\emptyset$이다. 그 $j$를 미리 표로 만들어 두면 나중에 링크를 이을
-때 요긴하다. 목록의 머리가 곧 가장 큰 원소이므로, 거기서 재귀적으로 한 번만
-내려가면 된다.
-@<딸림무리의 끝 정점 |fj|를 셈한다@>=
+@ The last element of an entourage always has the form $j_s$, where either
+$s=0$ and $A_j=\emptyset$, or $s=1$ and $B_j=\emptyset$. A table of that $j$
+made in advance comes in handy later when linking. The head of a list is its
+largest element, so a single recursive descent from there suffices.
+@<Compute the final vertices |fj| of the entourages@>=
 fj = make([][2]int, n+2)
 for k := n; k >= 0; k-- {
 	for t := 0; t <= 1; t++ {
@@ -694,29 +741,32 @@ for k := n; k >= 0; k-- {
 	}
 }
 
-@ @<전역 변수@>=
-var fj [][2]int // $k_0$, $k_1$의 딸림무리에서 맨 끝에 오는 정점
+@ @<Global variables@>=
+var fj [][2]int // the vertex that comes last in the entourages of $k_0$ and $k_1$
 
-@ $\bit k$가 $0$에서 $1$로 넘어가려는 순간, 프린지에서 $k_0$ 뒤에 오는 부분을
-$k$의 {\it 전이 문자열\/} $\tau_{k0}$이라 부른다. 이것도 $a\in A_k$들의 딸림무리를
-이어 붙인 것인데, 이번에는 $t=\alpha_{ka}$가 아니라 $t=\alpha'_{ka}$인 딸림무리다.
-넘어가고 나면 프린지는 `$\ldots\,k_0\,\tau_{k0}\,\ldots$'에서
-`$\ldots\,k_1\,\tau_{k1}\,\ldots$'로 바뀌는데, $\tau_{k1}$은 $b\in B_k$들의
-$t=\beta'_{kb}$짜리 딸림무리를 이어 붙인 것이다.
+@ The part of the fringe that follows $k_0$ at the moment $\bit k$ is about to
+go from $0$ to $1$ is called $k$'s {\it transition string\/} $\tau_{k0}$. It
+too is the concatenation of the entourages of the $a\in A_k$, but this time
+the entourages with $t=\alpha'_{ka}$ rather than $t=\alpha_{ka}$. After the
+transition, the fringe changes from `$\ldots\,k_0\,\tau_{k0}\,\ldots$' to
+`$\ldots\,k_1\,\tau_{k1}\,\ldots$', where $\tau_{k1}$ is the concatenation of
+the entourages with $t=\beta'_{kb}$ of the $b\in B_k$.
 
-보기 그래프에서 정점 $0$의 두 전이 문자열은
-$\tau_{00}=1_1\,3_0\,5_1\,6_1\,8_0$과 $\tau_{01}=3_0\,6_1\,7_0\,8_0$이다.
+In the example graph the two transition strings of vertex $0$ are
+$\tau_{00}=1_1\,3_0\,5_1\,6_1\,8_0$ and $\tau_{01}=3_0\,6_1\,7_0\,8_0$.
 
-@ 여기서 결정적인 관찰이 나온다. {\sl $A_k$와 $B_k$의 으뜸 아닌 정점들은
-$\tau_{k0}$과 $\tau_{k1}$ 양쪽에 똑같은 모습으로 들어 있다.\/} 왜냐하면 으뜸
-$a\in A_k$의 딸림무리는 $a_1$ 뒤에 $b\in B_a$들의 딸림무리가 붙은 것인데
-($\alpha'_{ka}=1$이므로), 그 $b$들은 $B_a\subseteq B_k$이면서 모두 으뜸이 아니기
-때문이다. 으뜸 $b\in B_k$ 쪽도 대칭으로 마찬가지다.
+@ Here comes the decisive observation. {\sl The nonprincipal vertices of
+$A_k$ and $B_k$ appear in exactly the same form in both $\tau_{k0}$ and
+$\tau_{k1}$.\/} For the entourage of a principal $a\in A_k$ is $a_1$ followed
+by the entourages of the $b\in B_a$ (since $\alpha'_{ka}=1$), and those $b$
+are in $B_a\subseteq B_k$ and are all nonprincipal. The same holds
+symmetrically for principal $b\in B_k$.
 
-그러니 $\tau_{k0}$을 $\tau_{k1}$로 바꾸는 일은 링크 수준에서 아주 간단해진다.
-{\it $A_k$의 으뜸 원소들을 빼고 $B_k$의 으뜸 원소들을 제자리에 끼워 넣으면
-끝이다.\/} 전위 순서 덕분에 남는 것들은 이미 저희끼리 제대로 이어져 있고, 넣고
-빼는 자리도 오름차순 그대로다.
+So changing $\tau_{k0}$ to $\tau_{k1}$ becomes very simple at the level of
+links: {\it delete the principal elements of $A_k$ and insert the principal
+elements of $B_k$ in their places.\/} Thanks to preorder, the elements that
+remain are already properly linked to one another, and the places of
+insertion and deletion are in increasing order as well.
 $$
 \mplibcode
 beginfig(3);
@@ -752,48 +802,53 @@ beginfig(3);
       fi
     endfor
   endfor
-  % 그대로 남는 것들은 세로 점선으로 잇는다.
+  % Those that stay are joined by vertical dotted lines.
   for t=0,3,6,8:
     draw (c[t][0]-(0,.5ht+2bp)) -- (c[t][1]+(0,.5ht+2bp))
       dashed withdots withpen pencircle scaled .7bp;
   endfor
   for t=1,5:
-    label.bot(btex 빠짐 etex, c[t][0]-(0,.5ht+3bp));
+    label.bot(btex out etex, c[t][0]-(0,.5ht+3bp));
   endfor
-  label.top(btex 들어옴 etex, c[7][1]+(0,.5ht+3bp));
+  label.top(btex in etex, c[7][1]+(0,.5ht+3bp));
   label.lft(btex $\tau_{00}$: etex, c[0][0]-(.5wd+22bp,0));
   label.lft(btex $\tau_{01}$: etex, c[0][1]-(.5wd+22bp,0));
 endfig;
 \endmplibcode
 $$
-\figcap{{\it 그림\/}~3: 비트 $\bit0$이 $0$에서 $1$로 넘어가는 순간. 으뜸인 $1$과 $5$가 빠지고
-으뜸인 $7$이 들어오며, 으뜸이 아닌 $3$, $6$, $8$은 자리도 상태도 그대로다.
-바꿔야 할 링크 쌍의 수는 많아야 $A_k$와 $B_k$의 크기 합의 두 배다.}
+\figcap{{\it Figure\/}~3: The moment $\bit0$ goes from $0$ to $1$. The
+principal $1$ and $5$ leave and the principal $7$ comes in, while the
+nonprincipal $3$, $6$, and $8$ keep both their places and their states. The
+number of link pairs to change is at most twice the total size of $A_k$ and
+$B_k$.}
 
-@ 전위 순서 덕에 더 줄일 수도 있다. 먼저 $A_k\cup B_k$를 전위 순서로 합쳐 놓고 보자.
-집합 $B_k$의 두 정점 $b\,b'$이 이 합집합에서 이웃해 있고 $b$가 으뜸이면 $b'$도 으뜸이다
-(아니라면 그 사이에 $A_k$의 원소가 끼어 있어야 한다). 이제 $\tau_{k0}$을 $\tau_{k1}$로
-바꿀 때 둘 다 넣어야 하는데, 다행히 둘은 지난번에 프린지를 떠날 때 서로 제대로
-이어져 있었고 그 뒤로 프린지에 들어온 적이 없으니 여전히 제대로 이어져 있다.
-그래서 그 이음매는 손댈 것이 없다. 집합 $A_k$의 이웃한 $a\,a'$도 마찬가지다.
-(단, 맨 처음 자료구조를 차릴 때도 형제끼리 제대로 이어 두어야 한다.)
+@ Preorder lets us cut this down further. First merge $A_k\cup B_k$ into
+preorder. If two vertices $b\,b'$ of $B_k$ are adjacent in this union and $b$
+is principal, then $b'$ is principal too (otherwise an element of $A_k$
+would have to lie between them). Now, when changing $\tau_{k0}$ to
+$\tau_{k1}$ both must be inserted; fortunately the two were properly linked
+to each other when they last left the fringe, and they haven't entered the
+fringe since, so they're still properly linked. So that seam needs no
+attention. The same goes for adjacent $a\,a'$ in $A_k$. (But siblings must
+also be properly linked when the data structures are first set up.)
 
-@* 낡은 링크를 미뤄 두었다가 고치기.
-지금까지의 이야기대로 만든 알고리즘은 {\it 분할상환\/} 상수 시간에 돈다. 링크를
-고치는 값을 그 프린지 원소가 다음번에 수동이 될 때 물리면 되기 때문이다. 하지만
-고리 없음이라는 목표에는 나쁜 소식이다. 비트 $\bit k$가 바뀔 때 $\Omega(n)$번의 연산을
-해야 할 수도 있으니까.
+@* Putting off the fixing of stale links.
+An algorithm built along the lines discussed so far runs in {\it amortized\/}
+constant time, because the cost of fixing links can be charged to the fringe
+element the next time it becomes passive. But that's bad news for the goal
+of looplessness: a change of $\bit k$ might require $\Omega(n)$ operations.
 
-아니, 아직 다 잃은 것은 아니다. {\it 낡은\/}({\it stale\/}) 링크를 프린지에 그냥 남겨
-두었다가, 알고리즘이 그것을 들여다보기 바로 직전에 하나씩 고치면 된다!
+No, all is not lost yet. We can leave {\it stale\/} links in the fringe, and
+fix them one at a time ``just before the algorithm needs to look at them!''
 
-@ 좀 더 자세히. 전이 문자열 $\tau_{k1}$이 $\sigma_1\sigma_2\ldots\sigma_s$라는
-토막들로 이루어져 있고, 각 토막 안은 제대로 이어져 있지만 토막끼리는 그렇지 않다고
-하자. 그러면 ``고침 지시'' 목록 $(x_1,\ldots,x_s)$을 미리 만들어 둘 수 있다.
-여기서 $x_j$는 ``$\sigma_j$의 첫 원소를 $\sigma_{j-1}$의 마지막 원소에 이어라''는 뜻이고,
-$j=1$이면 $k_1$에 이으라는 뜻이다. 그러고서 $\sigma_j$의 첫 원소가 수동이 되는
-바로 그 순간에 $x_j$가 실행되도록 깃발을 하나 꽂아 둔다. 그리고 $x_j$를 실행하면 깃발은
-$x_{j-1}$을 위해 옮겨 가고, $j=1$이면 깃발이 사라진다.
+@ In more detail: suppose the transition string $\tau_{k1}$ consists of
+segments $\sigma_1\sigma_2\ldots\sigma_s$, each properly linked inside but
+not linked to one another. Then we can make in advance a list of ``fixup
+instructions'' $(x_1,\ldots,x_s)$, where $x_j$ means ``link the first element
+of $\sigma_j$ to the last element of $\sigma_{j-1}$,'' or to $k_1$ when
+$j=1$. Then we plant a flag so that $x_j$ is carried out at the very moment
+the first element of $\sigma_j$ becomes passive. Carrying out $x_j$ moves the
+flag on for $x_{j-1}$, and when $j=1$ the flag disappears.
 $$
 \mplibcode
 beginfig(4);
@@ -816,101 +871,109 @@ beginfig(4);
     drawdblarrow (x+.5wd+1.5bp,0) -- (x+U-.5wd-1.5bp,0);
     rgt_[g] := x + U;
     label.bot(cap[g], (x+.5U, -.5ht-4bp));
-    % 끊긴 이음매: 가운데를 비워 둔 점선.
+    % A broken seam: a dashed line with a gap in the middle.
     draw (prevr+.5wd+1.5bp,0) -- (.5[prevr,x]-4bp,0) dashed evenly;
     draw (.5[prevr,x]+4bp,0) -- (x-.5wd-1.5bp,0) dashed evenly;
     prevr := rgt_[g];
     x := rgt_[g];
   endfor
-  % 오른쪽 끝은 프린지의 나머지. 이 이음매만 전이 때 곧바로 잇는다.
+  % At the right end is the rest of the fringe. Only this seam is joined at
+  % once at a transition.
   x := x + gap + 16bp;
   label(btex $\cdots$ etex, (x,0));
   drawdblarrow (rgt_[3]+.5wd+1.5bp,0) -- (x-8bp,0);
-  label.bot(btex 이 이음매 하나만 전이가 일어날 때 곧바로 잇는다 etex,
+  label.bot(btex only this seam is joined at once at a transition etex,
     (.5[rgt_[3],x], -.5ht-20bp));
-  % 깃발은 한 번에 하나뿐이다. $\sigma_3$ 의 첫 칸에서 시작해 왼쪽으로 옮겨 간다.
+  % There's only one flag at a time. It starts at the first box of
+  % $\sigma_3$ and moves leftward.
   draw (lft_[3], .5ht+2bp) -- (lft_[3], .5ht+11bp);
   fill ((0,0)--(8bp,3.5bp)--(0,7bp)--cycle) shifted (lft_[3], .5ht+4bp);
-  label.rt(btex \ 깃발 etex, (lft_[3]+4bp, .5ht+7.5bp));
+  label.rt(btex \ flag etex, (lft_[3]+4bp, .5ht+7.5bp));
   drawarrow (lft_[3]-4bp, .5ht+17bp) -- (lft_[2]+4bp, .5ht+17bp) dashed evenly;
-  label.top(btex 고치고 나면 깃발은 왼쪽으로 옮겨 간다 etex,
+  label.top(btex after each fix the flag moves left etex,
     (.5[lft_[2],lft_[3]], .5ht+18bp));
   drawarrow (x+4bp, -.5ht-38bp) -- (-12bp, -.5ht-38bp);
-  label.bot(btex 알고리즘의 눈길은 오른쪽에서 왼쪽으로 옮겨 간다 etex,
+  label.bot(btex the algorithm's gaze moves from right to left etex,
     (.5x, -.5ht-39bp));
 endfig;
 \endmplibcode
 $$
-\figcap{{\it 그림\/}~4: 알고리즘은 프린지를 오른쪽에서 왼쪽으로 훑어 가므로, 전이가
-일어나는 순간에는 맨 오른쪽 이음매 하나만 곧바로 이어 주면 된다. 나머지
-이음매에는 깃발 하나를 꽂아 두고, 알고리즘의 눈길이 거기 닿을 때 고치면서 깃발을
-한 칸 왼쪽으로 옮긴다. 그래서 한 걸음에 드는 일은 언제나 상수다.}
+\figcap{{\it Figure\/}~4: The algorithm scans the fringe from right to
+left, so at the moment of a transition only the rightmost seam needs to be
+joined at once. A single flag is planted for the other seams; when the
+algorithm's gaze reaches one, it's fixed and the flag moves one place to the
+left. So each step always takes constant work.}
 
-@* 자료구조.
-무엇을 해야 하는지 알았으니 이제 프린지를 이룰 기록을 설계한다. 이 기록을
-fnode라 부르자. 프린지가 이중 연결 목록이므로 |left|와 |right|가 있고(단
-낡은 것이 섞여 있다), 낡은 |left|를 고칠 지시를 가리키는 |fixup|이 있다. 물론
-$\bit k$를 담을 |bit|도 있다.
+@* Data structures.
+Now that we know what has to be done, we design the records that make up the
+fringe. Let's call such a record an fnode. The fringe is a doubly linked
+list, so there are |left| and |right| (though stale ones are mixed in), and
+|fixup| points to the instructions for fixing a stale |left|. And of course
+|bit| holds $\bit k$.
 
-그 밖에 |focus| 포인터는 짝꿍에서와 똑같이 능동과 수동을 은근히 나타낸다. 보통은
-|p.focus == p|이고, |p|가 능동 노드 바로 왼쪽의 수동 노드일 때만 |p|의 왼쪽에
-있는 첫 능동 노드를 가리킨다.
+Besides these, the |focus| pointer implicitly indicates active and passive,
+just as in the companion. Usually |p.focus == p|; only when |p| is a passive
+node immediately to the left of an active node does it point to the first
+active node to the left of |p|.
 
-이 넷과 달리 |tau[0]|, |tau[1]|은 처음에 한 번 셈해 두고 바뀌지 않는다. 전이
-문자열 $\tau_{k0}$과 $\tau_{k1}$을 위해 고쳐야 할 링크들의 목록이다.
-@<자료형@>=
+Unlike these four, |tau[0]| and |tau[1]| are computed once at the start and
+never change. They're the lists of links to be fixed for the transition
+strings $\tau_{k0}$ and $\tau_{k1}$.
+@<Types@>=
 type fnode struct {
-	bit         int    // $0$ 또는 $1$
-	left, right int    // 프린지에서의 이웃
-	fixup       []int  // 낡은 |left|를 고칠 지시. 성하면 |nil|
-	focus       int    // 잔심부름을 건너뛰는 지름길
-	tau         [2][]int // 전이 문자열이 바꿀 링크들의 목록
+	bit         int    // $0$ or $1$
+	left, right int    // neighbors in the fringe
+	fixup       []int  // instructions for fixing a stale |left|; |nil| if sound
+	focus       int    // the shortcut that skips the red tape
+	tau         [2][]int // lists of links changed by the transition strings
 }
 
-@ 프린지에는 목록을 순환하게 만드는 특별한 fnode |head|가 하나 더 있다. 그래서
-|vert[head].right|와 |vert[head].left|가 각각 맨 왼쪽과 맨 오른쪽 원소이고,
-|vert[vert[head].left].focus|가 맨 오른쪽 능동 원소다.
-@<전역 변수@>=
+@ The fringe has one more special fnode, |head|, that makes the list
+circular. So |vert[head].right| and |vert[head].left| are the leftmost and
+rightmost elements, and |vert[vert[head].left].focus| is the rightmost
+active element.
+@<Global variables@>=
 var (
-	vert []fnode // 프린지에 들어올 수 있는 노드 전부
-	head int     // 목록을 순환시키는 가짜 노드. 언제나 |n+1|
-	cur  int     // 만드는 중인 목록의 왼쪽 끝
+	vert []fnode // every node that can enter the fringe
+	head int     // the fake node that makes the list circular; always |n+1|
+	cur  int     // the left end of the list being built
 )
 
-@ |tau| 정보는 어떻게 담을까. 고쳐야 할 링크 변경들을 차례열
-$(r_1,l_1,\ldots,r_t,l_t,-1)$로 ``컴파일''해 둔다. 뜻은
-|vert[l_j].right = r_j|이고 |vert[r_j].left = l_j|라는 것이다.
+@ How do we store the |tau| information? We ``compile'' the link changes to
+be made into a sequence $(r_1,l_1,\ldots,r_t,l_t,-1)$, meaning
+|vert[l_j].right = r_j| and |vert[r_j].left = l_j|.
 
-다만 $j=1$은 예외다. 그것은 $\tau_{k0}$과 $\tau_{k1}$의 {\it 오른쪽\/}에 있는,
-지금은 알 수 없는 프린지 부분을 가리키기 때문이다. 그래서 $j=1$에서는
-|vert[l_1].right = vert[r_1].right|이고 |vert[vert[r_1].right].left = l_1|로 둔다.
-목록의 차례가 오른쪽에서 왼쪽인 것도 이 때문이다. 알고리즘이 프린지를 그 방향으로
-훑으니 필요한 차례도 그 차례다.
-@<자료구조를 차린다@>=
-@<A와 B의 목록을 만든다@>@;
-@<$\alpha$와 $\beta$를 셈한다@>@;
-@<딸림무리의 끝 정점 |fj|를 셈한다@>@;
+But $j=1$ is an exception. It refers to the part of the fringe to the
+{\it right\/} of $\tau_{k0}$ and $\tau_{k1}$, which can't be known now. So
+for $j=1$ we set |vert[l_1].right = vert[r_1].right| and
+|vert[vert[r_1].right].left = l_1|. That's also why the list runs from right
+to left: the algorithm scans the fringe in that direction, so that's the
+order in which the instructions are needed.
+@<Set up the data structures@>=
+@<Make the lists of A and B@>@;
+@<Compute $\alpha$ and $\beta$@>@;
+@<Compute the final vertices |fj| of the entourages@>@;
 head = n + 1
 vert = make([]fnode, n+2)
-@<전이 문자열을 컴파일한다@>@;
-@<\.{-v}면 셈해 둔 것들을 찍는다@>@;
+@<Compile the transition strings@>@;
+@<If \.{-v}, print what has been computed@>@;
 
-@ @<전이 문자열을 컴파일한다@>=
+@ @<Compile the transition strings@>=
 for k := 0; k <= n; k++ {
 	curk = k
-	@<$A_k$와 $B_k$를 전위 순서로 합친다@>@;
-	if len(ab) == 1 { // 보초뿐, 곧 둘 다 비었다
+	@<Merge $A_k$ and $B_k$ into preorder@>@;
+	if len(ab) == 1 { // only the sentinel: both are empty
 		continue
 	}
 	vert[k].tau[1] = compile(k, 1)
 	vert[k].tau[0] = compile(k, 0)
-	@<형제끼리 이어 둔다@>@;
+	@<Link the siblings to one another@>@;
 }
 
-@ 합치는 것은 목록 둘을 이름의 내림차순으로 병합하는 것뿐이다. 배열 |ab|에는 |info|
-기록의 첨자를, |ct|에는 그것이 $A$에서 왔는지($0$) $B$에서 왔는지($1$)를 적고,
-끝에 보초로 $-1$을 둔다.
-@<$A_k$와 $B_k$를 전위 순서로 합친다@>=
+@ Merging is just merging two lists in decreasing order of names. The array
+|ab| gets the subscripts of the |info| records, and |ct| records whether each
+came from $A$ ($0$) or from $B$ ($1$), with a sentinel $-1$ at the end.
+@<Merge $A_k$ and $B_k$ into preorder@>=
 ab, ct = ab[:0], ct[:0]
 i, ii := list[k][0], list[k][1]
 for i >= 0 || ii >= 0 {
@@ -924,26 +987,28 @@ for i >= 0 || ii >= 0 {
 }
 ab = append(ab, -1)
 if verbose && len(ab) > 1 {
-	@<합친 결과를 찍는다@>@;
+	@<Print the merged result@>@;
 }
 
-@ @<전역 변수@>=
+@ @<Global variables@>=
 var (
-	ab   []int // $A_k\cup B_k$를 전위 순서로 합친 것
-	ct   []int // |ab|의 원소가 $A$에서 왔으면 $0$, $B$에서 왔으면 $1$
-	curk int   // 지금 컴파일하고 있는 정점
+	ab   []int // $A_k\cup B_k$ merged into preorder
+	ct   []int // $0$ if an element of |ab| came from $A$, $1$ if from $B$
+	curk int   // the vertex now being compiled
 )
 
-@ 원소 |ab[l]|이 으뜸인지는 그것이 |curk|의 자식인지를 보면 된다.
-@<함수들@>=
+@ Whether element |ab[l]| is principal is a matter of whether it's a child of
+|curk|.
+@<Functions@>=
 func principal(l int) bool {
 	return ab[l] >= 0 && jj[inf[ab[l]].id] == curk
 }
 
-@ 형제끼리는 이어 두어야 한다. 앞 절에서 본 최적화가 ``이웃한 같은 종류의 형제는
-이미 이어져 있다''에 기대기 때문이다. 어차피 이을 것이니 {\it 모든\/} 형제를
-이어 둔다. 배열 |ab|가 내림차순이므로 나중에 나오는 것이 더 왼쪽이다.
-@<형제끼리 이어 둔다@>=
+@ Siblings must be linked to one another, because the optimization we saw
+earlier relies on ``adjacent siblings of the same kind are already linked.''
+Since we're linking anyway, we link {\it all\/} siblings. The array |ab| is
+in decreasing order, so later elements are further left.
+@<Link the siblings to one another@>=
 prev := -1
 for l := 0; ab[l] >= 0; l++ {
 	if principal(l) {
@@ -956,52 +1021,61 @@ for l := 0; ab[l] >= 0; l++ {
 	}
 }
 
-@* 링크 변경을 컴파일하기.
-이 프로그램에서 가장 미묘한 대목이다. 우리가 적어야 하는 것은 ``$A_k$의 으뜸
-원소들이 빠지고 $B_k$의 으뜸 원소들이 들어올 때 바뀌는 링크들''이다.
+@* Compiling the link changes.
+This is the subtlest part of the program. What we must write down are ``the
+links that change when the principal elements of $A_k$ leave and the
+principal elements of $B_k$ come in.''
 
-커누스가 든 보기를 그대로 옮겨 온다. 깃발 \.{-v}로 돌리면 합친 결과가 괄호로 묶여
-찍히는데, 괄호는 $k$의 자식 하나와 거기 딸린 으뜸 아닌 원소들을 한 덩이로 묶은
-것이다. 이를테면 $A_k=\{5\}$이고 $B_k=\emptyset$인 간단한 경우는 \.{(a5)}로 찍힌다. 그리고
-$A_k=\{2\}$, $B_k=\{4\}$인 경우는 둘 다 으뜸이면 \.{(a2)(b4)}, $2$만 으뜸이면
-\.{(a2b4)}다. 좀 더 복잡한 것으로 $A_k=\{1,2,5,8,11\}$, $B_k=\{3,4,6,7,9,10\}$이고
-$\{1,2,5,7,9,10\}$이 으뜸이면 \.{(a1)(a2b3b4)(a5b6)(b7a8)(b9)(b10a11)}이 된다.
+We borrow Knuth's examples as they are. Running with the flag \.{-v} prints
+the merged result grouped in parentheses, where each group bundles one child
+of $k$ with the nonprincipal elements attached to it. For instance, the
+simple case $A_k=\{5\}$, $B_k=\emptyset$ prints as \.{(a5)}. The case
+$A_k=\{2\}$, $B_k=\{4\}$ is \.{(a2)(b4)} if both are principal, and
+\.{(a2b4)} if only $2$ is. A more complicated one, with
+$A_k=\{1,2,5,8,11\}$, $B_k=\{3,4,6,7,9,10\}$, and $\{1,2,5,7,9,10\}$
+principal, is \.{(a1)(a2b3b4)(a5b6)(b7a8)(b9)(b10a11)}.
 
-@ 그 보기들에서 나오는 지시는 이렇다. 첫 보기 \.{(a5)}에서는 $r_1=5$, $l_1=k$이고
-`\.{k:5+}'로 찍힌다. 곧 ``|vert[k]|의 오른쪽에 지금 |vert[5]|의 오른쪽에 있는 것이
-와야 한다''는 뜻이다. 둘째 보기 \.{(a2)(b4)}에서는 $r_1=2,\ l_1=4,\ r_2=4,\ l_2=k$이고
-`\.{4:2+ k:4}'로 찍힌다. 셋째 보기 \.{(a2b4)}라면 $4$가 으뜸이 아니어서 뺄 것이
-$2$뿐이니 `\.{k:2+}'다. 마지막의 복잡한 보기는
+@ The instructions coming out of those examples are as follows. In the first
+example \.{(a5)}, $r_1=5$ and $l_1=k$, printed as `\.{k:5+}'; that is,
+``the right of |vert[k]| should be what is now to the right of |vert[5]|.''
+In the second example \.{(a2)(b4)}, $r_1=2,\ l_1=4,\ r_2=4,\ l_2=k$, printed
+as `\.{4:2+ k:4}'. In the third example \.{(a2b4)}, $4$ isn't principal, so
+only $2$ has to be removed, giving `\.{k:2+}'. The last, complicated example
+gives
 $$\.{10:8r+}\quad\.{8r:9}\quad\.{7:8}\quad\.{6r:7}\quad
-  \.{4r:6}\quad\.{k:3}$$
-이 된다. 여기서 `\.r'는 으뜸 아닌 정점의 딸림무리에서 맨 오른쪽 원소를 뜻한다.
-(앞 절에서 보았듯 `\.{9:10}'은 컴파일할 것이 없다.) 이 보기들을 보면 왜 원저자가
-이 부분을 쓰기 전에 시간을 내어 생각부터 했는지 알 만하다.
+  \.{4r:6}\quad\.{k:3}.$$
+Here `\.r' means the rightmost element of the entourage of a nonprincipal
+vertex. (As we saw in the previous section, `\.{9:10}' needs no compiling.)
+These examples show ``why the author took time out to think before writing
+this part of the code.''
 
-@ 원문은 $\tau_{k1}$용과 $\tau_{k0}$용을 따로 적었다. 둘은 $a$와 $b$를 맞바꾸면 글자
-하나 다르지 않게 같은 코드다. 여기서는 ``지금 넣으려는 쪽''을 뜻하는 인자 |s|를
-하나 두어 하나로 합쳤다. 그래서 |s == 1|이면 $B$가 들어오는 쪽, |s == 0|이면 $A$가
-들어오는 쪽이다.
-@<함수들@>=
+@ The original wrote separate code for $\tau_{k1}$ and for $\tau_{k0}$. The
+two are the same code, letter for letter, with $a$ and $b$ interchanged. Here
+we merge them by adding an argument |s| meaning ``the side now being
+inserted.'' So |s == 1| is the side where $B$ comes in, and |s == 0| the side
+where $A$ comes in.
+@<Functions@>=
 func compile(k, s int) []int {
 	out := []int{}
 	l := 0
-	for !principal(l) { // 끝에 붙은 으뜸 아닌 것들은 무시해도 된다
+	for !principal(l) { // nonprincipal ones at the end can be ignored
 		l++
 	}
-	@<$r_1$을 찾는다@>@;
-	@<$l_1$을 찾는다@>@;
+	@<Find $r_1$@>@;
+	@<Find $l_1$@>@;
 	for ab[l] >= 0 {
-		@<다음 $r_j$와 $l_j$를 찾는다@>@;
+		@<Find the next $r_j$ and $l_j$@>@;
 	}
 	return append(out, -1)
 }
 
-@ 첫 지시의 오른쪽 끝 $r_1$은 세 갈래다. 첫 으뜸이 넣는 쪽이면, 거기서부터 넣는
-쪽이 이어지는 데까지 건너뛴 자리를 본다. 그 자리에 무엇이 있으면 그것의 딸림무리
-오른쪽 끝이 $r_1$이고, 아무것도 없으면 $k$ 자신이 $r_1$이다. 첫 으뜸이 빼는
-쪽이면 그것이 곧 $r_1$이다.
-@<$r_1$을 찾는다@>=
+@ The right end $r_1$ of the first instruction comes in three cases. If the
+first principal element is on the inserted side, look at the place reached
+by skipping as long as the inserted side continues. If there's something
+there, $r_1$ is the right end of its entourage; if there's nothing, $r_1$ is
+$k$ itself. If the first principal element is on the deleted side, it is
+$r_1$ itself.
+@<Find $r_1$@>=
 if ct[l] == s {
 	j := l + 1
 	for ab[j] >= 0 && ct[j] == s {
@@ -1019,8 +1093,9 @@ if ct[l] == s {
 	rbuf = fmt.Sprintf("%d+", inf[ab[l]].id)
 }
 
-@ $r_1$을 찾고 나면, 끝에 붙은 빼는 쪽 으뜸들은 무시해도 된다.
-@<$l_1$을 찾는다@>=
+@ Once $r_1$ is found, principal elements of the deleted side at the end can
+be ignored.
+@<Find $l_1$@>=
 for ab[l] >= 0 && ct[l] != s && principal(l) {
 	l++
 }
@@ -1032,10 +1107,11 @@ if verbose {
 	}
 }
 
-@ 이 자리에서 |ab[l]|은 방금 $l_{j-1}$을 만들어 낸 기록이다. 그것이 으뜸이면
-$\tau_{k0}$에는 없고 $\tau_{k1}$에는 있는 원소이고, 으뜸이 아니면 양쪽에 다 있는
-원소다. 어느 쪽이냐에 따라 건너뛰는 방식이 다르다.
-@<다음 $r_j$와 $l_j$를 찾는다@>=
+@ At this point |ab[l]| is the record that has just produced $l_{j-1}$. If
+it's principal, it's an element that's absent from $\tau_{k0}$ and present in
+$\tau_{k1}$; if it's not principal, it's present in both. The way of skipping
+differs accordingly.
+@<Find the next $r_j$ and $l_j$@>=
 if principal(l) {
 	for l++; ab[l] >= 0 && ct[l] == s && principal(l); l++ {
 	}
@@ -1057,10 +1133,11 @@ if verbose {
 	}
 }
 
-@ 끝점을 고르는 규칙은 두 곳에서 똑같이 쓰인다. 보초에 닿았으면 $k$ 자신이고,
-으뜸이면 그 정점 자신이며, 으뜸이 아니면 그 딸림무리의 오른쪽 끝이다. 찍을 때
-쓰는 기호도 나란히 만들어 둔다.
-@<함수들@>=
+@ The rule for choosing an endpoint is used the same way in two places. If
+we've reached the sentinel, it's $k$ itself; if principal, the vertex itself;
+if not principal, the right end of its entourage. The symbol used for
+printing is made alongside.
+@<Functions@>=
 func endpoint(l, k int) int {
 	if ab[l] < 0 {
 		return k
@@ -1081,40 +1158,43 @@ func symbol(l, k int) string {
 	return fmt.Sprintf("%dr", inf[ab[l]].id)
 }
 
-@ @<전역 변수@>=
-var rbuf string // $r_1$을 찍을 때 쓸 기호
+@ @<Global variables@>=
+var rbuf string // the symbol used when printing $r_1$
 
-@* 돌리기.
-지금까지 이론으로 해 온 것을 이제 실제로 돌린다. 얼개는 짝꿍과 판박이다. 찍고,
-다음에 움직일 노드를 찾고, 낡은 링크가 있으면 고치고, 비트를 뒤집으며 전이 문자열을
-갈아 끼우고, 그 노드를 수동으로 만든다.
-@<고리 없이 모든 라벨링을 만든다@>=
-@<프린지를 처음 상태로 되돌린다@>@;
+@* Running.
+Now we actually run what we've done so far in theory. The outline is a
+carbon copy of the companion's: print, find the node to move next, fix a
+stale link if there is one, flip the bit while swapping transition strings,
+and make that node passive.
+@<Generate all labelings looplessly@>=
+@<Reset the fringe to its initial state@>@;
 reversing := false
 for {
-	@<지금의 라벨링을 찍는다@>@;
-	@<맨 오른쪽 능동 노드 |p|를 찾고, 그 오른쪽을 모두 능동으로 만든다@>@;
+	@<Print the current labeling@>@;
+	@<Find the rightmost active node |p|, and make everything to its right active@>@;
 	if p == head {
-		@<한쪽 길이 끝났다@>@;
+		@<One path has ended@>@;
 	}
 	if vert[p].fixup != nil {
-		@<낡은 |vert[p].left|를 고친다@>@;
+		@<Fix the stale |vert[p].left|@>@;
 	}
-	@<비트를 뒤집고 전이 문자열을 갈아 끼운다@>@;
-	@<노드 |p|를 수동으로 만든다@>@;
+	@<Flip the bit and swap the transition strings@>@;
+	@<Make node |p| passive@>@;
 }
 
-@ 이 알고리즘의 좋은 점은 고리가 없다는 것만이 아니라 연산 하나하나가 단순하다는
-것이다. 다음에 움직일 노드를 찾는 세 줄은 짝꿍의 것과 글자 하나 다르지 않다.
-@<맨 오른쪽 능동 노드 |p|를 찾고, 그 오른쪽을 모두 능동으로 만든다@>=
+@ What's nice about this algorithm is not just that it's loopless, but that
+each operation is simple. The three lines that find the node to move next
+are identical, letter for letter, to the companion's.
+@<Find the rightmost active node |p|, and make everything to its right active@>=
 q := vert[head].left
 p := vert[q].focus
 vert[q].focus = q
 
-@ 비트를 뒤집는 일과 전이 문자열을 갈아 끼우는 일도 앞뒤가 대칭이라 한 덩이로
-적을 수 있다. 새 비트 값 |s|가 그대로 어느 |tau|를 쓸지를 정한다. 목록의 첫
-지시만 곧바로 실행하고, 두 번째 지시가 있으면 거기에 깃발을 꽂는다.
-@<비트를 뒤집고 전이 문자열을 갈아 끼운다@>=
+@ Flipping the bit and swapping the transition strings are symmetric too, so
+they can be written as one chunk. The new bit value |s| itself decides which
+|tau| to use. Only the first instruction of the list is carried out at once;
+if there's a second instruction, a flag is planted there.
+@<Flip the bit and swap the transition strings@>=
 s := 1 - vert[p].bit
 vert[p].bit = s
 if t := vert[p].tau[s]; len(t) > 0 {
@@ -1126,9 +1206,10 @@ if t := vert[p].tau[s]; len(t) > 0 {
 	}
 }
 
-@ 깃발이 꽂힌 노드에 닿았다. 지시의 앞 두 칸이 ``네 왼쪽은 이것이다''와 ``다음
-깃발은 여기에''를 말해 준다. 고치고 나서 깃발을 옮기거나, 더 없으면 거둔다.
-@<낡은 |vert[p].left|를 고친다@>=
+@ We've reached a node with a flag. The first two cells of the instructions
+say ``your left is this'' and ``the next flag goes here.'' After fixing, we
+move the flag, or remove it if there are no more.
+@<Fix the stale |vert[p].left|@>=
 q = vert[p].fixup[0]
 r := vert[p].fixup[1]
 vert[p].left = q
@@ -1138,33 +1219,34 @@ if r >= 0 {
 }
 vert[p].fixup = nil
 
-@ 이 자리에서 |vert[p].right|는(정확히는 링크가 낡지 않았다면 |right|였을
-노드는) 능동이고, |vert[p].left|는 낡지 않았음이 보장되어 있다. 그래서 |focus|
-규칙을 그대로 옮기면 두 줄이다.
-@<노드 |p|를 수동으로 만든다@>=
+@ At this point |vert[p].right| (more precisely, the node that would be
+|right| if the link weren't stale) is active, and |vert[p].left| is
+guaranteed not to be stale. So transcribing the |focus| rule gives two lines.
+@<Make node |p| passive@>=
 q = vert[p].left
 vert[p].focus = vert[q].focus
 vert[q].focus = q
 
-@ 맨 오른쪽 능동 노드가 |head|로 나왔다면 갈 데까지 간 것이다. 앞길이었으면
-안내문을 내고 방향만 바꾼다. 자료구조는 손대지 않는다---같은 걸음 규칙이 이제
-저절로 되짚어 온다.
-@<한쪽 길이 끝났다@>=
+@ If the rightmost active node turns out to be |head|, we've gone as far as
+we can go. On the forward path we print a notice and merely change direction.
+The data structures are left alone---the same stepping rule now retraces the
+path all by itself.
+@<One path has ended@>=
 if reversing {
 	break
 }
-fmt.Println("... 여기서 되돌아 거꾸로 만든다:")
+fmt.Println("... and now we generate in reverse:")
 reversing = true
 continue
 
-@ @<지금의 라벨링을 찍는다@>=
+@ @<Print the current labeling@>=
 fmt.Print(bitstring())
 if verbose {
-	@<프린지를 기호로 찍는다@>@;
+	@<Print the fringe symbolically@>@;
 }
 fmt.Println()
 
-@ @<함수들@>=
+@ @<Functions@>=
 func bitstring() string {
 	b := make([]byte, n+1)
 	for k := 0; k <= n; k++ {
@@ -1182,15 +1264,15 @@ func die(format string, a ...any) {
 	os.Exit(1)
 }
 
-@* 펌프에 마중물 붓기.
-프로그램은 이제 딱 하나만 빼고 다 되었다. 프린지의 처음 내용을 만들어 넣는 일이다.
-한 번 돌기 시작하면 모든 것이 스스로를 지켜 나가지만, 달걀이 없는데 닭을 어디서
-구할 것인가?
+@* Priming the pump.
+The program is now done, except for one thing: putting in the initial
+contents of the fringe. Once things get going, everything maintains itself,
+``but how do we get chickens before we have eggs?''
 
-재귀 함수 둘이 구해 준다. 하나는 $k\preceq j$인 모든 $j$에 대해 $\bit j=1$로
-놓고, 다른 하나는 주어진 정점의 주어진 상태짜리 딸림무리를 지금 만들고 있는
-프린지에 보탠다.
-@<함수들@>=
+Two recursive functions come to the rescue. One sets $\bit j=1$ for every
+$j$ with $k\preceq j$, and the other adds the entourage of a given vertex in a
+given state to the fringe being built.
+@<Functions@>=
 func setbits(k int) {
 	vert[k].bit = 1
 	for i := list[k][0]; i >= 0; i = inf[i].sib {
@@ -1200,10 +1282,11 @@ func setbits(k int) {
 	}
 }
 
-@ 전역 |cur|가 지금까지 만든 프린지의 왼쪽 끝을 가리킨다. 딸림무리를 오른쪽에서
-왼쪽으로 만들어 가는 것은 |list| 정보가 그 차례로 놓여 있기 때문이다. 비트는
-모두 $0$에서 시작한다고 보고, $0$으로 되돌리는 함수는 따로 두지 않는다.
-@<함수들@>=
+@ The global |cur| points to the left end of the fringe built so far. The
+entourage is built from right to left because that's the order in which the
+|list| information lies. We assume the bits all start at $0$, so there's no
+separate function for resetting them to $0$.
+@<Functions@>=
 func entourage(k, t int) {
 	if t == 1 {
 		setbits(k)
@@ -1216,8 +1299,9 @@ func entourage(k, t int) {
 	cur = k
 }
 
-@ 그래서 처음 상태는 이 몇 줄이다. 두 구현이 각각 시작할 때 한 번씩 부른다.
-@<프린지를 처음 상태로 되돌린다@>=
+@ So the initial state is these few lines. Each of the two implementations
+calls them once when it starts.
+@<Reset the fringe to its initial state@>=
 for k := 0; k <= n+1; k++ {
 	vert[k].focus = k
 	vert[k].bit = 0
@@ -1228,21 +1312,22 @@ entourage(0, 0)
 vert[cur].left = head
 vert[head].right = cur
 
-@* 자세히 보기.
-깃발 \.{-v}를 붙이면 셈해 둔 것들과 프린지의 속을 함께 찍는다. 원문에서 커누스가
-``디버깅할 때 자신감을 얻고 오류를 짚어 내려고 쓴 선택적 코드''라 부른 것인데,
-``보는 이가 이 프로그램이 무슨 일을 한다고 생각하는지, 적어도 내가 이것을 쓸 때
-무슨 일을 해야 한다고 생각했는지 이해하는 데에도 도움이 될 것''이라고 덧붙였다.
-@<\.{-v}면 셈해 둔 것들을 찍는다@>=
+@* A closer look.
+With the flag \.{-v}, what has been computed and the insides of the fringe
+are printed too. In the original, Knuth describes this as ``optional code
+that should help me gain confidence (and pinpoint errors) while debugging,''
+adding that ``such code also ought to help an observer understand what the
+program thinks it is doing.''
+@<If \.{-v}, print what has been computed@>=
 if verbose {
 	for k := 0; k <= n; k++ {
-		@<정점 |k|의 $A$, $B$와 $\alpha$, $\beta$를 찍는다@>@;
+		@<Print $A$, $B$, $\alpha$, and $\beta$ for vertex |k|@>@;
 	}
-	fmt.Printf("(모두 %d가지.)\n", nn[0])
+	fmt.Printf("(Altogether %d solutions.)\n", nn[0])
 }
 
-@ @<정점 |k|의 $A$, $B$와 $\alpha$, $\beta$를 찍는다@>=
-fmt.Printf("정점 %d: A =%s, B =%s\n", k, idlist(k, 0), idlist(k, 1))
+@ @<Print $A$, $B$, $\alpha$, and $\beta$ for vertex |k|@>=
+fmt.Printf("Info for vertex %d: A =%s, B =%s\n", k, idlist(k, 0), idlist(k, 1))
 for s := 0; s <= 1; s++ {
 	name := "alf"
 	if s == 1 {
@@ -1254,7 +1339,7 @@ for s := 0; s <= 1; s++ {
 	}
 }
 
-@ @<함수들@>=
+@ @<Functions@>=
 func idlist(k, s int) string {
 	var b strings.Builder
 	for i := list[k][s]; i >= 0; i = inf[i].sib {
@@ -1266,11 +1351,12 @@ func idlist(k, s int) string {
 	return b.String()
 }
 
-@ 합친 결과는 이름의 오름차순으로 찍는다. 배열 |ab|가 내림차순이므로 뒤에서부터
-거슬러 올라가고, 으뜸을 만나기 직전마다 괄호를 닫고 연다.
-@<합친 결과를 찍는다@>=
+@ The merged result is printed in increasing order of names. The array |ab|
+is in decreasing order, so we go back from the end, closing and opening a
+parenthesis just before each principal element.
+@<Print the merged result@>=
 var b strings.Builder
-fmt.Fprintf(&b, "합집합%d: (", k)
+fmt.Fprintf(&b, "Union%d: (", k)
 for j := len(ab) - 2; ; {
 	fmt.Fprintf(&b, "%c%d", 'a'+ct[j], inf[ab[j]].id)
 	if j == 0 {
@@ -1283,10 +1369,11 @@ for j := len(ab) - 2; ; {
 }
 fmt.Println(b.String() + ")")
 
-@ 프린지는 오른쪽에서 왼쪽으로 찍는다. 은근히 담겨 있는 정보---능동인지 수동인지,
-낡은 링크를 어떻게 고쳐야 하는지---가 그 방향으로 읽어야 풀리기 때문이다. 수동
-정점은 괄호로 감싸고, 낡은 링크를 고쳐 가며 읽은 자리에는 \.! 를 찍는다.
-@<프린지를 기호로 찍는다@>=
+@ The fringe is printed from right to left, because the information it holds
+implicitly---whether a node is active or passive, how stale links are to be
+fixed---unravels only when read in that direction. Passive vertices are put in
+parentheses, and a \.! is printed where a stale link was fixed on the way.
+@<Print the fringe symbolically@>=
 stack := []fstackNode{{vert: -1}}
 l := 0
 q := vert[head].left
@@ -1298,16 +1385,16 @@ for q != head {
 		fmt.Printf(" (%d_%d)", q, vert[q].bit)
 	}
 	var r int
-	@<낡지 않은 |vert[q].left|를 |r|에 넣는다@>@;
+	@<Put the unstale |vert[q].left| in |r|@>@;
 	if q == p {
 		p = vert[r].focus
 	}
 	q = r
 }
 
-@ 여기서는 지금 살아 있는 고침 지시들의 스택이 필요하다. 찍기만 하는 코드라
-자료구조를 건드리지 않고 흉내만 내는 것이다.
-@<낡지 않은 |vert[q].left|를 |r|에 넣는다@>=
+@ Here we need a stack of the fixup instructions currently alive. Since this
+code only prints, it just mimics them without touching the data structures.
+@<Put the unstale |vert[q].left| in |r|@>=
 if vert[q].fixup != nil {
 	l++
 	stack = append(stack[:l], fstackNode{vert: q, ref: vert[q].fixup})
@@ -1325,40 +1412,47 @@ if q == stack[l].vert {
 	r = vert[q].left
 }
 
-@ @<자료형@>=
+@ @<Types@>=
 type fstackNode struct {
-	vert int   // |left| 링크가 낡은 정점
-	ref  []int // 그 링크를 고칠 지시
+	vert int   // a vertex whose |left| link is stale
+	ref  []int // the instructions for fixing that link
 }
 
-@* 고리 없음에 대하여.
-사실을 말하자면, |fixup| 링크를 아예 없애고 전이가 일어날 때 모든 이음질을 곧바로
-해 버리는 편이 실제로는 조금 더 빠르다. 대부분의 응용에서 중요한 잣대는 분할상환
-상수 시간, 아니 그냥 전체 실행 시간이지, 어떤 걸음은 느리고 어떤 걸음은 빠르다는
-것을 굳이 따질 까닭은 보통 없다.
+@* On looplessness.
+To tell the truth, it's actually a bit faster in practice to do away with the
+|fixup| links altogether and do all the splicing at once when a transition
+occurs. In most applications the yardstick that matters is amortized constant
+time, or really just the total running time; there's usually no reason to
+care that some steps are slow and others fast.
 
-그런데도 고리 없는 알고리즘을 만드는 데에는 학문적인 멋이 있다. ``내가 얼마나
-영리한지 보라, 나는 고리 없이도 할 수 있다!'' 이 프로그램이 걸음마다 상수 시간을
-보장하려고 한 걸음 더 간 까닭이고, 실용의 눈으로 보면 그 복잡함이 오히려 뒷걸음질
-이었을지도 모른다. (변명하자면 여기서 생각하는 것은 순차 계산뿐이다. 고리 없는
-알고리즘은 병렬 처리에서는 뚜렷한 이점이 있을 수 있다.)
+Still, there's an academic cachet to making loopless algorithms: ``Look at
+how clever I am, I can even do it looplessly!'' That's why this program goes
+the extra mile to guarantee constant time per step, and from a practical
+point of view the complexity may well have been a step backward. (In my
+defense, only sequential computation is being considered here;
+``loopless algorithms can have definite advantages with respect to parallel
+processing.'')
 
-한편 순수주의자라면 목표를 실제로는 이루지 못했다고 따질 만도 하다. Gideon
-Ehrlich가 {\sl JACM\/ \bf20} (1973), 500--513에서 고리 없는 구현이라는 개념을
-내놓았을 때, 그는 초기화 시간도 $O(n)$이어야 한다고 못박았다. 위의 프로그램이
-보장할 수 있는 것은 $O\bigl(\sum_k(\Vert A_k\Vert+\Vert B_k\Vert)\bigr)$뿐이고,
-그 합은 $\sim n^2\!/4$까지 갈 수 있다. 물론 초기화 시간이 출력 개수보다 한참
-작아야 한다는 것은 맞는 말이다. 그렇지 않다면 고리 없는 알고리즘이란 시시한
-것이 되고 만다. 하지만 출력이 $m$개일 때 초기화에 $O\bigl(\min(m,n^2)\bigr)$쯤
-쓰는 것은 봐줄 만하지 않나 싶다. 더구나 여기서 $m$은 보통(늘 그런 것은 아니지만)
-$n$에 대해 지수적이니 말이다.
+On the other hand, a purist might argue that the goal hasn't really been
+achieved. When Gideon Ehrlich introduced the notion of a loopless
+implementation in {\sl JACM\/ \bf20} (1973), 500--513, he insisted that the
+initialization time be $O(n)$ too. All the program above can guarantee is
+$O\bigl(\sum_k(\Vert A_k\Vert+\Vert B_k\Vert)\bigr)$, and that sum can go as
+high as $\sim n^2\!/4$. Of course the initialization time ought to be much
+less than the number of outputs; otherwise loopless algorithms would become
+trivial. But with $m$ outputs, spending something like
+$O\bigl(\min(m,n^2)\bigr)$ on initialization seems fair enough, especially
+since $m$ here is usually (though not always) exponential in $n$.
 
-끝으로 두 구현을 나란히 놓고 보자. 고루틴 구현은 코루틴 $\Theta(n^2)$개를 띄우고
-한 걸음마다 채널을 여러 번 오가니 결코 빠를 수 없다. 그 대신 코드가 문제의
-정의에 아주 가깝다---여덟 줄짜리 몸통 하나가 전부다. 고리 없는 구현은 한 걸음이
-대입 몇 번이라 훨씬 빠르지만, 어째서 옳은지는 앞의 여러 절을 다 읽어야 안다.
-커누스가 코루틴 구현을 연습문제로 남긴 것은 아마 그것이 쉬워서가 아니라, 두
-구현을 견주어 보는 일이 그 자체로 배울 것이 많기 때문일 것이다. 우리는 그
-연습문제를 풀었고, 두 벌의 출력이 글자 하나 다르지 않음을 확인했다.
+Finally, let's set the two implementations side by side. The goroutine
+implementation launches $\Theta(n^2)$ coroutines and goes back and forth over
+channels several times per step, so it can never be fast. In return its code
+is very close to the definition of the problem---a single eight-line body is
+all there is. The loopless implementation is much faster, a step being a few
+assignments, but seeing why it's correct requires reading all the preceding
+sections. Knuth probably left the coroutine implementation as an exercise not
+because it was easy, but because comparing the two implementations is
+instructive in its own right. We solved that exercise, and confirmed that the
+two outputs don't differ by a single character.
 
-@* 색인.
+@* Index.
