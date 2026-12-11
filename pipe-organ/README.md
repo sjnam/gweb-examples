@@ -4,7 +4,7 @@ Takes up exercise 7.2.2-79 of TAOCP Volume 4B. The pipe organ in Knuth's home
 has 812 pipes. How many different sounds can actually be made with the 144 keys
 and pedals and 20 switches of its console?
 
-- Document: [pipe-organ.gw](pipe-organ.gw)
+- Document: [pipe-organ.gw](pipe-organ.gw), in English
 - Based on: exercise 7.2.2-79 of TAOCP Volume 4B (first printing, October 2022)
   and its answer
 
