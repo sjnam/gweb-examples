@@ -1,14 +1,11 @@
 # 예제 디렉터리 바로 아래의 .go와 .pdf는 추적한다. 변경 파일 판의 것은 무시한다.
-# 다른 예제에 딸린 예제(sliding/ui)의 것은 한 줄씩 적어 추적한다.
 *.go
 !/*/*.go
-!/sliding/ui/*.go
 *.tex
 !pic.tex
 *.dvi
 *.pdf
 !/*/*.pdf
-!/sliding/ui/*.pdf
 *.ps
 *.log
 *.toc

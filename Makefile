@@ -1,11 +1,11 @@
 # GWEB 예제 빌드용 Makefile.
 #
 # 예제는 저마다 제 이름의 디렉토리에 있다(<이름>/<이름>.gw). 다른 예제에 딸린
-# 예제는 그 예제 디렉토리 아래에 둔다(sliding/ui/sliding-ui.gw). 이 파일 하나가
-# 모두를 빌드하므로 저장소 루트에서 부른다.
+# 예제는 그 예제 디렉토리 아래에 둘 수 있다(<이름>/<하위>/<딸린 이름>.gw). 이 파일
+# 하나가 모두를 빌드하므로 저장소 루트에서 부른다.
 #
 #   make <이름>      # <이름>/<이름>.gw -> <이름>/<이름>.go(들) + <이름>/<이름>.pdf
-#                    #   예) make ziptree, make sliding-ui
+#                    #   예) make ziptree
 #   make <변경>      # <이름>/<변경>.ch 판 -> <이름>/<변경>/ 아래에 같은 것들
 #                    #   예) make matula-big
 #   make all         # 모든 예제 (변경 파일 판은 빼고)
@@ -90,10 +90,6 @@ endef
 
 $(foreach f,$(GWFILES),$(eval $(call example-rules,$(patsubst %/,%,$(dir $f)),$(notdir $(f:.gw=)))))
 $(foreach f,$(CHFILES),$(eval $(call change-rules,$(patsubst %/,%,$(dir $f)),$(notdir $(f:.ch=)))))
-
-# 다른 예제 디렉토리에서 읽어 오는 파일.
-tarjan-strong-and-weak/tarjan-strong-and-weak.pdf: tarjan-strong/tarjan-strong.mp
-spgraph/spgraph.pdf: spspan/spspan.mp
 
 # 중간 파일과 변경 파일 판만 지운다. 예제의 .go 와 .pdf 는 추적하는 파일이라 남긴다
 # (억지로 다시 짜려면 make -B <이름>). woven 출력은 <이름>/<이름>.tex 만 골라
