@@ -1,32 +1,34 @@
-\input kotexgweb
 \input luamplib.sty
 @i ../types.gw
 
-\def\title{코루틴으로 짜는 드 브루인 순환}
+\def\title{De Bruijn Cycles from Coroutines}
 
-@* 들어가며.
-길이 $2^n$인 0과 1의 고리가 있는데, 그 위에서 길이 $n$인 창을 한 칸씩 밀며
-읽으면 $n$비트 낱말 $2^n$가지가 저마다 꼭 한 번씩 나타난다고 하자. 이런 고리를
-{\it 드 브루인 순환\/}이라 부른다. 이를테면 $n=3$일 때 고리 \.{00011101}에서는
-창이 차례로 \.{000}, \.{001}, \.{011}, \.{111}, \.{110}, \.{101}, \.{010},
-\.{100}을 읽는다. 끝의 두 창은 고리를 돌아 앞머리로 넘어간 것이다.
+@* Introduction.
+Suppose we have a ring of $2^n$ zeros and ones such that, as we slide a
+window of length $n$ around it one place at a time, each of the $2^n$
+possible $n$-bit words appears exactly once. Such a ring is called a
+{\it de Bruijn cycle}. For example, when $n=3$ the windows on the ring
+\.{00011101} read \.{000}, \.{001}, \.{011}, \.{111}, \.{110}, \.{101},
+\.{010}, and \.{100} in turn; the last two wrap around to the front.
 
-이 프로그램은 커누스의 \.{CWEB} 프로그램 \.{co-debruijn.w}를 \GO/로 옮긴 것이다.
-원문의 바탕은 {\sl The Art of Computer Programming\/} 7.2.1.1절이다. 그 절은
-0과 1만이 아니라 $0$부터 $m-1$까지의 숫자로 된 $m$진 $n$짝을 두루 다루고, 거기서
-말하는 드 브루인 순환도 길이 $m^n$의 $m$진 고리다. 원문은 그 절의 알고리즘~R과
-알고리즘~D를 $m=2$, 곧 이진의 경우에 한해 코루틴으로 구현한다. 두 알고리즘은
-저마다 더 작은 드 브루인 순환을 내놓는 코루틴을 불러 쓰는 코루틴이다. R은 차수를
-하나 올리고, D는 차수를 두 배로 만든다. 둘을 재귀로 엮으면 어떤 차수든 만들 수
-있다. C에는 코루틴이 없으니 커누스는 그것을 흉내 냈다. 코루틴마다 ``어디까지
-실행했는가''를 정수 하나에 적어 두고, 다시 불리면 |switch|로 그 자리를 찾아
-들어간다.
+This program is a \GO/ port of Knuth's \.{CWEB} program \.{co-debruijn.w},
+which is based on Section 7.2.1.1 of {\sl The Art of Computer Programming}.
+That section deals not just with zeros and ones but with $m$-ary $n$-tuples
+whose digits run from $0$ to $m-1$, and the de Bruijn cycles it talks about
+are $m$-ary rings of length $m^n$. The original implements Algorithms~R and~D
+of that section as coroutines, restricted to $m=2$, the binary case. Each of
+the two algorithms is a coroutine that calls coroutines producing smaller de
+Bruijn cycles: R raises the order by one, and D doubles it. Weaving the two
+together recursively yields any order. C has no coroutines, so Knuth
+simulated them. Each coroutine records ``how far it has gotten'' in a single
+integer, and when it's called again, a |switch| takes it back to that spot.
 
-나는 그 흉내를 그대로 옮기고, 거기에 하나를 더 얹었다. 언어 \GO/는 1.23판부터
-표준 패키지 |iter|에 |iter.Pull|을 두었는데, 이것이 값을 하나씩 끌어내는 진짜
-코루틴이다. 그것으로 같은 두 알고리즘을 다시 짜면, 흉내에 들던 장치들이 어디로
-사라지는지 줄 대 줄로 견줄 수 있다. 두 구현은 같은 비트열을 낸다. 플래그
-\.{-pull}을 주면 뒤쪽 구현이 돈다. 프로그램의 얼개는 다음과 같다.
+I've ported that simulation as it is, and added one thing on top. Since
+version 1.23, \GO/ has |iter.Pull| in the standard package |iter|, and that's
+a genuine coroutine that pulls out values one at a time. Rewriting the same
+two algorithms with it lets us see, line for line, where the machinery of the
+simulation goes. The two implementations produce the same bit string; the
+flag \.{-pull} runs the second one. Here's the outline of the program.
 
 @c
 package main
@@ -39,62 +41,68 @@ import (
 	"os"
 )
 
-@<코루틴의 자료@>@;
-@<함수들@>@;
+@<Coroutine data@>@;
+@<Functions@>@;
 
 func main() {
-	@<명령행을 읽는다@>@;
+	@<Read the command line@>@;
 	w := bufio.NewWriter(os.Stdout)
 	defer w.Flush()
 	if *pull {
-		@<진짜 코루틴에서 한 주기를 끌어내 찍는다@>@;
+		@<Pull one period from the real coroutines and print it@>@;
 	} else {
-		@<흉내 낸 코루틴에서 한 주기를 끌어내 찍는다@>@;
+		@<Pull one period from the simulated coroutines and print it@>@;
 	}
 	w.WriteByte('\n')
 }
 
-@ 차수 |nn|은 플래그 \.{-n}으로 준다. 주지 않으면 원문이 시험한 값 $10$이다.
-원문에서는 이것이 매크로라 차수를 바꾸려면 다시 컴파일해야 했다. 차수가 $n$이면
-$2^n$비트를 찍으니 $n=20$이면 백만 자를 조금 넘는다. 아래쪽 한계 $2$는 재귀의
-바닥이 $n=2$이기 때문이고, 위쪽 한계 $62$는 $2^n$을 |int|에 담기 위해서다. 물론
-그 근처는 기다릴 수 있는 크기가 아니다.
+@ The order |nn| is given by the flag \.{-n}. If it's omitted, it's $10$,
+the value the original tested. In the original this was a macro, so changing
+the order meant recompiling. An order of $n$ prints $2^n$ bits, so $n=20$
+gives a little over a million characters. The lower limit $2$ is there
+because the recursion bottoms out at $n=2$, and the upper limit $62$ is so
+that $2^n$ fits in an |int|. Of course, nobody could wait for anything near
+that size.
 
-@<명령행을 읽는다@>=
+@<Read the command line@>=
 var nn int
-flag.IntVar(&nn, "n", 10, "순환의 차수(2 이상 62 이하)")
-pull := flag.Bool("pull", false, "흉내 대신 iter.Pull로 만든 진짜 코루틴을 쓴다")
+flag.IntVar(&nn, "n", 10, "order of the cycle (2 to 62)")
+pull := flag.Bool("pull", false, "use real coroutines built with iter.Pull instead of the simulation")
 flag.Parse()
 if nn < 2 || nn > 62 {
-	fmt.Fprintln(os.Stderr, "차수 -n은 2 이상 62 이하여야 한다")
+	fmt.Fprintln(os.Stderr, "the order -n must be between 2 and 62")
 	os.Exit(2)
 }
 
-@* 세 꼴의 코루틴.
-차수 $r$의 드 브루인 순환을 내는 코루틴은 $r$에 따라 세 꼴 가운데 하나다. 이름은
-책을 따른다.
+@* Three kinds of coroutines.
+A coroutine that produces a de Bruijn cycle of order $r$ is of one of three
+kinds, depending on $r$. The names follow the book.
 
 \smallskip
-\itemitem{S} (simple, 단순) $r=2$이면 \.{0}, \.{0}, \.{1}, \.{1}을 끝없이 되풀이한다.
-\itemitem{R} (recursive, 재귀) $r$가 $3$ 이상의 홀수이면 차수 $r-1$의 코루틴 하나를
-불러 그 순환의 길이를 두 배로 늘린다.
-\itemitem{D} (doubly recursive, 이중 재귀) $r=2r'$가 $4$ 이상의 짝수이면 차수 $r'$의
-코루틴 둘을 불러 순환의 길이를 제곱한다. 곧 $(2^{r'})^2=2^r$이다.
+\itemitem{S} (simple) If $r=2$, it repeats \.{0}, \.{0}, \.{1}, \.{1}
+forever.
+\itemitem{R} (recursive) If $r$ is odd and at least $3$, it calls one
+coroutine of order $r-1$ and doubles the length of its cycle.
+\itemitem{D} (doubly recursive) If $r=2r'$ is even and at least $4$, it calls
+two coroutines of order $r'$ and squares the length of the cycle; that is,
+$(2^{r'})^2=2^r$.
 \smallskip
 
 \noindent
-코루틴에는 $1$부터 번호를 붙인다. 차수 $r$을 맡은 코루틴의 번호는 $q=r-1$이다.
-R 꼴이면 그 자식은 차수 $r-1$을 맡은 코루틴 $q-1$이다. D 꼴이면 차수 $r'$을 맡은
-코루틴 $r'-1=(q-1)/2$를 부르고, 같은 차수의 코루틴을 하나 더 부른다. 앞의 것이
-번호 $1$부터 $r'-1$까지를 제 식구로 거느리니, 커누스는 그 식구를 통째로 복제해
-번호 $r'$부터 $2r'-2=q-1$까지에 앉혔다. 복제된 우두머리가 바로 코루틴 $q-1$이다.
+Coroutines are numbered from $1$. The coroutine in charge of order $r$ is
+number $q=r-1$. If it's of kind R, its child is coroutine $q-1$, in charge of
+order $r-1$. If it's of kind D, it calls coroutine $r'-1=(q-1)/2$, in charge
+of order $r'$, and one more coroutine of the same order. The first of these
+heads a family numbered $1$ through $r'-1$, so Knuth cloned that whole family
+and placed the copy at numbers $r'$ through $2r'-2=q-1$. The head of the
+clone is exactly coroutine $q-1$.
 
-그러면 코루틴은 모두 몇 개일까. 커누스가 연습문제~96을 가리키며 말하듯 $n-1$개다.
-차수 $r$에 드는 개수를 $C(r)$이라 하면 $C(2)=1$이고, 홀수 $r$이면
-$C(r)=1+C(r-1)$, 짝수 $r=2r'$이면 $C(r)=1+2C(r')$이다. 귀납법으로
-$C(r)=r-1$이 바로 나온다. 두 경우에 저마다 $1+(r-2)=r-1$, $1+2(r'-1)=r-1$이기 때문이다. 번호
-$1$부터 $n-1$까지가 빈틈없이 쓰이는 까닭이 이것이다. 그림~1은 $n=10$일 때의
-아홉 코루틴이다.
+So how many coroutines are there altogether? As Knuth says, pointing to
+exercise~96, there are $n-1$. If $C(r)$ is the number needed for order $r$,
+then $C(2)=1$; $C(r)=1+C(r-1)$ for odd $r$; and $C(r)=1+2C(r')$ for even
+$r=2r'$. Induction gives $C(r)=r-1$ at once, because $1+(r-2)=r-1$ and
+$1+2(r'-1)=r-1$ in the two cases. That's why the numbers $1$ through $n-1$
+are used without gaps. Figure~1 shows the nine coroutines for $n=10$.
 
 $$
 \mplibcode
@@ -130,47 +138,52 @@ beginfig(1);
 endfig;
 \endmplibcode
 $$
-\figcap{{\it 그림\/}~1: 차수 $n=10$에서 코루틴 아홉 개가 서로 부르는 모양.
-동그라미 안은 꼴과 차수이고, 어깨의 수는 코루틴의 번호 $q$다. 가지마다 부르는
-쪽이 그 자식을 일컫는 이름을 붙였다. D 꼴은 $f$에게서 $y$를, $f'$에게서 $y'$을
-받는다. 오른쪽 반쪽은 왼쪽 반쪽을 복제한 것이다.}
+\figcap{{\it Figure\/}~1: How the nine coroutines call one another when
+$n=10$. Inside each circle are the kind and the order; the number at the
+shoulder is the coroutine number $q$. Each branch is labeled with the name by
+which the caller refers to that child: a coroutine of kind D gets $y$ from
+$f$ and $y'$ from $f'$. The right half is a clone of the left half.}
 
-@ 코루틴 |q|는 다음에 이어 갈 자리 |p[q]|와 지역 변수 |x[q]|, |y[q]|, $\ldots$을
-가지고, 길이 $2^{n[q]}$의 드 브루인 순환을 낸다. 지역 변수가 배열인 것이 흉내의
-핵심이다. 함수 |co|가 돌아가 버리면 스택에 있던 것은 사라지니, 다음 호출까지
-살아 있어야 할 것은 모두 코루틴 번호로 찾는 칸에 둔다. 책의 $x'$, $y'$, $t'$은
-여기서 |xp|, |yp|, |tp|다.
+@ Coroutine |q| has a place |p[q]| where it will resume, and local variables
+|x[q]|, |y[q]|, $\ldots$; it produces a de Bruijn cycle of length
+$2^{n[q]}$. Having the local variables be arrays is the heart of the
+simulation. Once the function |co| returns, whatever was on the stack is
+gone, so everything that must survive until the next call is kept in slots
+found by coroutine number. The book's $x'$, $y'$, and $t'$ are |xp|, |yp|,
+and |tp| here.
 
-자리는 정수로 적는다. S 꼴의 자리는 $S+1$부터 $S+4$까지, R 꼴은 $R$과 $R+1$,
-D 꼴은 $D+1$, $D+4$, $D+8$이다. 세 바탕값이 서로 멀리 떨어져 있으니 자리만 보고도
-꼴을 안다.
+Places are recorded as integers. The places of kind S are $S+1$ through
+$S+4$; those of kind R are $R$ and $R+1$; those of kind D are $D+1$, $D+4$,
+and $D+8$. The three bases are far apart, so the place alone tells the kind.
 
-@<코루틴의 자료@>=
+@<Coroutine data@>=
 const (
-	S = 0  // S 꼴의 자리 번호의 바탕
-	R = 10 // R 꼴의 자리 번호의 바탕
-	D = 20 // D 꼴의 자리 번호의 바탕
+	S = 0  // base of the place numbers of kind S
+	R = 10 // base of the place numbers of kind R
+	D = 20 // base of the place numbers of kind D
 )
 
 var (
-	p          []int // 코루틴마다 다음에 이어 갈 자리
-	x, y, t    []int // 지역 변수
-	xp, yp, tp []int // 지역 변수 $x'$, $y'$, $t'$
-	n          []int // 코루틴마다 제가 내는 순환의 차수
+	p          []int // where each coroutine resumes next
+	x, y, t    []int // local variables
+	xp, yp, tp []int // local variables $x'$, $y'$, $t'$
+	n          []int // the order of the cycle each coroutine produces
 )
 
-@ 초기화는 재귀다. 함수 |initco(r)|는 차수 $r$을 맡을 코루틴 $q=r-1$의 꼴을
-정하고, 자식이 있으면 자식부터 차린다. 원문의 이름은 |init|였는데, \GO/에서
-|init|은 패키지가 적재될 때 저절로 불리는 특별한 함수라 손으로 부를 수 없어
-이름을 바꿨다.
+@ Initialization is recursive. The function |initco(r)| decides the kind of
+coroutine $q=r-1$, which will be in charge of order $r$, and sets up its
+children first if it has any. The original called it |init|, but in \GO/
+|init| is a special function called automatically when the package is
+loaded and can't be called by hand, so I renamed it.
 
-R 꼴의 |x[q]=0|과 D 꼴의 |x[q]=xp[q]=2|를 빼면 지역 변수는 모두 $0$에서 시작한다.
-원문은 C의 전역 배열이 $0$으로 채워진다는 것에 기댔고, 여기서는 |make|가 같은
-일을 한다. D 꼴의 처음 값 $2$는 $0$도 $1$도 아닌 자리표다. 아직 아무 비트도 받지
-않았다는 표시다. 숫자가 $0$부터 $m-1$까지인 일반의 경우라면 $m$이 같은 노릇을
-할 것이니, 이 $2$는 $m=2$의 $m$이다.
+Apart from |x[q]=0| for kind R and |x[q]=xp[q]=2| for kind D, all the local
+variables start at $0$. The original relied on C's global arrays being
+filled with $0$; here |make| does the same job. The initial value $2$ for
+kind D is a placeholder that's neither $0$ nor $1$, a sign that no bit has
+been received yet. In the general case with digits $0$ through $m-1$, $m$
+would play the same role, so this $2$ is the $m$ of $m=2$.
 
-@<함수들@>=
+@<Functions@>=
 func initco(r int) {
 	q := r - 1
 	n[q] = r
@@ -184,73 +197,80 @@ func initco(r int) {
 	default:
 		p[q] = D + 1
 		x[q], xp[q] = 2, 2
-		@<차수 $r/2$의 식구를 차리고 통째로 복제한다@>@;
+		@<Set up the family of order $r/2$ and clone it wholesale@>@;
 	}
 }
 
-@ 짝수 $r$에서 |qq|는 $q$를 반으로 줄인 $r/2-1$이니, |initco(qq+1)|은 차수 $r/2$의
-식구를 번호 $1$부터 |qq|까지에 차린다. 이어서 그 식구를 번호 |qq+1|부터 |q-1|까지에
-베껴 쓴다. 갓 차린 코루틴은 아직 한 번도 불리지 않았으니 초기 상태만 베끼면 된다.
-베끼지 않는 |y|, |t| 따위는 어차피 $0$이다. 원본 칸은 모두 |qq| 이하이고 베끼는 칸은
-모두 그보다 크니, 내림차순이든 오름차순이든 덮어쓸 걱정은 없다.
+@ For even $r$, |qq| is $r/2-1$, half of $q$, so |initco(qq+1)| sets up the
+family of order $r/2$ at numbers $1$ through |qq|. Then we copy that family
+to numbers |qq+1| through |q-1|. A freshly set-up coroutine hasn't been
+called even once, so copying the initial state is enough; |y|, |t|, and the
+others that aren't copied are $0$ anyway. The source slots are all at most
+|qq| and the destination slots are all larger, so there's no danger of
+overwriting, whether we go down or up.
 
-이렇게 베낀 것이 제대로 따로 도는 까닭은 코루틴들이 자식을 {\it 상대 번호\/}로
-부르기 때문이다. 코루틴 |q|는 |q-1|이나 |q-n[q]/2|를 부르지, 절대 번호를 부르는
-일이 없다. 그러니 복제는 복제끼리 부르고, 원본은 원본끼리 부른다.
+The copy runs independently and correctly because coroutines call their
+children by {\it relative number}. Coroutine |q| calls |q-1| or |q-n[q]/2|,
+never an absolute number. So clones call clones, and originals call
+originals.
 
-@<차수 $r/2$의 식구를 차리고 통째로 복제한다@>=
+@<Set up the family of order $r/2$ and clone it wholesale@>=
 qq := q >> 1
 initco(qq + 1)
 for k := q - 1; k > qq; k-- {
 	p[k], x[k], xp[k], n[k] = p[k-qq], x[k-qq], xp[k-qq], n[k-qq]
 }
 
-@ 차림은 배열을 만들고 맨 위의 코루틴부터 부르면 끝난다. 칸 $0$은 쓰지 않는다.
+@ Setting up is done once we've made the arrays and called the topmost
+coroutine. Slot $0$ is unused.
 
-@<코루틴들을 차린다@>=
+@<Set up the coroutines@>=
 p, n = make([]int, nn), make([]int, nn)
 x, y, t = make([]int, nn), make([]int, nn), make([]int, nn)
 xp, yp, tp = make([]int, nn), make([]int, nn), make([]int, nn)
 initco(nn)
 
-@ 맨 위의 코루틴 |nn-1|을 $2^{nn}$번 부르면 한 주기가 나온다.
+@ Calling the topmost coroutine |nn-1| $2^{nn}$ times gives one period.
 
-@<흉내 낸 코루틴에서 한 주기를 끌어내 찍는다@>=
-@<코루틴들을 차린다@>@;
+@<Pull one period from the simulated coroutines and print it@>=
+@<Set up the coroutines@>@;
 for k := 0; k < 1<<nn; k++ {
 	w.WriteByte(byte('0' + co(nn-1)))
 }
 
-@* 흉내 낸 코루틴.
-이제 코루틴을 불러 다음 값을 얻는 함수 |co|다. 원문은 |switch| 하나에 세 꼴의
-코드를 몽땅 담았다. C에서는 |case| 레이블과 보통 레이블이 한 |switch| 몸통 안에
-섞여 있어도 되고, |goto|로 이 |case|에서 저 |case|의 한가운데로 뛰어들 수도 있다.
+@* Simulated coroutines.
+Now comes |co|, the function that calls a coroutine to get its next value.
+The original packed the code of all three kinds into a single |switch|. In C,
+|case| labels and ordinary labels may be mixed within one |switch| body, and
+a |goto| may jump from one |case| into the middle of another.
 
-\GO/에서는 그럴 수 없다. 여기서는 |case| 절이 저마다 블록인데, |goto|는 블록 {\it 밖으로\/}는
-나갈 수 있어도 {\it 안으로\/}는 들어갈 수 없다. 그래서 나는 |switch|를 입구로만
-쓰고, R 꼴과 D 꼴의 몸통은 |switch| 뒤 함수의 맨 바깥 블록에 레이블과 함께 두었다.
-입구의 |case|는 제 자리의 레이블로 |goto|할 뿐이다. 또 \GO/는 쓰지 않는 레이블을
-컴파일 오류로 친다. 그래서 아무도 뛰어들지 않는 단계 R4, R5, D2, D5, D6, D7은
-레이블 대신 주석으로 이름을 단다.
+In \GO/ that's not possible. Here each |case| clause is a block, and a
+|goto| can jump {\it out of\/} a block but not {\it into\/} one. So I use the
+|switch| only as an entrance, and put the bodies of kinds R and D, with their
+labels, in the outermost block of the function after the |switch|. Each
+|case| of the entrance merely does a |goto| to the label of its place. Also,
+\GO/ treats an unused label as a compile error, so steps R4, R5, D2, D5, D6,
+and D7, which nobody jumps into, are named with comments instead of labels.
 
-함수는 |goto|로 끝난다. \GO/에서 |goto|는 함수를 끝맺는 문장으로 쳐 주므로 끝에
-|return|이 없어도 된다.
+The function ends with a |goto|. In \GO/, a |goto| counts as a terminating
+statement, so no |return| is needed at the end.
 
-@<함수들@>=
+@<Functions@>=
 func co(q int) int {
 	switch p[q] {
-	@<S 꼴의 경우들@>@;
-	@<R 꼴의 입구@>@;
-	@<D 꼴의 입구@>@;
+	@<Cases of kind S@>@;
+	@<Entrance of kind R@>@;
+	@<Entrance of kind D@>@;
 	}
-	@<R 꼴의 몸통@>@;
-	@<D 꼴의 몸통@>@;
+	@<Body of kind R@>@;
+	@<Body of kind D@>@;
 }
 
-@ 코루틴은 값을 돌려주기 전에 제 |p|를 다음 자리로 고쳐 둔다. 이것이 흉내 낸
-코루틴의 |return|이다. 가장 쉬운 S 꼴을 보면 무슨 말인지 안다.
+@ Before returning a value, a coroutine updates its |p| to the next place.
+That's the |return| of a simulated coroutine. The simplest kind, S, makes
+the idea clear.
 
-@<S 꼴의 경우들@>=
+@<Cases of kind S@>=
 case S + 1:
 	p[q] = S + 2
 	return 0
@@ -264,36 +284,43 @@ case S + 4:
 	p[q] = S + 1
 	return 1
 
-@ 다음은 R 꼴이다. 커누스는 번호를 살짝 바꿔 자리 |R|이 책의 단계 R1의 앞부분,
-곧 출력을 맡고, 자리 |R+1|이 출력 뒤에 이어지는 R1의 뒷부분을 맡게 했다. 그래서
-레이블도 |r1|과 |r1b| 둘이다.
+@ Next is kind R. Knuth changed the numbering slightly so that place |R|
+handles the first part of the book's step R1, namely the output, while place
+|R+1| handles the latter part of R1 that follows the output. Hence there are
+two labels, |r1| and |r1b|.
 
-책의 $n$은 여기서 |n[q-1]|이다. 앞서 본 대로 초기화를 하고 나면 코루틴 |q-1|은
-R 꼴에서는 하나뿐인 자식이고, D 꼴에서는 두 자식 가운데 복제 쪽이다. 어느 쪽이든
-자식이 내는 순환의 차수, 곧 책의 $n$을 |n[q-1]|이 들고 있다.
+The book's $n$ is |n[q-1]| here. As we saw, after initialization coroutine
+|q-1| is the only child for kind R, and the clone of the two children for
+kind D. Either way, |n[q-1]| holds the order of the child's cycle, which is
+the book's $n$.
 
-@<R 꼴의 입구@>=
+@<Entrance of kind R@>=
 case R:
 	goto r1
 case R + 1:
 	goto r1b
 
-@ 하는 일의 뼈대는 단계 R5의 한 줄 $x\gets(x+y)\bmod2$다. 일반의 $m$진이라면
-$\bmod m$일 자리인데, $m=2$라서 코드에서는 |&1|이 되었다. 자식 순환의 차수를
-$k$라 하자. 출력 |x|는 자식이 낸 |y|들의 누적합의 홀짝이니, 이웃한 두 출력 비트의
-차가 곧 |y|다. 그러면 출력에서 읽는 $(k+1)$비트 창 하나는 자식에게서 읽는 $k$비트
-창 하나를 정하고, 거꾸로 $k$비트 창 하나에는 서로 보수인 $(k+1)$비트 창 둘이
-대응한다.
+@ The backbone of what it does is the single line of step R5,
+$x\gets(x+y)\bmod2$. In the general $m$-ary case that would be $\bmod m$,
+but here $m=2$, so it became |&1| in the code. Let $k$ be the order of the
+child's cycle. The output |x| is the parity of the running sum of the |y|s
+the child produced, so the difference of two adjacent output bits is exactly
+a |y|. Hence each $(k+1)$-bit window read from the output determines one
+$k$-bit window read from the child, and conversely each $k$-bit window
+corresponds to two complementary $(k+1)$-bit windows.
 
-그런데 자식의 한 주기에는 1이 $2^{k-1}$개, 곧 짝수 개 있다. 누적합만 내서는 한
-주기 뒤에 |x|가 제자리로 돌아와, 길이 $2^k$의 고리에 창의 절반만 담기고 만다.
-나머지 절반은 그 보수의 고리에 있다. 두 고리를 하나로 잇는 것이 |t|다. 변수 |t|는
-|y|에 1이 몇 개 이어졌는지 센다. 자식의 순환에서 1이 $k$개 이어지는 자리는 단
-하나인데, 거기에 이르면 R1과 R4의 조건이 |y| 하나를 한 번 더 쓰거나 건너뛰게
-한다. 이렇게 이음매를 지나 출력은 두 고리를 차례로 돌고, 길이 $2^{k+1}$의 드 브루인
-순환이 된다. 자세한 증명은 책에 있다.
+But one period of the child contains $2^{k-1}$ ones, an even number. If we
+just output the running sum, |x| comes back to where it started after one
+period, and a ring of length $2^k$ holds only half of the windows; the other
+half are on the complementary ring. The variable |t| is what joins the two
+rings into one: it counts how many ones in a row |y| has had. There's exactly
+one place in the child's cycle where $k$ ones occur in a row, and when we
+reach it, the conditions of R1 and R4 cause one |y| to be used once more or
+skipped. Passing through this seam, the output travels around the two rings
+one after the other and becomes a de Bruijn cycle of length $2^{k+1}$. The
+detailed proof is in the book.
 
-@<R 꼴의 몸통@>=
+@<Body of kind R@>=
 r1:
 p[q] = R + 1
 return x[q]
@@ -315,11 +342,12 @@ if t[q] == n[q-1] && x[q] != 0 { // R4
 x[q] = (x[q] + y[q]) & 1 // R5
 goto r1
 
-@ 마지막으로 D 꼴이다. 여기서도 책의 매개변수 $n$은 |n[q-1]|이다. 입구는 셋이다.
-처음 불릴 때와 출력 $x$ 뒤에 다시 불릴 때, 그리고 출력 $x'$ 뒤에 다시 불릴 때다.
-마지막 것은 단계 D7의 뒷부분이라 레이블을 |d7b|라 했다.
+@ Finally, kind D. Here too the book's parameter $n$ is |n[q-1]|. There are
+three entrances: when it's first called, when it's called again after
+outputting $x$, and when it's called again after outputting $x'$. The last
+is the latter part of step D7, so its label is |d7b|.
 
-@<D 꼴의 입구@>=
+@<Entrance of kind D@>=
 case D + 1:
 	goto d1
 case D + 4:
@@ -327,19 +355,22 @@ case D + 4:
 case D + 8:
 	goto d7b
 
-@ D 꼴은 두 자식 $f$와 $f'$이 내는 비트를 대체로 번갈아 내보낸다. 자식 $f$는
-코루틴 |q-n[q]/2|이고, $f'$은 그 복제인 코루틴 |q-1|이다. 단계 D2가 하는 일을 보면
-|x|는 늘 $f$가 마지막으로 낸 비트이고, |t|는 그 비트가 몇 번째 이어지고 있는지를
-센다. 단계 D5의 |xp|와 |tp|도 $f'$에 대해 같은 일을 한다.
+@ Kind D mostly alternates between the bits produced by its two children $f$
+and $f'$. Child $f$ is coroutine |q-n[q]/2|, and $f'$ is its clone,
+coroutine |q-1|. Looking at what step D2 does, |x| is always the last bit
+$f$ produced, and |t| counts how many times in a row that bit has occurred.
+The |xp| and |tp| of step D5 do the same for $f'$.
 
-번갈아 섞기만 해서는 안 된다. 두 줄기의 주기가 똑같이 $2^k$이니 출력은 길어야
-$2^{k+1}$에서 제자리로 돌아오고, $2k$비트 창 $2^{2k}$가지를 보려면 두 줄기의
-위상이 맞물리는 방식 $2^k$가지를 모두 거쳐야 한다. 그래서 어느 줄기든 같은 비트가
-$k$개 이어지는 줄에 이르면 박자를 고친다. 그런 줄은 한 주기에 0이 $k$개인 줄과
-1이 $k$개인 줄, 둘뿐이다. 단계 D1은 $f$가 같은 비트를 $k$번 잇고 나면 $f$를
-부르지 않고 그 비트를 한 번 더 낸다.
+Plain alternation won't do. Both streams have the same period $2^k$, so the
+output would come back to where it started within $2^{k+1}$ steps; to see all
+$2^{2k}$ windows of $2k$ bits, we must pass through all $2^k$ ways the phases
+of the two streams can mesh. So whenever either stream reaches a run of $k$
+equal bits, the rhythm is adjusted. There are just two such runs in a
+period, the run of $k$ zeros and the run of $k$ ones. After $f$ has repeated
+the same bit $k$ times, step D1 outputs that bit once more instead of calling
+$f$.
 
-@<D 꼴의 몸통@>=
+@<Body of kind D@>=
 d1:
 if t[q] != n[q-1] || x[q] >= 2 {
 	y[q] = co(q - n[q]/2)
@@ -353,19 +384,21 @@ d3:
 p[q] = D + 4
 return x[q]
 
-@ 단계 D6과 D7의 뒷부분은 $f'$이 같은 비트 $k$개의 줄에 이르렀을 때 박자를
-고친다. 출력 $x'$을 버리고 $f'$을 다시 부르기도 하고(D6에서 D4로), $f$를 부르지
-않고 $x$를 한 번 더 내기도 한다(D6이나 D7에서 D3으로). 이 어긋남이 쌓여 길이가
-$2^{2k}$가 된다는 것도 책에서 증명한다.
+@ Step D6 and the latter part of D7 adjust the rhythm when $f'$ reaches a run
+of $k$ equal bits. Sometimes the output $x'$ is discarded and $f'$ is called
+again (D6 to D4), and sometimes $x$ is output once more without calling $f$
+(D6 or D7 to D3). The book also proves that these offsets accumulate to give
+length $2^{2k}$.
 
-옮기면서 하나 알아챈 것이 있다. 단계 D5를 지나면 |xp|는 늘 |yp|와 같아 $0$이나
-$1$이다. 그러니 D6과 D7 뒤의 조건 |xp[q]<2|는 언제나 참이다. 단계 D1의
-|x[q]>=2|는 맨 처음 한 번 $f$를 꼭 부르게 하는 쓸모가 있지만, 이쪽은 하는 일이
-없다. 숫자가 $0$부터 $m-1$까지인 일반의 경우로 넓혀도 사정은 같다. 그때 이
-조건은 $x'<m$이 될 텐데, D5를 지난 |xp|는 여전히 숫자 하나라 늘 $m$보다 작다.
-나는 원문대로 두었다.
+I noticed one thing while porting. After step D5, |xp| always equals |yp|,
+so it's $0$ or $1$. Hence the condition |xp[q]<2| after D6 and D7 is always
+true. The |x[q]>=2| of step D1 serves a purpose, making sure $f$ is called
+the very first time, but this one does nothing. Things are the same in the
+general case with digits $0$ through $m-1$: the condition would become
+$x'<m$, but |xp| after D5 is still a single digit and so always less than
+$m$. I left it as in the original.
 
-@<D 꼴의 몸통@>=
+@<Body of kind D@>=
 d4:
 yp[q] = co(q - 1)
 if xp[q] != yp[q] { // D5
@@ -389,59 +422,65 @@ if tp[q] == n[q-1] && xp[q] < 2 {
 }
 goto d1
 
-@* 진짜 코루틴으로.
-흉내를 걷어 내면 무엇이 남을까. 표준 패키지 |iter|의 |iter.Seq[int]|는
-|func(yield func(int) bool)| 꼴의 함수다. 몸통이 |yield(v)|를 부를 때마다 값
-|v|가 하나씩 나간다. 함수 |iter.Pull|은 그런 함수를 받아 두 함수 |next|와 |stop|을
-돌려준다. 함수 |next|를 부르면 몸통이 다음 |yield|까지 달리고, 그 값을 들고
-돌아온다. 몸통은 |yield| 한가운데에 선 채로 멈춰 있다가, 다음 |next|에서 바로
-그 자리부터 이어 간다. 이것이 코루틴이다.
+@* With real coroutines.
+What's left once the simulation is stripped away? An |iter.Seq[int]| from
+the standard package |iter| is a function of the form
+|func(yield func(int) bool)|; each time the body calls |yield(v)|, one value
+|v| goes out. The function |iter.Pull| takes such a function and returns two
+functions, |next| and |stop|. Calling |next| makes the body run until the
+next |yield| and come back with that value. The body stays suspended right
+in the middle of the |yield|, and the next |next| resumes it from that very
+spot. That's a coroutine.
 
-그러니 흉내에 쓰던 것들이 저절로 필요 없어진다. 어디까지 실행했는지는 몸통의
-프로그램 카운터가 알고 있으니 배열 |p|도, |switch| 입구도 사라진다. 지역 변수는
-진짜 지역 변수가 되니 배열 |x|, |y|, $\ldots$이 사라진다. 나는 일부러 같은 이름을
-써서 패키지 수준의 배열을 가렸다. 그러면 |x[q]|가 |x|로 바뀐 것 말고는 앞의 코드와
-줄 대 줄로 겹친다. 그리고 복제도 사라진다. 차수 $r/2$의 코루틴이 둘 필요하면
-|debruijn(r/2)|를 두 번 부르면 된다. 부를 때마다 새 코루틴이 생기기 때문이다.
+So the things the simulation needed become unnecessary by themselves. The
+body's program counter knows how far it has gotten, so the array |p| and the
+|switch| entrances disappear. Local variables become genuine local
+variables, so the arrays |x|, |y|, $\ldots$ disappear. I deliberately used
+the same names, shadowing the package-level arrays; then, apart from |x[q]|
+turning into |x|, the code lines up with the earlier code line for line. And
+the cloning disappears too. If two coroutines of order $r/2$ are needed, we
+just call |debruijn(r/2)| twice, since every call creates a new coroutine.
 
-함수 |debruijn(r)|은 차수 $r$의 순환을 끝없이 내는 |iter.Seq[int]|를 만든다.
-몸통이 자식을 부를 때 다시 |debruijn|을 부르니 재귀다. 코루틴의 수는 흉내 쪽과
-똑같이 $n-1$개다.
+The function |debruijn(r)| makes an |iter.Seq[int]| that produces the cycle
+of order $r$ forever. When the body calls a child, it calls |debruijn| again,
+so it's recursive. The number of coroutines is $n-1$, exactly as in the
+simulation.
 
-@<함수들@>=
+@<Functions@>=
 func debruijn(r int) iter.Seq[int] {
 	return func(yield func(int) bool) {
 		switch {
 		case r == 2:
-			@<S 꼴을 끝없이 되풀이한다@>@;
+			@<Repeat kind S forever@>@;
 		case r&1 == 1:
-			@<R 꼴을 진짜 코루틴으로 돌린다@>@;
+			@<Run kind R as a real coroutine@>@;
 		default:
-			@<D 꼴을 진짜 코루틴으로 돌린다@>@;
+			@<Run kind D as a real coroutine@>@;
 		}
 	}
 }
 
-@ 함수 |yield|가 |false|를 돌려주면 바깥에서 그만 받겠다고 한 것이니 몸통은 곧
-돌아가야 한다. S 꼴은 이 약속까지 넣어 한 줄이 된다. 조건이 몸통이고, 몸통은
-비었다.
+@ If |yield| returns |false|, the outside has said it doesn't want any more,
+so the body must return at once. With that promise included, kind S becomes
+a single line. The condition is the body, and the body is empty.
 
-@<S 꼴을 끝없이 되풀이한다@>=
+@<Repeat kind S forever@>=
 for yield(0) && yield(0) && yield(1) && yield(1) {
 }
 
-@ R 꼴을 앞의 것과 견주어 보라. 다른 데는 셋뿐이다. 자식은 번호가 아니라 함수
-|f|다. 지역 변수에 첨자가 없다. 그리고 ``|p[q]|를 고치고 돌아가는'' 두 줄이
-|yield| 하나가 되면서 입구 레이블 |r1b|가 할 일을 잃었다. 함수 |yield|에서 돌아온
-곳이 바로 R1의 뒷부분이기 때문이다.
+@ Compare kind R with the earlier one. There are just three differences. The
+child is a function |f|, not a number. The local variables have no
+subscripts. And the two lines that ``update |p[q]| and return'' have become a
+single |yield|, leaving the entrance label |r1b| with nothing to do, because
+the place where |yield| returns is exactly the latter part of R1.
 
-함수 |iter.Pull|이 준 |stop|은 미뤄 부른다. 몸통이 돌아갈 때 자식도 거두기
-위해서다.
+The |stop| given by |iter.Pull| is deferred, so that the child is cleaned up
+too when the body returns.
 
-@<R 꼴을 진짜 코루틴으로 돌린다@>=
+@<Run kind R as a real coroutine@>=
 f, stop := iter.Pull(debruijn(r - 1))
 defer stop()
-k := r - 1 // 책의 $n$
+k := r - 1 // the book's $n$
 x, y, t := 0, 0, 0
 r1:
 if !yield(x) {
@@ -464,22 +503,24 @@ if t == k && x != 0 { // R4
 x = (x + y) & 1 // R5
 goto r1
 
-@ D 꼴은 같은 차수의 코루틴 둘을 띄운다. 앞의 것이 $f$, 뒤의 것이 $f'$이다.
+@ Kind D launches two coroutines of the same order. The first is $f$, the
+second $f'$.
 
-@<D 꼴을 진짜 코루틴으로 돌린다@>=
+@<Run kind D as a real coroutine@>=
 f, stopf := iter.Pull(debruijn(r / 2))
 defer stopf()
 g, stopg := iter.Pull(debruijn(r / 2))
 defer stopg()
-k := r / 2 // 책의 $n$
+k := r / 2 // the book's $n$
 x, xp := 2, 2
 var y, yp, t, tp int
-@<D 꼴의 단계들@>@;
+@<Steps of kind D@>@;
 
-@ 단계들은 앞의 것과 줄 대 줄로 같다. 여기서도 입구 레이블 |d7b|가 사라지고,
-출력 $x$ 뒤의 레이블 |d4|는 |goto|의 과녁으로만 남는다.
+@ The steps are line for line the same as before. Here too the entrance
+label |d7b| disappears, and the label |d4| after the output $x$ remains only
+as a target of |goto|.
 
-@<D 꼴의 단계들@>=
+@<Steps of kind D@>=
 d1:
 if t != k || x >= 2 {
 	y, _ = f()
@@ -516,13 +557,14 @@ if tp == k && xp < 2 {
 }
 goto d1
 
-@ 맨 위의 코루틴에서 $2^{nn}$개를 끌어낸 뒤 |stop|을 부르면, 맨 위 몸통의
-|yield|가 |false|를 돌려주고 몸통이 돌아간다. 그때 미뤄 둔 |stop|들이 자식의
-|yield|를 |false|로 만들고, 그렇게 사슬을 타고 내려가 $n-1$개의 코루틴이 모두
-거둬진다. 이 프로그램은 곧 끝나니 거두지 않아도 탈은 없지만, 빌린 것은 돌려주는
-것이 예의다.
+@ After pulling $2^{nn}$ values from the topmost coroutine, we call |stop|;
+the topmost body's |yield| returns |false| and the body returns. Then the
+deferred |stop|s make the children's |yield|s return |false|, and so on down
+the chain, until all $n-1$ coroutines have been cleaned up. This program
+ends right away, so no harm would come from leaving them, but it's good
+manners to give back what you've borrowed.
 
-@<진짜 코루틴에서 한 주기를 끌어내 찍는다@>=
+@<Pull one period from the real coroutines and print it@>=
 next, stop := iter.Pull(debruijn(nn))
 defer stop()
 for k := 0; k < 1<<nn; k++ {
@@ -530,15 +572,18 @@ for k := 0; k < 1<<nn; k++ {
 	w.WriteByte(byte('0' + b))
 }
 
-@ 두 구현은 차수 $2$부터 $20$까지 원문과 바이트 하나 다르지 않은 출력을 냈고, 그
-출력이 모두 드 브루인 순환임도 따로 확인했다. 덤으로 알게 된 것은 출력이 언제나
-0 $n$개와 1 하나로 시작한다는 것이다.
+@ For every order from $2$ to $20$, both implementations produced output
+identical byte for byte to the original's, and I checked separately that all
+of those outputs are de Bruijn cycles. A bonus discovery was that the output
+always begins with $n$ zeros followed by a one.
 
-값은 공짜가 아니다. 차수 $24$, 곧 천육백만 비트 남짓을 찍는 데 흉내 쪽은 $0.7$초,
-|iter.Pull| 쪽은 $4.0$초가 걸렸다. 함수 |next|는 고루틴 사이를 갈아타는
-일이라, 채널보다야 훨씬 싸도 함수 호출 한 번보다는 비싸다. 원문의 C 프로그램은
-$2.0$초였는데, 이것은 알고리즘이 아니라 비트마다 |printf|를 부른 값이다. 문장
-|goto|와 배열로 손수 짠 상태 기계는 볼품은 없어도 빠르고, 진짜 코루틴은 읽기
-좋은 대신 그만큼 값을 치른다. 둘 다 곁에 두니 그 맞바꿈이 한눈에 보인다.
+The price isn't zero. Printing order $24$, a little over sixteen million
+bits, took $0.7$ seconds with the simulation and $4.0$ seconds with
+|iter.Pull|. A |next| is a switch between goroutines, much cheaper than a
+channel but more expensive than a single function call. The original C
+program took $2.0$ seconds, but that measures calling |printf| for every
+bit, not the algorithm. A hand-made state machine of |goto|s and arrays may
+not be pretty, but it's fast; real coroutines read well but pay for it.
+Having both side by side makes the trade-off plain to see.
 
-@* 색인.
+@* Index.

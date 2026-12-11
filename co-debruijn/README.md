@@ -3,7 +3,7 @@
 Generates binary de Bruijn cycles by combining Algorithms R and D of TAOCP
 7.2.1.1 as coroutines.
 
-- Document: [co-debruijn.gw](co-debruijn.gw)
+- Document: [co-debruijn.gw](co-debruijn.gw), in English
 - Based on: Knuth's CWEB `co-debruijn.w`
 - Figures: one MetaPost figure (how nine coroutines call one another at order 10)
 
